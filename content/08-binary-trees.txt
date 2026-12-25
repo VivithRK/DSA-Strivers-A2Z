@@ -1,0 +1,105 @@
+=== level-order-traversal | Level Order Traversal | Medium | https://leetcode.com/problems/binary-tree-level-order-traversal/
+--- problem
+Return the node values of a binary tree grouped by depth, left to right.
+--- approach
+Breadth-first search with a queue visits nodes by depth. At the start of each round the queue holds exactly one level, so record its size, process that many nodes, and queue their children for the next round.
+--- complexity
+Time O(n), space O(w) for the widest level.
+--- similar
+- Zigzag Level Order (LeetCode 103)
+- Right Side View (LeetCode 199)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+vector<vector<int>> levelOrder(Node* root) {
+    vector<vector<int>> out;
+    queue<Node*> q;
+    if (root) q.push(root);
+    while (!q.empty()) {
+        out.emplace_back();
+        for (int k = (int)q.size(); k > 0; k--) {
+            Node* n = q.front();
+            q.pop();
+            out.back().push_back(n->val);
+            if (n->left) q.push(n->left);
+            if (n->right) q.push(n->right);
+        }
+    }
+    return out;
+}
+--- cpptest
+Node d{7}, b{9}, c{20, &d}, a{3, &b, &c};
+assert((levelOrder(&a) == vector<vector<int>>{{3}, {9, 20}, {7}}));
+assert(levelOrder(nullptr).empty());
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def level_order(root):
+    out, level = [], [root] if root else []
+    while level:
+        out.append([n.val for n in level])
+        level = [c for n in level for c in (n.left, n.right) if c]
+    return out
+--- pytest
+assert level_order(Node(3, Node(9), Node(20, Node(7)))) == [[3], [9, 20], [7]]
+assert level_order(None) == []
+=== diameter-of-binary-tree | Diameter of a Binary Tree | Easy | https://leetcode.com/problems/diameter-of-binary-tree/
+--- problem
+Find the number of edges on the longest path between any two nodes.
+--- approach
+Every path has a highest node, where it uses the deepest route on each side. So at each node the best path through it has `leftHeight + rightHeight` edges, with height counted in nodes. Compute heights bottom-up and update the best along the way: the function returns the height but records the diameter.
+--- complexity
+Time O(n), space O(h) for recursion.
+--- similar
+- Binary Tree Maximum Path Sum (LeetCode 124)
+- Balanced Binary Tree (LeetCode 110)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+int height(Node* n, int& best) {
+    if (!n) return 0;
+    int l = height(n->left, best), r = height(n->right, best);
+    best = max(best, l + r);
+    return 1 + max(l, r);
+}
+
+int diameter(Node* root) {
+    int best = 0;
+    height(root, best);
+    return best;
+}
+--- cpptest
+Node d{4}, e{5}, b{2, &d, &e}, c{3}, a{1, &b, &c};
+assert(diameter(&a) == 3);
+assert(diameter(nullptr) == 0);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def diameter(root):
+    best = 0
+
+    def height(n):
+        nonlocal best
+        if not n:
+            return 0
+        l, r = height(n.left), height(n.right)
+        best = max(best, l + r)
+        return 1 + max(l, r)
+
+    height(root)
+    return best
+--- pytest
+assert diameter(Node(1, Node(2, Node(4), Node(5)), Node(3))) == 3
+assert diameter(None) == 0

@@ -1,0 +1,563 @@
+=== largest-element | Largest Element in an Array | Easy | https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1
+--- problem
+Given a non-empty array, return its maximum value.
+--- approach
+Assume the first element is the best so far. Scan once and replace the best whenever a larger value appears. After index `i`, the variable holds the maximum of the first `i + 1` elements, so at the end it is the answer.
+
+Sorting also works, but costs O(n log n) for no benefit.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Second Largest Element
+- Maximum Consecutive Ones (another running best)
+--- cpp
+int largest(const vector<int>& a) {
+    int best = a[0];
+    for (int x : a) best = max(best, x);
+    return best;
+}
+--- cpptest
+assert(largest({3, 9, 2}) == 9);
+assert(largest({-5, -2, -8}) == -2);
+--- py
+def largest(a):
+    best = a[0]
+    for x in a:
+        if x > best:
+            best = x
+    return best
+--- pytest
+assert largest([3, 9, 2]) == 9
+assert largest([-5, -2, -8]) == -2
+=== second-largest | Second Largest Element | Easy | https://www.geeksforgeeks.org/problems/second-largest3735/1
+--- problem
+Return the largest value strictly smaller than the maximum, or -1 if there is none. Values are non-negative.
+--- approach
+Track `first` and `second`. A value above `first` pushes the old `first` down to `second`. A value strictly between them only updates `second`. Skipping values equal to `first` is what handles duplicates.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Largest Element
+- Third Maximum Number (LeetCode 414)
+--- cpp
+int secondLargest(const vector<int>& a) {
+    int first = -1, second = -1;
+    for (int x : a) {
+        if (x > first) {
+            second = first;
+            first = x;
+        } else if (x < first && x > second) {
+            second = x;
+        }
+    }
+    return second;
+}
+--- cpptest
+assert(secondLargest({12, 35, 1, 10, 34, 1}) == 34);
+assert(secondLargest({10, 10}) == -1);
+--- py
+def second_largest(a):
+    first = second = -1
+    for x in a:
+        if x > first:
+            first, second = x, first
+        elif second < x < first:
+            second = x
+    return second
+--- pytest
+assert second_largest([12, 35, 1, 10, 34, 1]) == 34
+assert second_largest([10, 10]) == -1
+=== rotate-array | Rotate Array by K Places | Medium | https://leetcode.com/problems/rotate-array/
+--- problem
+Shift every element `k` positions to the right in place, wrapping around the end.
+--- approach
+The last `k` elements must move to the front with both blocks keeping their order. Reversing the whole array puts the blocks in the right places but backwards; reversing each block separately restores its order. Reduce `k` modulo `n` first, since `n` rotations change nothing.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Check if Array Is Sorted and Rotated (LeetCode 1752)
+- Rotate List (LeetCode 61)
+--- cpp
+void rotateRight(vector<int>& a, int k) {
+    if (a.empty()) return;
+    k %= (int)a.size();
+    reverse(a.begin(), a.end());
+    reverse(a.begin(), a.begin() + k);
+    reverse(a.begin() + k, a.end());
+}
+--- cpptest
+vector<int> a{1, 2, 3, 4, 5};
+rotateRight(a, 7);
+assert((a == vector<int>{4, 5, 1, 2, 3}));
+--- py
+def rotate_right(a, k):
+    def rev(i, j):
+        while i < j:
+            a[i], a[j] = a[j], a[i]
+            i, j = i + 1, j - 1
+
+    if not a:
+        return
+    n = len(a)
+    k %= n
+    rev(0, n - 1)
+    rev(0, k - 1)
+    rev(k, n - 1)
+--- pytest
+a = [1, 2, 3, 4, 5]
+rotate_right(a, 7)
+assert a == [4, 5, 1, 2, 3]
+=== two-sum | Two Sum | Easy | https://leetcode.com/problems/two-sum/
+--- problem
+Return the indices of two different elements that add up to `target`, or an empty result if no pair exists.
+--- approach
+Brute force tries every pair. The improvement is to notice that for each `x` only one partner works: `target - x`. Keep a map from value to index for everything already seen, and look the partner up **before** inserting `x`, so an element is never paired with itself.
+--- complexity
+Time O(n) on average, space O(n).
+--- similar
+- Two Sum II, sorted input (LeetCode 167): two pointers, O(1) space
+- 3Sum (LeetCode 15)
+- Subarray Sum Equals K (LeetCode 560): the same lookup on prefix sums
+--- cpp
+vector<int> twoSum(const vector<int>& a, int target) {
+    unordered_map<int, int> seen;
+    for (int i = 0; i < (int)a.size(); i++) {
+        auto it = seen.find(target - a[i]);
+        if (it != seen.end()) return {it->second, i};
+        seen[a[i]] = i;
+    }
+    return {};
+}
+--- cpptest
+assert((twoSum({2, 7, 11, 15}, 9) == vector<int>{0, 1}));
+assert((twoSum({3, 3}, 6) == vector<int>{0, 1}));
+assert(twoSum({3}, 6).empty());
+--- py
+def two_sum(a, target):
+    seen = {}
+    for i, x in enumerate(a):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+    return []
+--- pytest
+assert two_sum([2, 7, 11, 15], 9) == [0, 1]
+assert two_sum([3, 3], 6) == [0, 1]
+assert two_sum([3], 6) == []
+=== maximum-subarray | Maximum Subarray Sum (Kadane) | Medium | https://leetcode.com/problems/maximum-subarray/
+--- problem
+Find the largest sum of any non-empty contiguous subarray.
+--- approach
+Consider the best subarray ending at each index. It either extends the best one ending just before, or starts fresh here. Extending only helps if the previous sum is positive, so `cur = max(x, cur + x)`. The answer is the largest `cur` seen. Starting from the first element, not 0, keeps all-negative arrays correct.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Maximum Product Subarray (LeetCode 152)
+- Maximum Sum Circular Subarray (LeetCode 918)
+- Best Time to Buy and Sell Stock (LeetCode 121)
+--- cpp
+long long maxSubarray(const vector<int>& a) {
+    long long cur = a[0], best = a[0];
+    for (size_t i = 1; i < a.size(); i++) {
+        cur = max<long long>(a[i], cur + a[i]);
+        best = max(best, cur);
+    }
+    return best;
+}
+--- cpptest
+assert(maxSubarray({-2, 1, -3, 4, -1, 2, 1, -5, 4}) == 6);
+assert(maxSubarray({-3, -1, -2}) == -1);
+--- py
+def max_subarray(a):
+    cur = best = a[0]
+    for x in a[1:]:
+        cur = max(x, cur + x)
+        best = max(best, cur)
+    return best
+--- pytest
+assert max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) == 6
+assert max_subarray([-3, -1, -2]) == -1
+=== move-zeroes | Move Zeroes to the End | Easy | https://leetcode.com/problems/move-zeroes/
+--- problem
+Move every 0 to the end in place while keeping the order of the other values.
+--- approach
+Let `w` be the slot where the next non-zero belongs. Scan with `r`; on a non-zero, swap it into `w` and advance `w`. Everything before `w` is always non-zero and in original order, and everything from `w` up to `r` is zero.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Remove Element (LeetCode 27)
+- Remove Duplicates from Sorted Array (LeetCode 26)
+--- cpp
+void moveZeroes(vector<int>& a) {
+    size_t w = 0;
+    for (size_t r = 0; r < a.size(); r++)
+        if (a[r] != 0) swap(a[w++], a[r]);
+}
+--- cpptest
+vector<int> a{0, 1, 0, 3, 12};
+moveZeroes(a);
+assert((a == vector<int>{1, 3, 12, 0, 0}));
+--- py
+def move_zeroes(a):
+    w = 0
+    for r in range(len(a)):
+        if a[r] != 0:
+            a[w], a[r] = a[r], a[w]
+            w += 1
+--- pytest
+a = [0, 1, 0, 3, 12]
+move_zeroes(a)
+assert a == [1, 3, 12, 0, 0]
+=== missing-number | Missing Number | Easy | https://leetcode.com/problems/missing-number/
+--- problem
+An array holds `n` distinct values from the range 0 to `n`. Find the one that is absent.
+--- approach
+XOR cancels equal pairs. XOR all indices 0..n-1, the number `n`, and all values: every present number appears twice and vanishes, leaving the missing one. The sum formula also works, but can overflow in C++.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Single Number (LeetCode 136)
+- Find the repeating and missing number
+--- cpp
+int missingNumber(const vector<int>& a) {
+    int x = (int)a.size();
+    for (int i = 0; i < (int)a.size(); i++) x ^= i ^ a[i];
+    return x;
+}
+--- cpptest
+assert(missingNumber({3, 0, 1}) == 2);
+assert(missingNumber({0, 1}) == 2);
+--- py
+def missing_number(a):
+    x = len(a)
+    for i, v in enumerate(a):
+        x ^= i ^ v
+    return x
+--- pytest
+assert missing_number([3, 0, 1]) == 2
+assert missing_number([0, 1]) == 2
+=== sort-colors | Sort an Array of 0s, 1s and 2s | Medium | https://leetcode.com/problems/sort-colors/
+--- problem
+Sort an array containing only 0, 1 and 2 in place, in a single pass.
+--- approach
+Use the Dutch national flag partition with three pointers. Before `lo` are 0s, from `lo` to `mid - 1` are 1s, after `hi` are 2s, and `mid..hi` is unexplored.
+
+- On 0, swap with `lo` and advance both.
+- On 1, advance `mid`.
+- On 2, swap with `hi` and shrink `hi`, but do not advance `mid`: the value swapped in has not been examined yet.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Move Zeroes
+- Partition step of quick sort
+--- cpp
+void sortColors(vector<int>& a) {
+    int lo = 0, mid = 0, hi = (int)a.size() - 1;
+    while (mid <= hi) {
+        if (a[mid] == 0) swap(a[lo++], a[mid++]);
+        else if (a[mid] == 1) mid++;
+        else swap(a[mid], a[hi--]);
+    }
+}
+--- cpptest
+vector<int> a{2, 0, 2, 1, 1, 0};
+sortColors(a);
+assert((a == vector<int>{0, 0, 1, 1, 2, 2}));
+--- py
+def sort_colors(a):
+    lo, mid, hi = 0, 0, len(a) - 1
+    while mid <= hi:
+        if a[mid] == 0:
+            a[lo], a[mid] = a[mid], a[lo]
+            lo, mid = lo + 1, mid + 1
+        elif a[mid] == 1:
+            mid += 1
+        else:
+            a[mid], a[hi] = a[hi], a[mid]
+            hi -= 1
+--- pytest
+a = [2, 0, 2, 1, 1, 0]
+sort_colors(a)
+assert a == [0, 0, 1, 1, 2, 2]
+=== majority-element | Majority Element | Easy | https://leetcode.com/problems/majority-element/
+--- problem
+Find the value that occurs more than n/2 times. It is guaranteed to exist.
+--- approach
+Boyer-Moore voting: keep a candidate and a counter. Equal values add a vote, different values remove one, and at zero the next value becomes the candidate. Each cancellation discards two different values, so an element holding over half the array cannot be fully cancelled.
+
+If existence were not guaranteed, a second counting pass would be required.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Majority Element II (LeetCode 229): two candidates, then verify
+--- cpp
+int majority(const vector<int>& a) {
+    int cand = 0, votes = 0;
+    for (int x : a) {
+        if (votes == 0) cand = x;
+        votes += (x == cand) ? 1 : -1;
+    }
+    return cand;
+}
+--- cpptest
+assert(majority({2, 2, 1, 1, 1, 2, 2}) == 2);
+--- py
+def majority(a):
+    cand, votes = None, 0
+    for x in a:
+        if votes == 0:
+            cand = x
+        votes += 1 if x == cand else -1
+    return cand
+--- pytest
+assert majority([2, 2, 1, 1, 1, 2, 2]) == 2
+=== best-time-to-buy-and-sell-stock | Best Time to Buy and Sell Stock | Easy | https://leetcode.com/problems/best-time-to-buy-and-sell-stock/
+--- problem
+Given daily prices, find the best profit from one purchase followed by one later sale, or 0 if no profit is possible.
+--- approach
+Fix the selling day: the best purchase is the cheapest earlier day. So one scan is enough, keeping the minimum price so far and testing `price - minimum` each day.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Best Time to Buy and Sell Stock II (LeetCode 122)
+- Maximum Subarray: the same problem on daily differences
+--- cpp
+int maxProfit(const vector<int>& prices) {
+    int low = INT_MAX, best = 0;
+    for (int p : prices) {
+        low = min(low, p);
+        best = max(best, p - low);
+    }
+    return best;
+}
+--- cpptest
+assert(maxProfit({7, 1, 5, 3, 6, 4}) == 5);
+assert(maxProfit({7, 6, 4}) == 0);
+--- py
+def max_profit(prices):
+    low, best = float("inf"), 0
+    for p in prices:
+        low = min(low, p)
+        best = max(best, p - low)
+    return best
+--- pytest
+assert max_profit([7, 1, 5, 3, 6, 4]) == 5
+assert max_profit([7, 6, 4]) == 0
+=== next-permutation | Next Permutation | Medium | https://leetcode.com/problems/next-permutation/
+--- problem
+Rearrange the array in place into the next larger ordering of its values. If it is already the largest, wrap to the smallest.
+--- approach
+1. From the right, find the first `i` with `a[i] < a[i + 1]`. Everything after `i` is non-increasing, so that suffix cannot grow by itself.
+2. Swap `a[i]` with the rightmost value greater than it, which is the smallest possible increase.
+3. Reverse the suffix, turning it from its largest order into its smallest.
+
+If no such `i` exists, reversing the whole array gives the wrap-around.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Permutations (LeetCode 46)
+- Permutation Sequence (LeetCode 60)
+--- cpp
+void nextPermutation(vector<int>& a) {
+    int i = (int)a.size() - 2;
+    while (i >= 0 && a[i] >= a[i + 1]) i--;
+    if (i >= 0) {
+        int j = (int)a.size() - 1;
+        while (a[j] <= a[i]) j--;
+        swap(a[i], a[j]);
+    }
+    reverse(a.begin() + i + 1, a.end());
+}
+--- cpptest
+vector<int> a{1, 3, 2}, b{3, 2, 1};
+nextPermutation(a);
+nextPermutation(b);
+assert((a == vector<int>{2, 1, 3}));
+assert((b == vector<int>{1, 2, 3}));
+--- py
+def next_permutation(a):
+    i = len(a) - 2
+    while i >= 0 and a[i] >= a[i + 1]:
+        i -= 1
+    if i >= 0:
+        j = len(a) - 1
+        while a[j] <= a[i]:
+            j -= 1
+        a[i], a[j] = a[j], a[i]
+    a[i + 1:] = reversed(a[i + 1:])
+--- pytest
+a, b = [1, 3, 2], [3, 2, 1]
+next_permutation(a)
+next_permutation(b)
+assert a == [2, 1, 3]
+assert b == [1, 2, 3]
+=== longest-consecutive-sequence | Longest Consecutive Sequence | Medium | https://leetcode.com/problems/longest-consecutive-sequence/
+--- problem
+Find the length of the longest run of consecutive integers present in an unsorted array, in any positions.
+--- approach
+Put all values in a set. Only start counting at `x` when `x - 1` is absent, meaning `x` begins a run, then walk upwards. The nested loop is still linear overall because each value is walked only from its own run's start.
+--- complexity
+Time O(n) on average, space O(n).
+--- similar
+- Number of Islands (LeetCode 200): the same idea of growing a component
+--- cpp
+int longestConsecutive(const vector<int>& a) {
+    unordered_set<int> s(a.begin(), a.end());
+    int best = 0;
+    for (int x : s) {
+        if (s.count(x - 1)) continue;
+        int end = x;
+        while (s.count(end + 1)) end++;
+        best = max(best, end - x + 1);
+    }
+    return best;
+}
+--- cpptest
+assert(longestConsecutive({100, 4, 200, 1, 3, 2, 2}) == 4);
+assert(longestConsecutive({}) == 0);
+--- py
+def longest_consecutive(a):
+    s, best = set(a), 0
+    for x in s:
+        if x - 1 in s:
+            continue
+        end = x
+        while end + 1 in s:
+            end += 1
+        best = max(best, end - x + 1)
+    return best
+--- pytest
+assert longest_consecutive([100, 4, 200, 1, 3, 2, 2]) == 4
+assert longest_consecutive([]) == 0
+=== subarray-sum-equals-k | Subarray Sum Equals K | Medium | https://leetcode.com/problems/subarray-sum-equals-k/
+--- problem
+Count contiguous subarrays whose sum is exactly `k`. Values may be negative.
+--- approach
+With running sum `P`, a subarray ending here sums to `k` exactly when some earlier prefix equalled `P - k`. Keep a map of prefix sum to frequency and add the count of `P - k` at each step. Seed it with `{0: 1}` for subarrays starting at index 0.
+
+A sliding window fails here because negative values mean that growing the window need not increase its sum.
+--- complexity
+Time O(n) on average, space O(n).
+--- similar
+- Subarray Sums Divisible by K (LeetCode 974)
+- Contiguous Array (LeetCode 525)
+- Count subarrays with a given XOR
+--- cpp
+int subarraySum(const vector<int>& a, int k) {
+    unordered_map<long long, int> freq{{0, 1}};
+    long long prefix = 0;
+    int count = 0;
+    for (int x : a) {
+        prefix += x;
+        auto it = freq.find(prefix - k);
+        if (it != freq.end()) count += it->second;
+        freq[prefix]++;
+    }
+    return count;
+}
+--- cpptest
+assert(subarraySum({1, 1, 1}, 2) == 2);
+assert(subarraySum({1, -1, 0}, 0) == 3);
+--- py
+def subarray_sum(a, k):
+    freq = {0: 1}
+    prefix = count = 0
+    for x in a:
+        prefix += x
+        count += freq.get(prefix - k, 0)
+        freq[prefix] = freq.get(prefix, 0) + 1
+    return count
+--- pytest
+assert subarray_sum([1, 1, 1], 2) == 2
+assert subarray_sum([1, -1, 0], 0) == 3
+=== three-sum | 3Sum | Medium | https://leetcode.com/problems/3sum/
+--- problem
+Return all distinct value triplets that sum to zero.
+--- approach
+Sort, then fix the smallest value `a[i]` and search the rest with two pointers. If the sum is too small move `l` right, if too large move `r` left. Skip repeated values for `i`, and for `l` after a match, so each triplet is produced once. Stop when `a[i] > 0`, since three positives cannot sum to zero.
+--- complexity
+Time O(n^2), extra space O(1) apart from sorting and output.
+--- similar
+- 4Sum (LeetCode 18)
+- 3Sum Closest (LeetCode 16)
+--- cpp
+vector<vector<int>> threeSum(vector<int> a) {
+    sort(a.begin(), a.end());
+    vector<vector<int>> out;
+    int n = (int)a.size();
+    for (int i = 0; i < n && a[i] <= 0; i++) {
+        if (i && a[i] == a[i - 1]) continue;
+        int l = i + 1, r = n - 1;
+        while (l < r) {
+            long long s = (long long)a[i] + a[l] + a[r];
+            if (s < 0) l++;
+            else if (s > 0) r--;
+            else {
+                out.push_back({a[i], a[l], a[r]});
+                l++, r--;
+                while (l < r && a[l] == a[l - 1]) l++;
+            }
+        }
+    }
+    return out;
+}
+--- cpptest
+assert((threeSum({-1, 0, 1, 2, -1, -4}) == vector<vector<int>>{{-1, -1, 2}, {-1, 0, 1}}));
+assert(threeSum({0, 0, 0, 0}).size() == 1);
+--- py
+def three_sum(a):
+    a, out = sorted(a), []
+    for i, x in enumerate(a):
+        if x > 0:
+            break
+        if i and x == a[i - 1]:
+            continue
+        l, r = i + 1, len(a) - 1
+        while l < r:
+            s = x + a[l] + a[r]
+            if s < 0:
+                l += 1
+            elif s > 0:
+                r -= 1
+            else:
+                out.append([x, a[l], a[r]])
+                l, r = l + 1, r - 1
+                while l < r and a[l] == a[l - 1]:
+                    l += 1
+    return out
+--- pytest
+assert three_sum([-1, 0, 1, 2, -1, -4]) == [[-1, -1, 2], [-1, 0, 1]]
+assert len(three_sum([0, 0, 0, 0])) == 1
+=== merge-intervals | Merge Overlapping Intervals | Medium | https://leetcode.com/problems/merge-intervals/
+--- problem
+Combine all overlapping intervals and return the disjoint result. Touching endpoints count as overlapping.
+--- approach
+Sort by start. Any interval that overlaps the current merged block must then come next. If its start is at most the block's end, extend the end using the **maximum** of both ends, because one interval may sit inside another. Otherwise start a new block.
+--- complexity
+Time O(n log n), space O(n) for the output.
+--- similar
+- Insert Interval (LeetCode 57)
+- Non-overlapping Intervals (LeetCode 435)
+--- cpp
+vector<vector<int>> mergeIntervals(vector<vector<int>> v) {
+    sort(v.begin(), v.end());
+    vector<vector<int>> out;
+    for (auto& x : v) {
+        if (out.empty() || x[0] > out.back()[1]) out.push_back(x);
+        else out.back()[1] = max(out.back()[1], x[1]);
+    }
+    return out;
+}
+--- cpptest
+assert((mergeIntervals({{8, 10}, {1, 6}, {2, 3}}) == vector<vector<int>>{{1, 6}, {8, 10}}));
+--- py
+def merge_intervals(v):
+    out = []
+    for s, e in sorted(v):
+        if not out or s > out[-1][1]:
+            out.append([s, e])
+        else:
+            out[-1][1] = max(out[-1][1], e)
+    return out
+--- pytest
+assert merge_intervals([[8, 10], [1, 6], [2, 3]]) == [[1, 6], [8, 10]]

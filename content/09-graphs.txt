@@ -1,0 +1,143 @@
+=== number-of-islands | Number of Islands | Medium | https://leetcode.com/problems/number-of-islands/
+--- problem
+Count groups of `1` cells connected horizontally or vertically in a grid of `0` and `1`.
+--- approach
+Treat each land cell as a graph node joined to its land neighbours; the answer is the number of connected components. Scan the grid, and on each unvisited land cell add one and flood fill its whole component, marking cells as water so they are never counted again. An explicit stack avoids deep recursion.
+--- complexity
+Time O(rows x cols), space O(rows x cols).
+--- similar
+- Flood Fill (LeetCode 733)
+- Number of Provinces (LeetCode 547)
+- Surrounded Regions (LeetCode 130)
+--- cpp
+int countIslands(vector<string> g) {
+    int count = 0, R = (int)g.size(), C = R ? (int)g[0].size() : 0;
+    for (int i = 0; i < R; i++)
+        for (int j = 0; j < C; j++) {
+            if (g[i][j] != '1') continue;
+            count++;
+            g[i][j] = '0';
+            vector<pair<int, int>> st{{i, j}};
+            while (!st.empty()) {
+                auto [r, c] = st.back();
+                st.pop_back();
+                const int d[] = {0, 1, 0, -1, 0};
+                for (int k = 0; k < 4; k++) {
+                    int x = r + d[k], y = c + d[k + 1];
+                    if (x < 0 || y < 0 || x >= R || y >= C || g[x][y] != '1') continue;
+                    g[x][y] = '0';
+                    st.push_back({x, y});
+                }
+            }
+        }
+    return count;
+}
+--- cpptest
+assert(countIslands({"11000", "11000", "00100", "00011"}) == 3);
+assert(countIslands({}) == 0);
+--- py
+def count_islands(grid):
+    land = {(r, c) for r, row in enumerate(grid) for c, v in enumerate(row) if v == "1"}
+    count = 0
+    while land:
+        count += 1
+        st = [land.pop()]
+        while st:
+            r, c = st.pop()
+            for p in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if p in land:
+                    land.remove(p)
+                    st.append(p)
+    return count
+--- pytest
+assert count_islands(["11000", "11000", "00100", "00011"]) == 3
+assert count_islands([]) == 0
+=== course-schedule | Course Schedule (Topological Sort) | Medium | https://leetcode.com/problems/course-schedule-ii/
+--- problem
+Given pairs `[a, b]` meaning `b` must come before `a`, return a valid order of all `n` courses, or an empty list if none exists.
+--- approach
+Kahn's algorithm: count incoming edges for each course and queue those with none. Taking a course lowers the count of everything depending on it, and any that reach zero join the queue. Courses on a cycle never reach zero, so if fewer than `n` are taken, no order exists.
+--- complexity
+Time O(V + E), space O(V + E).
+--- similar
+- Course Schedule (LeetCode 207)
+- Find Eventual Safe States (LeetCode 802)
+- Alien Dictionary
+--- cpp
+vector<int> courseOrder(int n, const vector<vector<int>>& pre) {
+    vector<vector<int>> adj(n);
+    vector<int> indeg(n), order;
+    for (auto& p : pre) adj[p[1]].push_back(p[0]), indeg[p[0]]++;
+    for (int i = 0; i < n; i++)
+        if (!indeg[i]) order.push_back(i);
+    for (size_t i = 0; i < order.size(); i++)
+        for (int v : adj[order[i]])
+            if (--indeg[v] == 0) order.push_back(v);
+    return (int)order.size() == n ? order : vector<int>{};
+}
+--- cpptest
+assert((courseOrder(3, {{1, 0}, {2, 1}}) == vector<int>{0, 1, 2}));
+assert(courseOrder(2, {{1, 0}, {0, 1}}).empty());
+--- py
+def course_order(n, pre):
+    adj, indeg = [[] for _ in range(n)], [0] * n
+    for a, b in pre:
+        adj[b].append(a)
+        indeg[a] += 1
+    order = [i for i in range(n) if not indeg[i]]
+    for u in order:  # the list grows while we iterate, acting as a queue
+        for v in adj[u]:
+            indeg[v] -= 1
+            if not indeg[v]:
+                order.append(v)
+    return order if len(order) == n else []
+--- pytest
+assert course_order(3, [[1, 0], [2, 1]]) == [0, 1, 2]
+assert course_order(2, [[1, 0], [0, 1]]) == []
+=== dijkstra | Dijkstra's Shortest Path | Medium | https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1
+--- problem
+Find the shortest distance from a source to every node in a graph with non-negative edge weights. Unreachable nodes get -1.
+--- approach
+Always settle the closest unsettled node, taken from a min-heap. With no negative edges, no later route can improve on it. Relax its edges and push any improved distances. Old heap entries are not removed, just skipped when their distance is out of date.
+--- complexity
+Time O((V + E) log V), space O(V + E).
+--- similar
+- Network Delay Time (LeetCode 743)
+- Path With Minimum Effort (LeetCode 1631)
+- Bellman-Ford: needed when edges can be negative
+--- cpp
+vector<long long> dijkstra(const vector<vector<pair<int, int>>>& adj, int src) {
+    vector<long long> dist(adj.size(), -1);
+    using Item = pair<long long, int>;
+    priority_queue<Item, vector<Item>, greater<Item>> pq;
+    pq.push({dist[src] = 0, src});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top();
+        pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj[u])
+            if (dist[v] < 0 || d + w < dist[v]) pq.push({dist[v] = d + w, v});
+    }
+    return dist;
+}
+--- cpptest
+vector<vector<pair<int, int>>> g{{{1, 4}, {2, 1}}, {}, {{1, 2}}, {}};
+assert((dijkstra(g, 0) == vector<long long>{0, 3, 1, -1}));
+--- py
+import heapq
+
+
+def dijkstra(adj, src):
+    dist = [-1] * len(adj)
+    dist[src], pq = 0, [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if dist[v] < 0 or d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (d + w, v))
+    return dist
+--- pytest
+assert dijkstra([[(1, 4), (2, 1)], [], [(1, 2)], []], 0) == [0, 3, 1, -1]

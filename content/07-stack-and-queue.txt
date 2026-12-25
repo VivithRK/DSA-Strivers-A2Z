@@ -1,0 +1,74 @@
+=== valid-parentheses | Valid Parentheses | Easy | https://leetcode.com/problems/valid-parentheses/
+--- problem
+Decide whether every bracket in a string of `()[]{}` is closed by the right type in the right order.
+--- approach
+The most recently opened bracket must close first, which is exactly a stack. For an opening bracket push the closer it expects. For a closing bracket, the top must be equal to it. At the end the stack must be empty, or something was never closed.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Minimum Add to Make Parentheses Valid (LeetCode 921)
+- Longest Valid Parentheses (LeetCode 32)
+--- cpp
+bool isValid(const string& s) {
+    string st;
+    for (char c : s) {
+        if (c == '(') st += ')';
+        else if (c == '[') st += ']';
+        else if (c == '{') st += '}';
+        else {
+            if (st.empty() || st.back() != c) return false;
+            st.pop_back();
+        }
+    }
+    return st.empty();
+}
+--- cpptest
+assert(isValid("{[]()}"));
+assert(!isValid("(]") && !isValid("((") && !isValid(")"));
+--- py
+def is_valid(s):
+    closer, st = {"(": ")", "[": "]", "{": "}"}, []
+    for c in s:
+        if c in closer:
+            st.append(closer[c])
+        elif not st or st.pop() != c:
+            return False
+    return not st
+--- pytest
+assert is_valid("{[]()}")
+assert not any(map(is_valid, ["(]", "((", ")"]))
+=== next-greater-element | Next Greater Element | Medium | https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1
+--- problem
+For each element, find the first larger value to its right, or -1.
+--- approach
+Keep a stack of indices still waiting for an answer; their values never increase from bottom to top. A new value answers every waiting index with a smaller value, so pop those and record it. Each index is pushed and popped at most once, so the total work is linear.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Daily Temperatures (LeetCode 739)
+- Next Greater Element II (LeetCode 503)
+- Largest Rectangle in Histogram (LeetCode 84)
+--- cpp
+vector<int> nextGreater(const vector<int>& a) {
+    vector<int> out(a.size(), -1), st;
+    for (int i = 0; i < (int)a.size(); i++) {
+        while (!st.empty() && a[st.back()] < a[i]) {
+            out[st.back()] = a[i];
+            st.pop_back();
+        }
+        st.push_back(i);
+    }
+    return out;
+}
+--- cpptest
+assert((nextGreater({1, 3, 2, 4}) == vector<int>{3, 4, 4, -1}));
+--- py
+def next_greater(a):
+    out, st = [-1] * len(a), []
+    for i, x in enumerate(a):
+        while st and a[st[-1]] < x:
+            out[st.pop()] = x
+        st.append(i)
+    return out
+--- pytest
+assert next_greater([1, 3, 2, 4]) == [3, 4, 4, -1]

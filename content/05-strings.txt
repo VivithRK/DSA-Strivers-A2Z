@@ -1,0 +1,137 @@
+=== reverse-words | Reverse Words in a String | Medium | https://leetcode.com/problems/reverse-words-in-a-string/
+--- problem
+Return the words of a string in reverse order, separated by single spaces, with no leading or trailing spaces.
+--- approach
+Scan from the right. Skip spaces, mark the end of a word, move to its start, and append it. Reading backwards yields the words already in the needed order, and skipping runs of spaces handles the untidy input.
+--- complexity
+Time O(n), space O(n) for the output.
+--- similar
+- Reverse String (LeetCode 344)
+- Rotate Array: the reverse-everything trick also works here
+--- cpp
+string reverseWords(const string& s) {
+    string out;
+    int i = (int)s.size() - 1;
+    while (i >= 0) {
+        while (i >= 0 && s[i] == ' ') i--;
+        if (i < 0) break;
+        int end = i;
+        while (i >= 0 && s[i] != ' ') i--;
+        if (!out.empty()) out += ' ';
+        out += s.substr(i + 1, end - i);
+    }
+    return out;
+}
+--- cpptest
+assert(reverseWords("  the sky  is blue ") == "blue is sky the");
+assert(reverseWords("   ").empty());
+--- py
+def reverse_words(s):
+    return " ".join(reversed(s.split()))
+--- pytest
+assert reverse_words("  the sky  is blue ") == "blue is sky the"
+assert reverse_words("   ") == ""
+=== valid-anagram | Valid Anagram | Easy | https://leetcode.com/problems/valid-anagram/
+--- problem
+Decide whether two lowercase strings contain the same letters with the same frequencies.
+--- approach
+Different lengths fail at once. Otherwise add one for each letter of the first string and subtract one for each letter of the second. They are anagrams exactly when every counter ends at zero.
+--- complexity
+Time O(n), space O(1) for a fixed alphabet.
+--- similar
+- Group Anagrams (LeetCode 49)
+- Find All Anagrams in a String (LeetCode 438)
+--- cpp
+bool isAnagram(const string& s, const string& t) {
+    if (s.size() != t.size()) return false;
+    int cnt[26] = {};
+    for (size_t i = 0; i < s.size(); i++) {
+        cnt[s[i] - 'a']++;
+        cnt[t[i] - 'a']--;
+    }
+    return all_of(cnt, cnt + 26, [](int c) { return c == 0; });
+}
+--- cpptest
+assert(isAnagram("listen", "silent"));
+assert(!isAnagram("rat", "car"));
+--- py
+from collections import Counter
+
+
+def is_anagram(s, t):
+    return Counter(s) == Counter(t)
+--- pytest
+assert is_anagram("listen", "silent")
+assert not is_anagram("rat", "car")
+=== isomorphic-strings | Isomorphic Strings | Easy | https://leetcode.com/problems/isomorphic-strings/
+--- problem
+Decide whether the characters of `s` can be replaced one-to-one to produce `t`.
+--- approach
+The mapping must be consistent in both directions. Record the last position at which each character was seen in each string. At every index both characters must have the same last position; otherwise one repeats where the other does not.
+--- complexity
+Time O(n), space O(1) for a fixed alphabet.
+--- similar
+- Word Pattern (LeetCode 290)
+--- cpp
+bool isIsomorphic(const string& s, const string& t) {
+    if (s.size() != t.size()) return false;
+    vector<int> a(256, -1), b(256, -1);
+    for (int i = 0; i < (int)s.size(); i++) {
+        unsigned char x = s[i], y = t[i];
+        if (a[x] != b[y]) return false;
+        a[x] = b[y] = i;
+    }
+    return true;
+}
+--- cpptest
+assert(isIsomorphic("paper", "title"));
+assert(!isIsomorphic("badc", "baba"));
+--- py
+def is_isomorphic(s, t):
+    if len(s) != len(t):
+        return False
+    a, b = {}, {}
+    for i, (x, y) in enumerate(zip(s, t)):
+        if a.get(x) != b.get(y):
+            return False
+        a[x] = b[y] = i
+    return True
+--- pytest
+assert is_isomorphic("paper", "title")
+assert not is_isomorphic("badc", "baba")
+=== longest-palindromic-substring | Longest Palindromic Substring | Medium | https://leetcode.com/problems/longest-palindromic-substring/
+--- problem
+Return a longest contiguous part of the string that reads the same both ways.
+--- approach
+Every palindrome has a centre: a character for odd length, or a gap between two for even length. That gives 2n - 1 centres. Expand outwards from each while the ends match and keep the longest found.
+--- complexity
+Time O(n^2), space O(1) besides the output.
+--- similar
+- Palindromic Substrings (LeetCode 647)
+- Longest Palindromic Subsequence (LeetCode 516)
+--- cpp
+string longestPalindrome(const string& s) {
+    int n = (int)s.size(), start = 0, len = 0;
+    for (int c = 0; c < 2 * n - 1; c++) {
+        int l = c / 2, r = l + c % 2;
+        while (l >= 0 && r < n && s[l] == s[r]) l--, r++;
+        if (r - l - 1 > len) len = r - l - 1, start = l + 1;
+    }
+    return s.substr(start, len);
+}
+--- cpptest
+assert(longestPalindrome("babad") == "bab");
+assert(longestPalindrome("cbbd") == "bb");
+--- py
+def longest_palindrome(s):
+    n, best = len(s), ""
+    for c in range(2 * n - 1):
+        l, r = c // 2, c // 2 + c % 2
+        while l >= 0 and r < n and s[l] == s[r]:
+            l, r = l - 1, r + 1
+        if r - l - 1 > len(best):
+            best = s[l + 1:r]
+    return best
+--- pytest
+assert longest_palindrome("babad") == "bab"
+assert longest_palindrome("cbbd") == "bb"

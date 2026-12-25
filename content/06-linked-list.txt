@@ -1,0 +1,107 @@
+=== reverse-linked-list | Reverse a Linked List | Easy | https://leetcode.com/problems/reverse-linked-list/
+--- problem
+Reverse a singly linked list and return the new head.
+--- approach
+Walk the list with `prev` and `cur`. At each node, save the next node, point the current one back at `prev`, then advance both. Saving `next` first matters, because rewiring destroys the only link forward. When `cur` runs out, `prev` is the new head.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Reverse Nodes in k-Group (LeetCode 25)
+- Palindrome Linked List (LeetCode 234)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* reverseList(Node* head) {
+    Node* prev = nullptr;
+    while (head) {
+        Node* next = head->next;
+        head->next = prev;
+        prev = head;
+        head = next;
+    }
+    return prev;
+}
+--- cpptest
+Node c{3, nullptr}, b{2, &c}, a{1, &b};
+Node* h = reverseList(&a);
+assert(h == &c && h->next == &b && b.next == &a && !a.next);
+assert(!reverseList(nullptr));
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def reverse_list(head):
+    prev = None
+    while head:
+        head.next, prev, head = prev, head, head.next
+    return prev
+--- pytest
+h, out = reverse_list(Node(1, Node(2, Node(3)))), []
+while h:
+    out.append(h.val)
+    h = h.next
+assert out == [3, 2, 1]
+assert reverse_list(None) is None
+=== linked-list-cycle-start | Find the Start of a Cycle | Medium | https://leetcode.com/problems/linked-list-cycle-ii/
+--- problem
+Return the node where a linked list's cycle begins, or null if there is no cycle.
+--- approach
+Move `slow` one step and `fast` two. If they meet, a cycle exists.
+
+Let the cycle start `F` steps from the head, and let the meeting point be `a` steps into a cycle of length `C`. Fast covered twice slow's distance, so the difference, `F + a`, is a multiple of `C`. Hence walking `F` more steps from the meeting point lands on the cycle's start. Walk one pointer from the head and one from the meeting point; they meet there.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Linked List Cycle (LeetCode 141)
+- Find the Duplicate Number (LeetCode 287)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* cycleStart(Node* head) {
+    Node *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) {
+            for (slow = head; slow != fast; slow = slow->next) fast = fast->next;
+            return slow;
+        }
+    }
+    return nullptr;
+}
+--- cpptest
+Node d{4, nullptr}, c{3, &d}, b{2, &c}, a{1, &b};
+assert(!cycleStart(&a));
+d.next = &b;
+assert(cycleStart(&a) == &b);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def cycle_start(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:
+            slow = head
+            while slow is not fast:
+                slow, fast = slow.next, fast.next
+            return slow
+    return None
+--- pytest
+d = Node(4)
+b = Node(2, Node(3, d))
+a = Node(1, b)
+assert cycle_start(a) is None
+d.next = b
+assert cycle_start(a) is b

@@ -105,3 +105,401 @@ a = Node(1, b)
 assert cycle_start(a) is None
 d.next = b
 assert cycle_start(a) is b
+=== middle-of-linked-list | Middle of the Linked List | Easy | https://leetcode.com/problems/middle-of-the-linked-list/
+--- problem
+Return the middle node, or the second of the two middle nodes if the length is even.
+--- approach
+Move `fast` two steps for every step of `slow`. When `fast` reaches the end, `slow` has covered half the distance.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Delete the Middle Node (LeetCode 2095)
+- Sort List (LeetCode 148)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* middle(Node* head) {
+    Node* slow = head;
+    for (Node* fast = head; fast && fast->next; fast = fast->next->next) slow = slow->next;
+    return slow;
+}
+--- cpptest
+Node d{4, nullptr}, c{3, &d}, b{2, &c}, a{1, &b};
+assert(middle(&a) == &c && middle(&b) == &c);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    return slow
+--- pytest
+a = Node(1, Node(2, Node(3, Node(4))))
+assert middle(a).val == 3 and middle(a.next).val == 3
+=== palindrome-linked-list | Palindrome Linked List | Easy | https://leetcode.com/problems/palindrome-linked-list/
+--- problem
+Decide whether a linked list reads the same in both directions, using constant extra space.
+--- approach
+Find the middle, reverse the second half, and compare the halves node by node. The reversed half is never the longer one to run past, so stop when it ends. In production code you would reverse it back afterwards.
+--- complexity
+Time O(n), space O(1). This version modifies the list.
+--- similar
+- Reverse Linked List (LeetCode 206)
+- Reorder List (LeetCode 143)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+bool isPalindrome(Node* head) {
+    Node *slow = head, *fast = head, *prev = nullptr;
+    while (fast && fast->next) slow = slow->next, fast = fast->next->next;
+    while (slow) {
+        Node* next = slow->next;
+        slow->next = prev;
+        prev = slow;
+        slow = next;
+    }
+    for (; prev; prev = prev->next, head = head->next)
+        if (prev->val != head->val) return false;
+    return true;
+}
+--- cpptest
+Node c{1, nullptr}, b{2, &c}, a{1, &b}, y{2, nullptr}, x{1, &y};
+assert(isPalindrome(&a) && !isPalindrome(&x));
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def is_palindrome(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    prev = None
+    while slow:
+        slow.next, prev, slow = prev, slow, slow.next
+    while prev:
+        if prev.val != head.val:
+            return False
+        prev, head = prev.next, head.next
+    return True
+--- pytest
+assert is_palindrome(Node(1, Node(2, Node(1))))
+assert not is_palindrome(Node(1, Node(2)))
+=== remove-nth-from-end | Remove Nth Node From End | Medium | https://leetcode.com/problems/remove-nth-node-from-end-of-list/
+--- problem
+Delete the nth node counting from the end, in one pass.
+--- approach
+Hold two pointers `n` nodes apart. When the front one reaches the last node, the back one is just before the node to delete. Starting both at a dummy node placed before the head means deleting the head needs no special case.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Middle of the Linked List (LeetCode 876)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* removeNth(Node* head, int n) {
+    Node dummy{0, head};
+    Node *front = &dummy, *back = &dummy;
+    while (n--) front = front->next;
+    while (front->next) front = front->next, back = back->next;
+    back->next = back->next->next;
+    return dummy.next;
+}
+--- cpptest
+Node c{3, nullptr}, b{2, &c}, a{1, &b};
+assert(removeNth(&a, 2) == &a && a.next == &c);
+assert(removeNth(&a, 2) == &c);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def remove_nth(head, n):
+    dummy = front = back = Node(0, head)
+    for _ in range(n):
+        front = front.next
+    while front.next:
+        front, back = front.next, back.next
+    back.next = back.next.next
+    return dummy.next
+--- pytest
+a = remove_nth(Node(1, Node(2, Node(3))), 2)
+assert (a.val, a.next.val, a.next.next) == (1, 3, None)
+assert remove_nth(a, 2).val == 3
+=== add-two-numbers | Add Two Numbers | Medium | https://leetcode.com/problems/add-two-numbers/
+--- problem
+Two numbers are stored as linked lists of digits, lowest digit first. Return their sum in the same form.
+--- approach
+Add as on paper: at each position, sum both digits and the carry, keep the last digit and carry the rest. Continue while either list or the carry remains, so a final carry gets its own node.
+--- complexity
+Time O(max(n, m)), space O(1) besides the output.
+--- similar
+- Add One to a Linked List
+- Add Two Numbers II (LeetCode 445)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* addTwo(Node* a, Node* b) {
+    Node dummy{0, nullptr};
+    Node* tail = &dummy;
+    int carry = 0;
+    while (a || b || carry) {
+        if (a) carry += a->val, a = a->next;
+        if (b) carry += b->val, b = b->next;
+        tail = tail->next = new Node{carry % 10, nullptr};
+        carry /= 10;
+    }
+    return dummy.next;
+}
+--- cpptest
+Node a2{9, nullptr}, a{9, &a2}, b{1, nullptr};
+Node* s = addTwo(&a, &b);
+assert(s->val == 0 && s->next->val == 0 && s->next->next->val == 1);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def add_two(a, b):
+    dummy = tail = Node(0)
+    carry = 0
+    while a or b or carry:
+        if a:
+            carry, a = carry + a.val, a.next
+        if b:
+            carry, b = carry + b.val, b.next
+        tail.next = tail = Node(carry % 10)
+        carry //= 10
+    return dummy.next
+--- pytest
+s = add_two(Node(9, Node(9)), Node(1))
+assert (s.val, s.next.val, s.next.next.val) == (0, 0, 1)
+=== intersection-of-lists | Intersection of Two Linked Lists | Easy | https://leetcode.com/problems/intersection-of-two-linked-lists/
+--- problem
+Return the first node shared by two linked lists, or null.
+--- approach
+Walk one pointer along each list, and when one reaches the end, continue from the head of the **other** list. Both then travel the same total distance, so they line up at the shared node. Without one, both become null at the same moment.
+--- complexity
+Time O(n + m), space O(1).
+--- similar
+- Linked List Cycle II (LeetCode 142)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* intersection(Node* a, Node* b) {
+    Node *p = a, *q = b;
+    while (p != q) {
+        p = p ? p->next : b;
+        q = q ? q->next : a;
+    }
+    return p;
+}
+--- cpptest
+Node s{9, nullptr}, a2{2, &s}, a{1, &a2}, b{5, &s}, z{7, nullptr};
+assert(intersection(&a, &b) == &s && !intersection(&a, &z));
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def intersection(a, b):
+    p, q = a, b
+    while p is not q:
+        p = p.next if p else b
+        q = q.next if q else a
+    return p
+--- pytest
+s = Node(9)
+a = Node(1, Node(2, s))
+assert intersection(a, Node(5, s)) is s
+assert intersection(a, Node(7)) is None
+=== odd-even-linked-list | Odd Even Linked List | Medium | https://leetcode.com/problems/odd-even-linked-list/
+--- problem
+Group nodes at odd positions first, then those at even positions, preserving order within each group.
+--- approach
+Thread two chains through the same nodes. Each odd node links past its even neighbour to the next odd node, and each even node does likewise. Remember the head of the even chain and attach it after the last odd node.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Partition List (LeetCode 86)
+- Sort a linked list of 0s, 1s and 2s
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* oddEven(Node* head) {
+    if (!head) return head;
+    Node *odd = head, *even = head->next, *evenHead = even;
+    while (even && even->next) {
+        odd = odd->next = even->next;
+        even = even->next = odd->next;
+    }
+    odd->next = evenHead;
+    return head;
+}
+--- cpptest
+Node d{4, nullptr}, c{3, &d}, b{2, &c}, a{1, &b};
+oddEven(&a);
+assert(a.next == &c && c.next == &b && b.next == &d && !d.next);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def odd_even(head):
+    if not head:
+        return head
+    odd, even = head, head.next
+    even_head = even
+    while even and even.next:
+        odd.next = even.next
+        odd = odd.next
+        even.next = odd.next
+        even = even.next
+    odd.next = even_head
+    return head
+--- pytest
+h, out = odd_even(Node(1, Node(2, Node(3, Node(4))))), []
+while h:
+    out.append(h.val)
+    h = h.next
+assert out == [1, 3, 2, 4]
+=== reverse-k-group | Reverse Nodes in k-Group | Hard | https://leetcode.com/problems/reverse-nodes-in-k-group/
+--- problem
+Reverse each consecutive block of `k` nodes, leaving a shorter final block as it is.
+--- approach
+First walk ahead to confirm that `k` nodes exist. Then reverse that block, starting `prev` at the node after it so the block's new tail is already connected onward. Join the previous part to the new front, and continue from the new tail, which was the old front.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Swap Nodes in Pairs (LeetCode 24)
+- Reverse Linked List II (LeetCode 92)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* reverseK(Node* head, int k) {
+    Node dummy{0, head};
+    Node* before = &dummy;
+    while (true) {
+        Node* end = before;
+        for (int i = 0; i < k && end; i++) end = end->next;
+        if (!end) return dummy.next;
+        Node *first = before->next, *after = end->next, *prev = after, *cur = first;
+        while (cur != after) {
+            Node* next = cur->next;
+            cur->next = prev;
+            prev = cur;
+            cur = next;
+        }
+        before->next = prev;
+        before = first;
+    }
+}
+--- cpptest
+Node e{5, nullptr}, d{4, &e}, c{3, &d}, b{2, &c}, a{1, &b};
+assert(reverseK(&a, 2) == &b && b.next == &a && a.next == &d && d.next == &c && c.next == &e);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def reverse_k(head, k):
+    dummy = before = Node(0, head)
+    while True:
+        end = before
+        for _ in range(k):
+            end = end.next
+            if not end:
+                return dummy.next
+        first, after = before.next, end.next
+        prev, cur = after, first
+        while cur is not after:
+            cur.next, prev, cur = prev, cur, cur.next
+        before.next, before = prev, first
+--- pytest
+h, out = reverse_k(Node(1, Node(2, Node(3, Node(4, Node(5))))), 2), []
+while h:
+    out.append(h.val)
+    h = h.next
+assert out == [2, 1, 4, 3, 5]
+=== copy-list-with-random-pointer | Copy List with Random Pointer | Medium | https://leetcode.com/problems/copy-list-with-random-pointer/
+--- problem
+Deep copy a list in which each node also has a `random` pointer to any node or null.
+--- approach
+Random pointers may refer to nodes not copied yet, so use two passes. First create a copy of every node and store the pairing in a map. Then set each copy's pointers by looking up the copies of the original's targets. Mapping null to null removes the special cases.
+--- complexity
+Time O(n), space O(n). Interleaving copies with originals reduces the extra space to O(1).
+--- similar
+- Clone Graph (LeetCode 133)
+--- cpp
+struct Node {
+    int val;
+    Node *next = nullptr, *random = nullptr;
+};
+
+Node* copyList(Node* head) {
+    unordered_map<Node*, Node*> copy{{nullptr, nullptr}};
+    for (Node* n = head; n; n = n->next) copy[n] = new Node{n->val};
+    for (Node* n = head; n; n = n->next) {
+        copy[n]->next = copy[n->next];
+        copy[n]->random = copy[n->random];
+    }
+    return copy[head];
+}
+--- cpptest
+Node b{2}, a{1, &b, &b};
+b.random = &b;
+Node* c = copyList(&a);
+assert(c != &a && c->next != &b && c->random == c->next && c->next->random == c->next);
+--- py
+class Node:
+    def __init__(self, val, next=None, random=None):
+        self.val, self.next, self.random = val, next, random
+
+
+def copy_list(head):
+    copy, n = {None: None}, head
+    while n:
+        copy[n] = Node(n.val)
+        n = n.next
+    for old, new in copy.items():
+        if old:
+            new.next, new.random = copy[old.next], copy[old.random]
+    return copy[head]
+--- pytest
+b = Node(2)
+a = Node(1, b, b)
+b.random = b
+c = copy_list(a)
+assert c is not a and c.next is not b
+assert c.random is c.next and c.next.random is c.next

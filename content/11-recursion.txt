@@ -1,0 +1,580 @@
+=== pow-x-n | Pow(x, n) | Medium | https://leetcode.com/problems/powx-n/
+--- problem
+Compute `x` raised to the integer power `n`, which may be negative.
+--- approach
+Square repeatedly: `x^n = (x^2)^(n/2)`, with one extra factor of `x` when `n` is odd. Each step halves `n`. For a negative power, invert at the end, holding `n` in 64 bits because negating `INT_MIN` overflows.
+--- complexity
+Time O(log |n|), space O(1).
+--- similar
+- Count Good Numbers (LeetCode 1922)
+- Super Pow (LeetCode 372)
+--- cpp
+double power(double x, long long n) {
+    if (n < 0) return 1 / power(x, -n);
+    double r = 1;
+    for (; n; n /= 2, x *= x)
+        if (n % 2) r *= x;
+    return r;
+}
+--- cpptest
+assert(power(2, 10) == 1024 && power(2, -2) == 0.25 && power(5, 0) == 1);
+--- py
+def power(x, n):
+    if n < 0:
+        return 1 / power(x, -n)
+    r = 1
+    while n:
+        if n % 2:
+            r *= x
+        x *= x
+        n //= 2
+    return r
+--- pytest
+assert power(2, 10) == 1024 and power(2, -2) == 0.25 and power(5, 0) == 1
+=== generate-parentheses | Generate Parentheses | Medium | https://leetcode.com/problems/generate-parentheses/
+--- problem
+List every balanced string made of `n` pairs of round brackets.
+--- approach
+Build the string one character at a time and only make moves that can still succeed: add `(` while any remain, and add `)` only if more are open than closed. Every completed string is then valid, so nothing needs checking afterwards.
+--- complexity
+Time and output are proportional to n times the nth Catalan number. Recursion depth is O(n).
+--- similar
+- Valid Parentheses (LeetCode 20)
+- Letter Combinations (LeetCode 17)
+--- cpp
+void build(string& s, int open, int close, vector<string>& out) {
+    if (!open && !close) out.push_back(s);
+    if (open) s += '(', build(s, open - 1, close, out), s.pop_back();
+    if (close > open) s += ')', build(s, open, close - 1, out), s.pop_back();
+}
+
+vector<string> generateParentheses(int n) {
+    vector<string> out;
+    string s;
+    build(s, n, n, out);
+    return out;
+}
+--- cpptest
+assert((generateParentheses(2) == vector<string>{"(())", "()()"}));
+assert(generateParentheses(4).size() == 14);
+--- py
+def generate_parentheses(n):
+    out = []
+
+    def build(s, opened, closed):
+        if len(s) == 2 * n:
+            out.append(s)
+            return
+        if opened < n:
+            build(s + "(", opened + 1, closed)
+        if closed < opened:
+            build(s + ")", opened, closed + 1)
+
+    build("", 0, 0)
+    return out
+--- pytest
+assert generate_parentheses(2) == ["(())", "()()"]
+assert len(generate_parentheses(4)) == 14
+=== subsets | Subsets | Medium | https://leetcode.com/problems/subsets/
+--- problem
+Return every subset of an array of distinct values.
+--- approach
+Each value is either in or out, giving 2^n subsets. Recurse over the index: explore without the value, add it and explore, then remove it. That add, explore, undo rhythm is the core of all backtracking.
+--- complexity
+Time O(n 2^n), recursion depth O(n).
+--- similar
+- Subsets II (LeetCode 90)
+- Subset Sums
+--- cpp
+void walk(const vector<int>& a, size_t i, vector<int>& cur, vector<vector<int>>& out) {
+    if (i == a.size()) return out.push_back(cur);
+    walk(a, i + 1, cur, out);
+    cur.push_back(a[i]);
+    walk(a, i + 1, cur, out);
+    cur.pop_back();
+}
+
+vector<vector<int>> subsets(const vector<int>& a) {
+    vector<vector<int>> out;
+    vector<int> cur;
+    walk(a, 0, cur, out);
+    return out;
+}
+--- cpptest
+assert((subsets({1, 2}) == vector<vector<int>>{{}, {2}, {1}, {1, 2}}));
+--- py
+def subsets(a):
+    out, cur = [], []
+
+    def walk(i):
+        if i == len(a):
+            out.append(cur[:])
+            return
+        walk(i + 1)
+        cur.append(a[i])
+        walk(i + 1)
+        cur.pop()
+
+    walk(0)
+    return out
+--- pytest
+assert subsets([1, 2]) == [[], [2], [1], [1, 2]]
+=== subsets-ii | Subsets II | Medium | https://leetcode.com/problems/subsets-ii/
+--- problem
+Return all distinct subsets of an array that may contain duplicates.
+--- approach
+Sort so that equal values are adjacent. At each level, loop over which value to add next and skip a value equal to the one just tried **at the same level**. The duplicate may still be used one level deeper, which is how subsets like `[2, 2]` arise.
+--- complexity
+Time O(n 2^n), recursion depth O(n).
+--- similar
+- Combination Sum II (LeetCode 40)
+- Permutations II (LeetCode 47)
+--- cpp
+void walk(const vector<int>& a, int start, vector<int>& cur, vector<vector<int>>& out) {
+    out.push_back(cur);
+    for (int i = start; i < (int)a.size(); i++) {
+        if (i > start && a[i] == a[i - 1]) continue;
+        cur.push_back(a[i]);
+        walk(a, i + 1, cur, out);
+        cur.pop_back();
+    }
+}
+
+vector<vector<int>> subsetsWithDup(vector<int> a) {
+    sort(a.begin(), a.end());
+    vector<vector<int>> out;
+    vector<int> cur;
+    walk(a, 0, cur, out);
+    return out;
+}
+--- cpptest
+assert((subsetsWithDup({2, 1, 2}) == vector<vector<int>>{{}, {1}, {1, 2}, {1, 2, 2}, {2}, {2, 2}}));
+--- py
+def subsets_with_dup(a):
+    a, out, cur = sorted(a), [], []
+
+    def walk(start):
+        out.append(cur[:])
+        for i in range(start, len(a)):
+            if i > start and a[i] == a[i - 1]:
+                continue
+            cur.append(a[i])
+            walk(i + 1)
+            cur.pop()
+
+    walk(0)
+    return out
+--- pytest
+assert subsets_with_dup([2, 1, 2]) == [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]
+=== combination-sum | Combination Sum | Medium | https://leetcode.com/problems/combination-sum/
+--- problem
+Given distinct positive candidates, list the combinations adding to `target`. Each candidate may be reused.
+--- approach
+Choose values in non-decreasing index order so each combination is produced once. After choosing index `i`, recurse from `i` again, since reuse is allowed. With sorted candidates, stop as soon as one exceeds the remaining target.
+--- complexity
+Exponential in target / smallest candidate, which is also the recursion depth.
+--- similar
+- Combination Sum II (LeetCode 40)
+- Combination Sum III (LeetCode 216)
+- Coin Change II (LeetCode 518): when only the count is needed
+--- cpp
+void walk(const vector<int>& a, int start, int left, vector<int>& cur, vector<vector<int>>& out) {
+    if (left == 0) return out.push_back(cur);
+    for (int i = start; i < (int)a.size() && a[i] <= left; i++) {
+        cur.push_back(a[i]);
+        walk(a, i, left - a[i], cur, out);
+        cur.pop_back();
+    }
+}
+
+vector<vector<int>> combinationSum(vector<int> a, int target) {
+    sort(a.begin(), a.end());
+    vector<vector<int>> out;
+    vector<int> cur;
+    walk(a, 0, target, cur, out);
+    return out;
+}
+--- cpptest
+assert((combinationSum({2, 3, 6, 7}, 7) == vector<vector<int>>{{2, 2, 3}, {7}}));
+--- py
+def combination_sum(a, target):
+    a, out, cur = sorted(a), [], []
+
+    def walk(start, left):
+        if left == 0:
+            out.append(cur[:])
+            return
+        for i in range(start, len(a)):
+            if a[i] > left:
+                break
+            cur.append(a[i])
+            walk(i, left - a[i])
+            cur.pop()
+
+    walk(0, target)
+    return out
+--- pytest
+assert combination_sum([2, 3, 6, 7], 7) == [[2, 2, 3], [7]]
+=== combination-sum-ii | Combination Sum II | Medium | https://leetcode.com/problems/combination-sum-ii/
+--- problem
+List the distinct combinations adding to `target`, using each array element at most once. Values may repeat.
+--- approach
+Two changes from Combination Sum: recurse from `i + 1` because elements are single use, and after sorting, skip equal values at the same level so the same combination is not built twice.
+--- complexity
+Time O(n 2^n) in the worst case, recursion depth O(n).
+--- similar
+- Subsets II (LeetCode 90)
+--- cpp
+void walk(const vector<int>& a, int start, int left, vector<int>& cur, vector<vector<int>>& out) {
+    if (left == 0) return out.push_back(cur);
+    for (int i = start; i < (int)a.size() && a[i] <= left; i++) {
+        if (i > start && a[i] == a[i - 1]) continue;
+        cur.push_back(a[i]);
+        walk(a, i + 1, left - a[i], cur, out);
+        cur.pop_back();
+    }
+}
+
+vector<vector<int>> combinationSum2(vector<int> a, int target) {
+    sort(a.begin(), a.end());
+    vector<vector<int>> out;
+    vector<int> cur;
+    walk(a, 0, target, cur, out);
+    return out;
+}
+--- cpptest
+assert((combinationSum2({2, 5, 2, 1, 2}, 5) == vector<vector<int>>{{1, 2, 2}, {5}}));
+--- py
+def combination_sum2(a, target):
+    a, out, cur = sorted(a), [], []
+
+    def walk(start, left):
+        if left == 0:
+            out.append(cur[:])
+            return
+        for i in range(start, len(a)):
+            if a[i] > left:
+                break
+            if i > start and a[i] == a[i - 1]:
+                continue
+            cur.append(a[i])
+            walk(i + 1, left - a[i])
+            cur.pop()
+
+    walk(0, target)
+    return out
+--- pytest
+assert combination_sum2([2, 5, 2, 1, 2], 5) == [[1, 2, 2], [5]]
+=== letter-combinations | Letter Combinations of a Phone Number | Medium | https://leetcode.com/problems/letter-combinations-of-a-phone-number/
+--- problem
+List every word that a string of digits 2-9 could spell on a phone keypad.
+--- approach
+Each digit contributes one of its letters independently. Keep the list of partial words and, for each digit, extend every partial word with every letter. An empty input has no words at all.
+--- complexity
+Time O(n 4^n), which is also the output size.
+--- similar
+- Generate Parentheses (LeetCode 22)
+--- cpp
+vector<string> letterCombinations(const string& digits) {
+    static const string keys[] = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+    if (digits.empty()) return {};
+    vector<string> out{""};
+    for (char d : digits) {
+        vector<string> next;
+        for (auto& w : out)
+            for (char c : keys[d - '0']) next.push_back(w + c);
+        out = next;
+    }
+    return out;
+}
+--- cpptest
+assert(letterCombinations("23").size() == 9 && letterCombinations("23")[1] == "ae");
+assert(letterCombinations("").empty());
+--- py
+from itertools import product
+
+KEYS = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]
+
+
+def letter_combinations(digits):
+    if not digits:
+        return []
+    return ["".join(p) for p in product(*(KEYS[int(d)] for d in digits))]
+--- pytest
+assert len(letter_combinations("23")) == 9 and letter_combinations("23")[1] == "ae"
+assert letter_combinations("") == []
+=== permutations | Permutations | Medium | https://leetcode.com/problems/permutations/
+--- problem
+List all orderings of an array of distinct values.
+--- approach
+Fill positions left to right. For position `i`, swap each remaining value into it, solve the rest, then swap back. The array itself holds both the chosen prefix and the remaining values, so no "used" list is needed.
+--- complexity
+Time O(n x n!), recursion depth O(n).
+--- similar
+- Permutations II (LeetCode 47)
+- Next Permutation (LeetCode 31)
+--- cpp
+void walk(vector<int>& a, size_t i, vector<vector<int>>& out) {
+    if (i == a.size()) return out.push_back(a);
+    for (size_t j = i; j < a.size(); j++) {
+        swap(a[i], a[j]);
+        walk(a, i + 1, out);
+        swap(a[i], a[j]);
+    }
+}
+
+vector<vector<int>> permutations(vector<int> a) {
+    vector<vector<int>> out;
+    walk(a, 0, out);
+    return out;
+}
+--- cpptest
+auto p = permutations({1, 2, 3});
+assert((set<vector<int>>(p.begin(), p.end()).size() == 6));
+--- py
+def permutations(a):
+    a, out = a[:], []
+
+    def walk(i):
+        if i == len(a):
+            out.append(a[:])
+            return
+        for j in range(i, len(a)):
+            a[i], a[j] = a[j], a[i]
+            walk(i + 1)
+            a[i], a[j] = a[j], a[i]
+
+    walk(0)
+    return out
+--- pytest
+assert len(set(map(tuple, permutations([1, 2, 3])))) == 6
+=== palindrome-partitioning | Palindrome Partitioning | Medium | https://leetcode.com/problems/palindrome-partitioning/
+--- problem
+List every way to cut a string so that all pieces are palindromes.
+--- approach
+Decide where the first piece ends. For each prefix that is a palindrome, take it and solve the remaining suffix the same way. When nothing remains, the pieces chosen form one answer.
+--- complexity
+Time O(n 2^n), recursion depth O(n).
+--- similar
+- Palindrome Partitioning II (LeetCode 132): fewest cuts, solved with DP
+--- cpp
+void walk(const string& s, size_t i, vector<string>& cur, vector<vector<string>>& out) {
+    if (i == s.size()) return out.push_back(cur);
+    for (size_t len = 1; i + len <= s.size(); len++) {
+        string t = s.substr(i, len);
+        if (!equal(t.begin(), t.end(), t.rbegin())) continue;
+        cur.push_back(t);
+        walk(s, i + len, cur, out);
+        cur.pop_back();
+    }
+}
+
+vector<vector<string>> partition(const string& s) {
+    vector<vector<string>> out;
+    vector<string> cur;
+    walk(s, 0, cur, out);
+    return out;
+}
+--- cpptest
+assert((partition(string("aab")) == vector<vector<string>>{{"a", "a", "b"}, {"aa", "b"}}));
+--- py
+def partition(s):
+    if not s:
+        return [[]]
+    return [[s[:i]] + rest
+            for i in range(1, len(s) + 1) if s[:i] == s[:i][::-1]
+            for rest in partition(s[i:])]
+--- pytest
+assert partition("aab") == [["a", "a", "b"], ["aa", "b"]]
+=== word-search | Word Search | Medium | https://leetcode.com/problems/word-search/
+--- problem
+Decide whether a word can be traced through side-adjacent grid cells without reusing a cell.
+--- approach
+Try each cell as a start. At each step the cell must match the current letter; blank it out so the path cannot reuse it, explore the four neighbours for the next letter, then restore it.
+--- complexity
+Time O(cells x 3^L) for word length L, recursion depth O(L).
+--- similar
+- Word Search II (LeetCode 212): add a trie
+- Rat in a Maze
+--- cpp
+bool trace(vector<string>& g, const string& w, size_t k, int r, int c) {
+    if (k == w.size()) return true;
+    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != w[k]) return false;
+    char saved = g[r][c];
+    g[r][c] = '#';
+    bool ok = trace(g, w, k + 1, r + 1, c) || trace(g, w, k + 1, r - 1, c) ||
+              trace(g, w, k + 1, r, c + 1) || trace(g, w, k + 1, r, c - 1);
+    g[r][c] = saved;
+    return ok;
+}
+
+bool wordExists(vector<string> g, const string& w) {
+    for (int r = 0; r < (int)g.size(); r++)
+        for (int c = 0; c < (int)g[0].size(); c++)
+            if (trace(g, w, 0, r, c)) return true;
+    return false;
+}
+--- cpptest
+assert(wordExists({"ABCE", "SFCS", "ADEE"}, "ABCCED"));
+assert(!wordExists({"ABCE", "SFCS", "ADEE"}, "ABCB"));
+--- py
+def word_exists(grid, w):
+    g = [list(row) for row in grid]
+
+    def trace(k, r, c):
+        if k == len(w):
+            return True
+        if not (0 <= r < len(g) and 0 <= c < len(g[0])) or g[r][c] != w[k]:
+            return False
+        g[r][c] = "#"
+        ok = any(trace(k + 1, r + dr, c + dc) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        g[r][c] = w[k]
+        return ok
+
+    return any(trace(0, r, c) for r in range(len(g)) for c in range(len(g[0])))
+--- pytest
+assert word_exists(["ABCE", "SFCS", "ADEE"], "ABCCED")
+assert not word_exists(["ABCE", "SFCS", "ADEE"], "ABCB")
+=== n-queens | N-Queens | Hard | https://leetcode.com/problems/n-queens/
+--- problem
+Place `n` queens on an n x n board so that none attack each other, and return all placements as the queen's column in each row.
+--- approach
+Place one queen per row, so rows never clash. Columns, `/` diagonals (`r + c` constant) and `\` diagonals (`r - c` constant) are each tracked in a lookup table, making the safety check constant time. Undo the marks when backtracking.
+--- complexity
+Time roughly O(n!), space O(n) besides the output.
+--- similar
+- Sudoku Solver (LeetCode 37)
+- N-Queens II (LeetCode 52)
+--- cpp
+struct Queens {
+    int n;
+    vector<int> cur;
+    vector<char> col, d1, d2;
+    vector<vector<int>> out;
+
+    explicit Queens(int n) : n(n), col(n), d1(2 * n), d2(2 * n) { place(0); }
+
+    void place(int r) {
+        if (r == n) return out.push_back(cur);
+        for (int c = 0; c < n; c++) {
+            if (col[c] || d1[r + c] || d2[r - c + n]) continue;
+            col[c] = d1[r + c] = d2[r - c + n] = 1;
+            cur.push_back(c);
+            place(r + 1);
+            cur.pop_back();
+            col[c] = d1[r + c] = d2[r - c + n] = 0;
+        }
+    }
+};
+--- cpptest
+assert((Queens(4).out == vector<vector<int>>{{1, 3, 0, 2}, {2, 0, 3, 1}}));
+assert(Queens(6).out.size() == 4);
+--- py
+def n_queens(n):
+    out, cur, used = [], [], set()
+
+    def place(r):
+        if r == n:
+            out.append(cur[:])
+            return
+        for c in range(n):
+            marks = {("col", c), ("d1", r + c), ("d2", r - c)}
+            if marks & used:
+                continue
+            used.update(marks)
+            cur.append(c)
+            place(r + 1)
+            cur.pop()
+            used.difference_update(marks)
+
+    place(0)
+    return out
+--- pytest
+assert n_queens(4) == [[1, 3, 0, 2], [2, 0, 3, 1]]
+assert len(n_queens(6)) == 4
+=== sudoku-solver | Sudoku Solver | Hard | https://leetcode.com/problems/sudoku-solver/
+--- problem
+Fill in a 9x9 Sudoku grid, where `.` marks an empty cell, so every row, column and 3x3 box holds 1-9 once.
+--- approach
+Keep a bitmask of used digits for each row, column and box. Always branch on the empty cell with the **fewest** candidates: a cell with none exposes a dead end at once and a cell with one is forced. Undo the masks on failure.
+--- complexity
+Exponential in the worst case, but heavily pruned in practice. Recursion depth is at most 81.
+--- similar
+- Valid Sudoku (LeetCode 36)
+- N-Queens (LeetCode 51)
+--- cpp
+struct Sudoku {
+    vector<string>& g;
+    int row[9] = {}, col[9] = {}, box[9] = {};
+
+    explicit Sudoku(vector<string>& g) : g(g) {
+        for (int r = 0; r < 9; r++)
+            for (int c = 0; c < 9; c++)
+                if (g[r][c] != '.') flip(r, c, 1 << (g[r][c] - '1'));
+    }
+    void flip(int r, int c, int bit) {
+        row[r] ^= bit, col[c] ^= bit, box[r / 3 * 3 + c / 3] ^= bit;
+    }
+    bool solve() {
+        int br = -1, bc = -1, free = 0, best = 10;
+        for (int r = 0; r < 9; r++)
+            for (int c = 0; c < 9; c++) {
+                if (g[r][c] != '.') continue;
+                int f = 511 & ~(row[r] | col[c] | box[r / 3 * 3 + c / 3]), n = 0;
+                for (int x = f; x; x &= x - 1) n++;
+                if (n < best) best = n, br = r, bc = c, free = f;
+            }
+        if (br < 0) return true;
+        for (int d = 0; d < 9; d++) {
+            if (!(free >> d & 1)) continue;
+            g[br][bc] = char('1' + d);
+            flip(br, bc, 1 << d);
+            if (solve()) return true;
+            flip(br, bc, 1 << d);
+            g[br][bc] = '.';
+        }
+        return false;
+    }
+};
+--- cpptest
+vector<string> g{"1...5678.", "45678.123", "78.123456", "23.567891", "5678.1234", "891234.67", "345.78912", "6789.2345", "91234567."};
+assert(Sudoku(g).solve());
+for (auto& r : g) assert(set<char>(r.begin(), r.end()).size() == 9 && r.find('.') == string::npos);
+--- py
+def solve_sudoku(g):
+    """Solve a list of lists in place and return whether it is solvable."""
+    row, col, box = ([set() for _ in range(9)] for _ in range(3))
+    for r in range(9):
+        for c in range(9):
+            if g[r][c] != ".":
+                for s in (row[r], col[c], box[r // 3 * 3 + c // 3]):
+                    s.add(g[r][c])
+
+    def solve():
+        best = None
+        for r in range(9):
+            for c in range(9):
+                if g[r][c] == ".":
+                    free = set("123456789") - row[r] - col[c] - box[r // 3 * 3 + c // 3]
+                    if best is None or len(free) < len(best[2]):
+                        best = r, c, free
+        if best is None:
+            return True
+        r, c, free = best
+        groups = row[r], col[c], box[r // 3 * 3 + c // 3]
+        for d in free:
+            g[r][c] = d
+            for s in groups:
+                s.add(d)
+            if solve():
+                return True
+            for s in groups:
+                s.remove(d)
+            g[r][c] = "."
+        return False
+
+    return solve()
+--- pytest
+g = [list(r) for r in ["1...5678.", "45678.123", "78.123456", "23.567891", "5678.1234", "891234.67", "345.78912", "6789.2345", "91234567."]]
+assert solve_sudoku(g)
+assert all(set(line) == set("123456789") for line in g + [list(c) for c in zip(*g)])

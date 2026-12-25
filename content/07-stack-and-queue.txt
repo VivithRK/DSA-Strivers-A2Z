@@ -72,3 +72,464 @@ def next_greater(a):
     return out
 --- pytest
 assert next_greater([1, 3, 2, 4]) == [3, 4, 4, -1]
+=== min-stack | Min Stack | Medium | https://leetcode.com/problems/min-stack/
+--- problem
+Design a stack that also returns its minimum, with every operation in constant time.
+--- approach
+Store with each value the minimum of the stack up to and including it. The minimum of a stack depends only on what lies beneath, so popping automatically reveals the correct earlier minimum.
+--- complexity
+O(1) per operation, space O(n).
+--- similar
+- Implement Queue using Stacks (LeetCode 232)
+--- cpp
+class MinStack {
+    vector<pair<int, int>> st;  // {value, minimum so far}
+public:
+    void push(int x) { st.push_back({x, st.empty() ? x : min(x, st.back().second)}); }
+    void pop() { st.pop_back(); }
+    int top() const { return st.back().first; }
+    int getMin() const { return st.back().second; }
+};
+--- cpptest
+MinStack s;
+s.push(3), s.push(1), s.push(2);
+assert(s.getMin() == 1 && s.top() == 2);
+s.pop(), s.pop();
+assert(s.getMin() == 3);
+--- py
+class MinStack:
+    def __init__(self):
+        self.st = []
+
+    def push(self, x):
+        self.st.append((x, min(x, self.st[-1][1]) if self.st else x))
+
+    def pop(self):
+        self.st.pop()
+
+    def top(self):
+        return self.st[-1][0]
+
+    def get_min(self):
+        return self.st[-1][1]
+--- pytest
+s = MinStack()
+for x in (3, 1, 2):
+    s.push(x)
+assert s.get_min() == 1 and s.top() == 2
+s.pop()
+s.pop()
+assert s.get_min() == 3
+=== queue-using-stacks | Implement Queue using Stacks | Easy | https://leetcode.com/problems/implement-queue-using-stacks/
+--- problem
+Build a first-in, first-out queue from two stacks.
+--- approach
+Push onto `in`. To read, use `out`; only if it is empty, pour all of `in` into it, which reverses the order so the oldest is on top. Each value is moved at most once, so the cost averages out to constant.
+--- complexity
+Amortized O(1) per operation, space O(n).
+--- similar
+- Implement Stack using Queues (LeetCode 225)
+--- cpp
+class StackQueue {
+    stack<int> in, out;
+public:
+    void push(int x) { in.push(x); }
+    int peek() {
+        if (out.empty())
+            while (!in.empty()) out.push(in.top()), in.pop();
+        return out.top();
+    }
+    int pop() {
+        int x = peek();
+        out.pop();
+        return x;
+    }
+    bool empty() const { return in.empty() && out.empty(); }
+};
+--- cpptest
+StackQueue q;
+q.push(1), q.push(2);
+assert(q.pop() == 1);
+q.push(3);
+assert(q.pop() == 2 && q.pop() == 3 && q.empty());
+--- py
+class StackQueue:
+    def __init__(self):
+        self.inn, self.out = [], []
+
+    def push(self, x):
+        self.inn.append(x)
+
+    def peek(self):
+        if not self.out:
+            while self.inn:
+                self.out.append(self.inn.pop())
+        return self.out[-1]
+
+    def pop(self):
+        self.peek()
+        return self.out.pop()
+
+    def empty(self):
+        return not self.inn and not self.out
+--- pytest
+q = StackQueue()
+q.push(1)
+q.push(2)
+assert q.pop() == 1
+q.push(3)
+assert q.pop() == 2 and q.pop() == 3 and q.empty()
+=== infix-to-postfix | Infix to Postfix | Medium | https://www.geeksforgeeks.org/problems/infix-to-postfix-1587115620/1
+--- problem
+Convert an infix expression with single-letter operands, `+ - * / ^` and brackets into postfix form.
+--- approach
+Operands go straight to the output. Operators wait on a stack until their right operand is finished. Before pushing an operator, output those on top with higher precedence, or equal precedence if left-associative. `^` is right-associative, so equal precedence stays. A closing bracket outputs everything back to its opening bracket.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Evaluate Reverse Polish Notation (LeetCode 150)
+- Basic Calculator II (LeetCode 227)
+--- cpp
+string toPostfix(const string& s) {
+    auto prec = [](char c) { return c == '^' ? 3 : c == '*' || c == '/' ? 2 : c == '(' ? 0 : 1; };
+    string out, st;
+    for (char c : s) {
+        if (isalnum((unsigned char)c)) out += c;
+        else if (c == '(') st += c;
+        else if (c == ')') {
+            while (st.back() != '(') out += st.back(), st.pop_back();
+            st.pop_back();
+        } else {
+            while (!st.empty() && (prec(st.back()) > prec(c) || (prec(st.back()) == prec(c) && c != '^')))
+                out += st.back(), st.pop_back();
+            st += c;
+        }
+    }
+    return out + string(st.rbegin(), st.rend());
+}
+--- cpptest
+assert(toPostfix("a+b*(c-d)") == "abcd-*+");
+assert(toPostfix("a^b^c-d") == "abc^^d-");
+--- py
+def to_postfix(s):
+    prec = {"^": 3, "*": 2, "/": 2, "+": 1, "-": 1, "(": 0}
+    out, st = [], []
+    for c in s:
+        if c.isalnum():
+            out.append(c)
+        elif c == "(":
+            st.append(c)
+        elif c == ")":
+            while st[-1] != "(":
+                out.append(st.pop())
+            st.pop()
+        else:
+            while st and (prec[st[-1]] > prec[c] or prec[st[-1]] == prec[c] and c != "^"):
+                out.append(st.pop())
+            st.append(c)
+    return "".join(out + st[::-1])
+--- pytest
+assert to_postfix("a+b*(c-d)") == "abcd-*+"
+assert to_postfix("a^b^c-d") == "abc^^d-"
+=== trapping-rain-water | Trapping Rain Water | Hard | https://leetcode.com/problems/trapping-rain-water/
+--- problem
+Given bar heights, find how much water is held between them after rain.
+--- approach
+Water above a bar reaches the lower of the tallest bars on each side. Move two pointers inwards and always process the side with the smaller height: the other side is known to have something at least as tall, so this side's own maximum decides the level.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Container With Most Water (LeetCode 11)
+--- cpp
+int trap(const vector<int>& h) {
+    int l = 0, r = (int)h.size() - 1, lm = 0, rm = 0, water = 0;
+    while (l < r) {
+        if (h[l] < h[r]) {
+            lm = max(lm, h[l]);
+            water += lm - h[l++];
+        } else {
+            rm = max(rm, h[r]);
+            water += rm - h[r--];
+        }
+    }
+    return water;
+}
+--- cpptest
+assert(trap({0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}) == 6 && trap({}) == 0);
+--- py
+def trap(h):
+    l, r, lm, rm, water = 0, len(h) - 1, 0, 0, 0
+    while l < r:
+        if h[l] < h[r]:
+            lm = max(lm, h[l])
+            water += lm - h[l]
+            l += 1
+        else:
+            rm = max(rm, h[r])
+            water += rm - h[r]
+            r -= 1
+    return water
+--- pytest
+assert trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]) == 6 and trap([]) == 0
+=== largest-rectangle-in-histogram | Largest Rectangle in Histogram | Hard | https://leetcode.com/problems/largest-rectangle-in-histogram/
+--- problem
+Find the area of the largest rectangle that fits under a histogram of unit-width bars.
+--- approach
+The best rectangle is as tall as some bar and extends until a shorter bar on each side. Keep a stack of indices with increasing heights. When a shorter bar arrives, the popped bar's right limit is the current index and its left limit is the new stack top. A final bar of height 0 empties the stack.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Maximal Rectangle (LeetCode 85): one histogram per row
+- Sum of Subarray Minimums (LeetCode 907)
+--- cpp
+int largestRectangle(vector<int> h) {
+    h.push_back(0);
+    vector<int> st;
+    int best = 0;
+    for (int i = 0; i < (int)h.size(); i++) {
+        while (!st.empty() && h[st.back()] >= h[i]) {
+            int height = h[st.back()];
+            st.pop_back();
+            int left = st.empty() ? -1 : st.back();
+            best = max(best, height * (i - left - 1));
+        }
+        st.push_back(i);
+    }
+    return best;
+}
+--- cpptest
+assert(largestRectangle({2, 1, 5, 6, 2, 3}) == 10 && largestRectangle({2, 2}) == 4);
+--- py
+def largest_rectangle(h):
+    st, best = [], 0
+    for i, x in enumerate(h + [0]):
+        while st and h[st[-1]] >= x:
+            height = h[st.pop()]
+            left = st[-1] if st else -1
+            best = max(best, height * (i - left - 1))
+        st.append(i)
+    return best
+--- pytest
+assert largest_rectangle([2, 1, 5, 6, 2, 3]) == 10 and largest_rectangle([2, 2]) == 4
+=== sum-of-subarray-minimums | Sum of Subarray Minimums | Medium | https://leetcode.com/problems/sum-of-subarray-minimums/
+--- problem
+Add up the minimum of every contiguous subarray, modulo 1,000,000,007.
+--- approach
+Count how many subarrays each value is the minimum of: the choices of left end times the choices of right end. A monotonic stack gives both limits. To count ties once, stop at a value that is smaller **or equal** on one side but strictly smaller on the other.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Sum of Subarray Ranges (LeetCode 2104)
+- Largest Rectangle in Histogram (LeetCode 84)
+--- cpp
+int sumSubarrayMins(const vector<int>& a) {
+    const long long MOD = 1000000007;
+    vector<int> st;
+    long long total = 0;
+    int n = (int)a.size();
+    for (int i = 0; i <= n; i++) {
+        while (!st.empty() && (i == n || a[st.back()] >= a[i])) {
+            int m = st.back();
+            st.pop_back();
+            long long left = m - (st.empty() ? -1 : st.back()), right = i - m;
+            total = (total + left * right % MOD * a[m]) % MOD;
+        }
+        st.push_back(i);
+    }
+    return (int)total;
+}
+--- cpptest
+assert(sumSubarrayMins({3, 1, 2, 4}) == 17 && sumSubarrayMins({2, 2}) == 6);
+--- py
+def sum_subarray_mins(a):
+    st, total, n = [], 0, len(a)
+    for i in range(n + 1):
+        while st and (i == n or a[st[-1]] >= a[i]):
+            m = st.pop()
+            left = m - (st[-1] if st else -1)
+            total += a[m] * left * (i - m)
+        st.append(i)
+    return total % (10**9 + 7)
+--- pytest
+assert sum_subarray_mins([3, 1, 2, 4]) == 17 and sum_subarray_mins([2, 2]) == 6
+=== asteroid-collision | Asteroid Collision | Medium | https://leetcode.com/problems/asteroid-collision/
+--- problem
+Values are moving asteroids: the sign is the direction, the size is the magnitude. When two meet, the smaller is destroyed, or both if equal. Return the survivors.
+--- approach
+A collision needs a right-mover on the stack followed by a left-mover. The new asteroid destroys smaller right-movers from the top until it is destroyed itself, both vanish, or nothing remains in its way.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Remove K Digits (LeetCode 402)
+--- cpp
+vector<int> collide(const vector<int>& a) {
+    vector<int> st;
+    for (int x : a) {
+        bool alive = true;
+        while (alive && x < 0 && !st.empty() && st.back() > 0) {
+            alive = st.back() < -x;
+            if (st.back() <= -x) st.pop_back();
+        }
+        if (alive) st.push_back(x);
+    }
+    return st;
+}
+--- cpptest
+assert((collide({5, 10, -5}) == vector<int>{5, 10}));
+assert(collide({8, -8}).empty());
+assert((collide({10, 2, -5}) == vector<int>{10}));
+--- py
+def collide(a):
+    st = []
+    for x in a:
+        alive = True
+        while alive and x < 0 and st and st[-1] > 0:
+            alive = st[-1] < -x
+            if st[-1] <= -x:
+                st.pop()
+        if alive:
+            st.append(x)
+    return st
+--- pytest
+assert collide([5, 10, -5]) == [5, 10]
+assert collide([8, -8]) == []
+assert collide([10, 2, -5]) == [10]
+=== remove-k-digits | Remove K Digits | Medium | https://leetcode.com/problems/remove-k-digits/
+--- problem
+Delete `k` digits from a number to make the smallest possible result, without leading zeros.
+--- approach
+Earlier digits matter most, so whenever a digit is followed by a smaller one, removing it helps. Keep a non-decreasing stack and pop larger digits while removals remain. Any left over are taken from the end, where the largest digits now are.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Remove Duplicate Letters (LeetCode 316)
+--- cpp
+string removeDigits(const string& num, int k) {
+    string st;
+    for (char c : num) {
+        while (k && !st.empty() && st.back() > c) st.pop_back(), k--;
+        st += c;
+    }
+    st.resize(st.size() - k);
+    size_t i = st.find_first_not_of('0');
+    return i == string::npos ? "0" : st.substr(i);
+}
+--- cpptest
+assert(removeDigits("1432219", 3) == "1219" && removeDigits("10200", 1) == "200");
+assert(removeDigits("10", 2) == "0");
+--- py
+def remove_digits(num, k):
+    st = []
+    for c in num:
+        while k and st and st[-1] > c:
+            st.pop()
+            k -= 1
+        st.append(c)
+    return "".join(st[:len(st) - k]).lstrip("0") or "0"
+--- pytest
+assert remove_digits("1432219", 3) == "1219" and remove_digits("10200", 1) == "200"
+assert remove_digits("10", 2) == "0"
+=== sliding-window-maximum | Sliding Window Maximum | Hard | https://leetcode.com/problems/sliding-window-maximum/
+--- problem
+Return the maximum of every window of `k` consecutive values.
+--- approach
+Keep a deque of indices with decreasing values. A new value makes every smaller value before it useless, since it is larger and stays longer, so remove those from the back. Remove the front once it leaves the window. The front is always the maximum.
+--- complexity
+Time O(n), space O(k).
+--- similar
+- Shortest Subarray with Sum at Least K (LeetCode 862)
+--- cpp
+vector<int> windowMax(const vector<int>& a, int k) {
+    deque<int> q;
+    vector<int> out;
+    for (int i = 0; i < (int)a.size(); i++) {
+        while (!q.empty() && a[q.back()] <= a[i]) q.pop_back();
+        q.push_back(i);
+        if (q.front() == i - k) q.pop_front();
+        if (i >= k - 1) out.push_back(a[q.front()]);
+    }
+    return out;
+}
+--- cpptest
+assert((windowMax({1, 3, -1, -3, 5, 3, 6, 7}, 3) == vector<int>{3, 3, 5, 5, 6, 7}));
+--- py
+from collections import deque
+
+
+def window_max(a, k):
+    q, out = deque(), []
+    for i, x in enumerate(a):
+        while q and a[q[-1]] <= x:
+            q.pop()
+        q.append(i)
+        if q[0] == i - k:
+            q.popleft()
+        if i >= k - 1:
+            out.append(a[q[0]])
+    return out
+--- pytest
+assert window_max([1, 3, -1, -3, 5, 3, 6, 7], 3) == [3, 3, 5, 5, 6, 7]
+=== lru-cache | LRU Cache | Medium | https://leetcode.com/problems/lru-cache/
+--- problem
+Design a fixed-size cache that evicts the least recently used key, with constant-time `get` and `put`.
+--- approach
+Combine two structures: a doubly linked list ordered by recent use, and a map from key to its list node. Any access moves the node to the front, and eviction removes the back. Neither structure alone gives both fast lookup and fast reordering. Python's `OrderedDict` packages the same pair.
+--- complexity
+O(1) average per operation, space O(capacity).
+--- similar
+- LFU Cache (LeetCode 460)
+--- cpp
+class LRUCache {
+    size_t cap;
+    list<pair<int, int>> items;  // most recent first
+    unordered_map<int, list<pair<int, int>>::iterator> where;
+public:
+    explicit LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        auto it = where.find(key);
+        if (it == where.end()) return -1;
+        items.splice(items.begin(), items, it->second);
+        return it->second->second;
+    }
+    void put(int key, int value) {
+        if (get(key) != -1 || where.count(key)) {
+            items.front().second = value;
+            return;
+        }
+        if (items.size() == cap) where.erase(items.back().first), items.pop_back();
+        items.push_front({key, value});
+        where[key] = items.begin();
+    }
+};
+--- cpptest
+LRUCache c(2);
+c.put(1, 1), c.put(2, 2);
+assert(c.get(1) == 1);
+c.put(3, 3);
+assert(c.get(2) == -1 && c.get(1) == 1 && c.get(3) == 3);
+--- py
+from collections import OrderedDict
+
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap, self.d = capacity, OrderedDict()
+
+    def get(self, key):
+        if key not in self.d:
+            return -1
+        self.d.move_to_end(key)
+        return self.d[key]
+
+    def put(self, key, value):
+        self.d[key] = value
+        self.d.move_to_end(key)
+        if len(self.d) > self.cap:
+            self.d.popitem(last=False)
+--- pytest
+c = LRUCache(2)
+c.put(1, 1)
+c.put(2, 2)
+assert c.get(1) == 1
+c.put(3, 3)
+assert c.get(2) == -1 and c.get(1) == 1 and c.get(3) == 3

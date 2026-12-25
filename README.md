@@ -5,7 +5,7 @@ Data structures and algorithms problems, each with an explanation and tested sol
 ## Topics
 
 <!-- progress -->
-**66 problems so far.**
+**96 problems so far.**
 
 | Topic | Problems |
 |---|---|
@@ -13,11 +13,12 @@ Data structures and algorithms problems, each with an explanation and tested sol
 | [Arrays](03-arrays/README.md) | 15 |
 | [Binary Search](04-binary-search/README.md) | 5 |
 | [Strings](05-strings/README.md) | 4 |
-| [Linked List](06-linked-list/README.md) | 2 |
-| [Stack And Queue](07-stack-and-queue/README.md) | 2 |
+| [Linked List](06-linked-list/README.md) | 10 |
+| [Stack And Queue](07-stack-and-queue/README.md) | 12 |
 | [Binary Trees](08-binary-trees/README.md) | 2 |
 | [Graphs](09-graphs/README.md) | 3 |
 | [Dynamic Programming](10-dynamic-programming/README.md) | 3 |
+| [Recursion](11-recursion/README.md) | 12 |
 | [Bit Manipulation](12-bit-manipulation/README.md) | 8 |
 | [Greedy](13-greedy/README.md) | 9 |
 | [Sliding Window](14-sliding-window/README.md) | 8 |

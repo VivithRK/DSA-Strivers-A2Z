@@ -8,15 +8,19 @@ import argparse, concurrent.futures as cf, os, pathlib, re, shlex, subprocess, s
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CPP_HEAD = """#include <algorithm>
+#include <array>
 #include <cassert>
 #include <climits>
 #include <cmath>
+#include <cstdlib>
 #include <functional>
 #include <iostream>
+#include <list>
 #include <map>
 #include <numeric>
 #include <queue>
 #include <set>
+#include <sstream>
 #include <stack>
 #include <string>
 #include <unordered_map>
@@ -41,7 +45,7 @@ def indent(text):
     return "\n".join("    " + l if l else l for l in text.splitlines())
 
 def generate():
-    dirs = []
+    dirs, table = [], []
     for path in sorted((ROOT / "content").glob("*.txt")):
         rows = []
         for i, p in enumerate(parse(path), 1):
@@ -65,6 +69,13 @@ def generate():
         (ROOT / path.stem / "README.md").write_text(
             f"# {name}\n\n| # | Problem | Difficulty | C++ | Python |\n|---|---|---|---|---|\n"
             + "\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+        table.append(f"| [{name}]({path.stem}/README.md) | {len(rows)} |")
+    readme = ROOT / "README.md"
+    block = (f"<!-- progress -->\n**{len(dirs)} problems so far.**\n\n| Topic | Problems |\n|---|---|\n"
+             + "\n".join(table) + "\n<!-- /progress -->")
+    text = readme.read_text(encoding="utf-8")
+    readme.write_text(re.sub(r"<!-- progress -->.*<!-- /progress -->", lambda m: block, text, flags=re.S),
+                      encoding="utf-8", newline="\n")
     return dirs
 
 def run(cmd, label, expect=None):

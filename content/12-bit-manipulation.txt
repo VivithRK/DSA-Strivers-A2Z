@@ -1,0 +1,224 @@
+=== single-number | Single Number | Easy | https://leetcode.com/problems/single-number/
+--- problem
+Every value appears twice except one. Find it using constant extra space.
+--- approach
+`x ^ x = 0` and `x ^ 0 = x`, and XOR can be applied in any order. XOR everything together: the pairs cancel and only the single value is left.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Missing Number (LeetCode 268)
+- Single Number II (LeetCode 137)
+--- cpp
+int singleNumber(const vector<int>& a) {
+    int x = 0;
+    for (int v : a) x ^= v;
+    return x;
+}
+--- cpptest
+assert(singleNumber({4, 1, 2, 1, 2}) == 4);
+--- py
+def single_number(a):
+    x = 0
+    for v in a:
+        x ^= v
+    return x
+--- pytest
+assert single_number([4, 1, 2, 1, 2]) == 4
+=== single-number-ii | Single Number II | Medium | https://leetcode.com/problems/single-number-ii/
+--- problem
+Every value appears three times except one, which appears once. Find it.
+--- approach
+Count bits modulo 3. `ones` holds bits seen 1 time mod 3 and `twos` holds bits seen 2 times mod 3. For each value, update `ones`, blocking bits already in `twos`, then update `twos`, blocking bits now in `ones`. Values seen three times vanish from both.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Single Number (LeetCode 136)
+- Single Number III (LeetCode 260)
+--- cpp
+int singleNumber2(const vector<int>& a) {
+    int ones = 0, twos = 0;
+    for (int v : a) {
+        ones = (ones ^ v) & ~twos;
+        twos = (twos ^ v) & ~ones;
+    }
+    return ones;
+}
+--- cpptest
+assert(singleNumber2({0, 1, 0, 1, 0, 1, -9}) == -9);
+--- py
+def single_number2(a):
+    ones = twos = 0
+    for v in a:
+        ones = (ones ^ v) & ~twos
+        twos = (twos ^ v) & ~ones
+    return ones
+--- pytest
+assert single_number2([0, 1, 0, 1, 0, 1, -9]) == -9
+=== single-number-iii | Single Number III | Medium | https://leetcode.com/problems/single-number-iii/
+--- problem
+Exactly two values appear once and all others twice. Find both.
+--- approach
+XOR of everything equals `p ^ q`, which is non-zero. Any set bit in it is a position where `p` and `q` differ, so split all values by that bit. Each group has one single value plus complete pairs, and XOR solves each. `x & -x` isolates the lowest set bit.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Find the repeating and missing number
+--- cpp
+vector<int> singleNumber3(const vector<int>& a) {
+    unsigned x = 0;
+    for (int v : a) x ^= (unsigned)v;
+    unsigned bit = x & (~x + 1u);
+    int p = 0, q = 0;
+    for (int v : a) ((unsigned)v & bit ? p : q) ^= v;
+    return {min(p, q), max(p, q)};
+}
+--- cpptest
+assert((singleNumber3({1, 2, 1, 3, 2, 5}) == vector<int>{3, 5}));
+--- py
+def single_number3(a):
+    x = 0
+    for v in a:
+        x ^= v
+    bit, p, q = x & -x, 0, 0
+    for v in a:
+        if v & bit:
+            p ^= v
+        else:
+            q ^= v
+    return sorted([p, q])
+--- pytest
+assert single_number3([1, 2, 1, 3, 2, 5]) == [3, 5]
+=== power-of-two | Power of Two | Easy | https://leetcode.com/problems/power-of-two/
+--- problem
+Decide whether an integer is a power of two.
+--- approach
+A positive power of two has exactly one set bit. `n & (n - 1)` clears the lowest set bit, so the result is zero exactly when there was only one. Zero and negatives must be ruled out separately.
+--- complexity
+Time O(1), space O(1).
+--- similar
+- Number of 1 Bits (LeetCode 191)
+- Power of Four (LeetCode 342)
+--- cpp
+bool isPowerOfTwo(int n) {
+    return n > 0 && (n & (n - 1)) == 0;
+}
+--- cpptest
+assert(isPowerOfTwo(1) && isPowerOfTwo(16));
+assert(!isPowerOfTwo(0) && !isPowerOfTwo(6));
+--- py
+def is_power_of_two(n):
+    return n > 0 and n & (n - 1) == 0
+--- pytest
+assert is_power_of_two(1) and is_power_of_two(16)
+assert not is_power_of_two(0) and not is_power_of_two(6)
+=== count-set-bits | Number of 1 Bits | Easy | https://leetcode.com/problems/number-of-1-bits/
+--- problem
+Count the set bits of a non-negative integer.
+--- approach
+`n &= n - 1` removes exactly one set bit, the lowest. Repeat until `n` is zero and count the steps. The loop runs once per set bit rather than once per bit position.
+--- complexity
+Time O(number of set bits), space O(1).
+--- similar
+- Counting Bits (LeetCode 338)
+- Hamming Distance and Minimum Bit Flips (LeetCode 2220)
+--- cpp
+int countBits(unsigned n) {
+    int c = 0;
+    for (; n; n &= n - 1) c++;
+    return c;
+}
+--- cpptest
+assert(countBits(11) == 3 && countBits(0) == 0);
+--- py
+def count_bits(n):
+    c = 0
+    while n:
+        n &= n - 1
+        c += 1
+    return c
+--- pytest
+assert count_bits(11) == 3 and count_bits(0) == 0
+=== minimum-bit-flips | Minimum Bit Flips to Convert a Number | Easy | https://leetcode.com/problems/minimum-bit-flips-to-convert-number/
+--- problem
+Count the bits that must be flipped to turn `start` into `goal`.
+--- approach
+XOR has a 1 exactly where the two numbers differ. Each of those bits needs one flip, so count the set bits of `start ^ goal`.
+--- complexity
+Time O(number of differing bits), space O(1).
+--- similar
+- Number of 1 Bits (LeetCode 191)
+--- cpp
+int minFlips(unsigned start, unsigned goal) {
+    int c = 0;
+    for (unsigned x = start ^ goal; x; x &= x - 1) c++;
+    return c;
+}
+--- cpptest
+assert(minFlips(10, 7) == 3);
+--- py
+def min_flips(start, goal):
+    return bin(start ^ goal).count("1")
+--- pytest
+assert min_flips(10, 7) == 3
+=== divide-two-integers | Divide Two Integers | Medium | https://leetcode.com/problems/divide-two-integers/
+--- problem
+Divide two 32-bit integers without using multiplication, division or modulo. Truncate toward zero and clamp the result to the 32-bit range.
+--- approach
+Build the quotient from powers of two. From the highest shift down, if `divisor << i` still fits in the remaining dividend, subtract it and add `1 << i` to the quotient. Work with 64-bit absolute values and apply the sign last. Only `INT_MIN / -1` overflows.
+--- complexity
+Time O(32), space O(1).
+--- similar
+- Pow(x, n) (LeetCode 50): the same powers-of-two decomposition
+--- cpp
+int divide(int a, int b) {
+    long long x = llabs((long long)a), y = llabs((long long)b), q = 0;
+    for (int i = 31; i >= 0; i--)
+        if ((y << i) <= x) x -= y << i, q += 1LL << i;
+    if ((a < 0) != (b < 0)) q = -q;
+    return (int)min<long long>(q, INT_MAX);
+}
+--- cpptest
+assert(divide(10, 3) == 3 && divide(7, -3) == -2);
+assert(divide(INT_MIN, -1) == INT_MAX);
+--- py
+def divide(a, b):
+    x, y, q = abs(a), abs(b), 0
+    for i in range(31, -1, -1):
+        if (y << i) <= x:
+            x -= y << i
+            q += 1 << i
+    if (a < 0) != (b < 0):
+        q = -q
+    return min(q, 2**31 - 1)
+--- pytest
+assert divide(10, 3) == 3 and divide(7, -3) == -2
+assert divide(-2**31, -1) == 2**31 - 1
+=== xor-of-range | XOR of Numbers in a Range | Easy | https://www.geeksforgeeks.org/problems/find-xor-of-numbers-from-l-to-r/1
+--- problem
+Find the XOR of all integers from `l` to `r`, with `l >= 1`.
+--- approach
+The XOR of 0..n repeats with period 4: `n`, 1, `n + 1`, 0 for n mod 4 = 0, 1, 2, 3. As with prefix sums, the range answer is `f(r) ^ f(l - 1)`, because the shared prefix cancels.
+--- complexity
+Time O(1), space O(1).
+--- similar
+- XOR Queries of a Subarray (LeetCode 1310)
+--- cpp
+int xorTo(int n) {
+    const int v[] = {n, 1, n + 1, 0};
+    return v[n % 4];
+}
+
+int xorRange(int l, int r) {
+    return xorTo(r) ^ xorTo(l - 1);
+}
+--- cpptest
+assert(xorRange(4, 8) == (4 ^ 5 ^ 6 ^ 7 ^ 8));
+--- py
+def xor_to(n):
+    return (n, 1, n + 1, 0)[n % 4]
+
+
+def xor_range(l, r):
+    return xor_to(r) ^ xor_to(l - 1)
+--- pytest
+assert xor_range(4, 8) == 4 ^ 5 ^ 6 ^ 7 ^ 8

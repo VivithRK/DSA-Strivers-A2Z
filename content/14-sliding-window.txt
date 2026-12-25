@@ -1,0 +1,305 @@
+=== longest-substring-without-repeating | Longest Substring Without Repeating Characters | Medium | https://leetcode.com/problems/longest-substring-without-repeating-characters/
+--- problem
+Find the length of the longest substring whose characters are all different.
+--- approach
+Keep a window with no duplicates and remember where each character was last seen. If the new character was seen inside the window, move the left edge just past that position. Take a maximum so the edge never moves backwards.
+--- complexity
+Time O(n), space O(alphabet).
+--- similar
+- Longest Substring with At Most K Distinct Characters (LeetCode 340)
+--- cpp
+int longestUnique(const string& s) {
+    vector<int> next(256, 0);
+    int l = 0, best = 0;
+    for (int r = 0; r < (int)s.size(); r++) {
+        unsigned char c = s[r];
+        l = max(l, next[c]);
+        next[c] = r + 1;
+        best = max(best, r - l + 1);
+    }
+    return best;
+}
+--- cpptest
+assert(longestUnique("abcabcbb") == 3 && longestUnique("abba") == 2);
+--- py
+def longest_unique(s):
+    nxt, l, best = {}, 0, 0
+    for r, c in enumerate(s):
+        l = max(l, nxt.get(c, 0))
+        nxt[c] = r + 1
+        best = max(best, r - l + 1)
+    return best
+--- pytest
+assert longest_unique("abcabcbb") == 3 and longest_unique("abba") == 2
+=== max-consecutive-ones-iii | Max Consecutive Ones III | Medium | https://leetcode.com/problems/max-consecutive-ones-iii/
+--- problem
+Find the longest run of 1s obtainable by flipping at most `k` zeros.
+--- approach
+Rephrase it: find the longest window containing at most `k` zeros. Extend the right edge, count zeros, and move the left edge while there are too many.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Longest Repeating Character Replacement (LeetCode 424)
+- Fruit Into Baskets (LeetCode 904)
+--- cpp
+int longestOnes(const vector<int>& a, int k) {
+    int l = 0, zeros = 0, best = 0;
+    for (int r = 0; r < (int)a.size(); r++) {
+        zeros += a[r] == 0;
+        while (zeros > k) zeros -= a[l++] == 0;
+        best = max(best, r - l + 1);
+    }
+    return best;
+}
+--- cpptest
+assert(longestOnes({1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0}, 2) == 6);
+--- py
+def longest_ones(a, k):
+    l = zeros = best = 0
+    for r, x in enumerate(a):
+        zeros += x == 0
+        while zeros > k:
+            zeros -= a[l] == 0
+            l += 1
+        best = max(best, r - l + 1)
+    return best
+--- pytest
+assert longest_ones([1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], 2) == 6
+=== character-replacement | Longest Repeating Character Replacement | Medium | https://leetcode.com/problems/longest-repeating-character-replacement/
+--- problem
+After changing at most `k` letters, find the longest substring of a single repeated letter.
+--- approach
+A window works if `length - count of its most common letter <= k`. Extend right and, when the window fails, move left by one. The stored maximum count need not be lowered when shrinking: only a higher count can produce a longer valid window.
+--- complexity
+Time O(n), space O(26).
+--- similar
+- Max Consecutive Ones III (LeetCode 1004)
+--- cpp
+int characterReplacement(const string& s, int k) {
+    int cnt[26] = {}, l = 0, top = 0, best = 0;
+    for (int r = 0; r < (int)s.size(); r++) {
+        top = max(top, ++cnt[s[r] - 'A']);
+        if (r - l + 1 - top > k) cnt[s[l++] - 'A']--;
+        best = max(best, r - l + 1);
+    }
+    return best;
+}
+--- cpptest
+assert(characterReplacement("AABABBA", 1) == 4);
+--- py
+def character_replacement(s, k):
+    cnt, l, top, best = {}, 0, 0, 0
+    for r, c in enumerate(s):
+        cnt[c] = cnt.get(c, 0) + 1
+        top = max(top, cnt[c])
+        if r - l + 1 - top > k:
+            cnt[s[l]] -= 1
+            l += 1
+        best = max(best, r - l + 1)
+    return best
+--- pytest
+assert character_replacement("AABABBA", 1) == 4
+=== subarrays-with-k-distinct | Subarrays with K Different Integers | Hard | https://leetcode.com/problems/subarrays-with-k-different-integers/
+--- problem
+Count subarrays containing exactly `k` distinct values.
+--- approach
+"Exactly k" is awkward because a window can be valid at several left edges. Use `exactly(k) = atMost(k) - atMost(k - 1)`. For `atMost`, once the window ending at `r` is valid, every start from `l` to `r` is valid too, adding `r - l + 1`.
+--- complexity
+Time O(n), space O(k).
+--- similar
+- Binary Subarrays With Sum (LeetCode 930)
+- Count Number of Nice Subarrays (LeetCode 1248)
+--- cpp
+long long atMost(const vector<int>& a, int k) {
+    unordered_map<int, int> cnt;
+    long long total = 0;
+    int l = 0;
+    for (int r = 0; r < (int)a.size(); r++) {
+        cnt[a[r]]++;
+        while ((int)cnt.size() > k) {
+            if (--cnt[a[l]] == 0) cnt.erase(a[l]);
+            l++;
+        }
+        total += r - l + 1;
+    }
+    return total;
+}
+
+long long kDistinct(const vector<int>& a, int k) {
+    return atMost(a, k) - atMost(a, k - 1);
+}
+--- cpptest
+assert(kDistinct({1, 2, 1, 2, 3}, 2) == 7);
+--- py
+def at_most(a, k):
+    cnt, total, l = {}, 0, 0
+    for r, x in enumerate(a):
+        cnt[x] = cnt.get(x, 0) + 1
+        while len(cnt) > k:
+            cnt[a[l]] -= 1
+            if not cnt[a[l]]:
+                del cnt[a[l]]
+            l += 1
+        total += r - l + 1
+    return total
+
+
+def k_distinct(a, k):
+    return at_most(a, k) - at_most(a, k - 1)
+--- pytest
+assert k_distinct([1, 2, 1, 2, 3], 2) == 7
+=== binary-subarrays-with-sum | Binary Subarrays With Sum | Medium | https://leetcode.com/problems/binary-subarrays-with-sum/
+--- problem
+Count subarrays of a 0/1 array whose sum equals `goal`.
+--- approach
+Zeros mean several windows can share a sum, so count with `atMost(goal) - atMost(goal - 1)`. A negative limit must return 0, otherwise the shrinking loop would run past the end.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Count Number of Nice Subarrays (LeetCode 1248): treat odd as 1 and even as 0
+- Subarray Sum Equals K (LeetCode 560)
+--- cpp
+int sumAtMost(const vector<int>& a, int goal) {
+    if (goal < 0) return 0;
+    int l = 0, sum = 0, total = 0;
+    for (int r = 0; r < (int)a.size(); r++) {
+        sum += a[r];
+        while (sum > goal) sum -= a[l++];
+        total += r - l + 1;
+    }
+    return total;
+}
+
+int binarySubarrays(const vector<int>& a, int goal) {
+    return sumAtMost(a, goal) - sumAtMost(a, goal - 1);
+}
+--- cpptest
+assert(binarySubarrays({1, 0, 1, 0, 1}, 2) == 4);
+assert(binarySubarrays({0, 0, 0}, 0) == 6);
+--- py
+def binary_subarrays(a, goal):
+    def at_most(g):
+        if g < 0:
+            return 0
+        l = s = total = 0
+        for r, x in enumerate(a):
+            s += x
+            while s > g:
+                s -= a[l]
+                l += 1
+            total += r - l + 1
+        return total
+
+    return at_most(goal) - at_most(goal - 1)
+--- pytest
+assert binary_subarrays([1, 0, 1, 0, 1], 2) == 4
+assert binary_subarrays([0, 0, 0], 0) == 6
+=== substrings-with-all-three | Substrings Containing All Three Characters | Medium | https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/
+--- problem
+In a string of `a`, `b` and `c`, count substrings containing all three letters.
+--- approach
+Fix the right end. The substring is valid if it starts at or before the earliest of the three last-seen positions. That gives `min(last) + 1` valid starts, which is 0 while a letter is still unseen (-1).
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Minimum Window Substring (LeetCode 76)
+--- cpp
+int countAllThree(const string& s) {
+    int last[3] = {-1, -1, -1}, total = 0;
+    for (int i = 0; i < (int)s.size(); i++) {
+        last[s[i] - 'a'] = i;
+        total += min({last[0], last[1], last[2]}) + 1;
+    }
+    return total;
+}
+--- cpptest
+assert(countAllThree("abcabc") == 10 && countAllThree("aab") == 0);
+--- py
+def count_all_three(s):
+    last, total = {"a": -1, "b": -1, "c": -1}, 0
+    for i, c in enumerate(s):
+        last[c] = i
+        total += min(last.values()) + 1
+    return total
+--- pytest
+assert count_all_three("abcabc") == 10 and count_all_three("aab") == 0
+=== maximum-points-from-cards | Maximum Points from Cards | Medium | https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/
+--- problem
+Take exactly `k` cards, each from either end of the row, and maximise their sum.
+--- approach
+Taking `i` from the left means taking `k - i` from the right. Start with all `k` from the left, then swap them one at a time for cards from the right, tracking the best sum. Equivalently, the cards left behind form a window of minimum sum.
+--- complexity
+Time O(k), space O(1).
+--- similar
+- Minimum Operations to Reduce X to Zero (LeetCode 1658)
+--- cpp
+int maxScore(const vector<int>& a, int k) {
+    int n = (int)a.size(), sum = accumulate(a.begin(), a.begin() + k, 0), best = sum;
+    for (int i = 1; i <= k; i++) {
+        sum += a[n - i] - a[k - i];
+        best = max(best, sum);
+    }
+    return best;
+}
+--- cpptest
+assert(maxScore({1, 2, 3, 4, 5, 6, 1}, 3) == 12);
+assert(maxScore({9, 7, 7}, 3) == 23);
+--- py
+def max_score(a, k):
+    total = best = sum(a[:k])
+    for i in range(1, k + 1):
+        total += a[-i] - a[k - i]
+        best = max(best, total)
+    return best
+--- pytest
+assert max_score([1, 2, 3, 4, 5, 6, 1], 3) == 12
+assert max_score([9, 7, 7], 3) == 23
+=== minimum-window-substring | Minimum Window Substring | Hard | https://leetcode.com/problems/minimum-window-substring/
+--- problem
+Find the shortest substring of `s` containing every character of `t`, counting repeats, or an empty string.
+--- approach
+Store how many of each character are still needed, plus the total `missing`. Extending right reduces the need, and lowers `missing` only if that character was really needed. When `missing` is 0, shrink from the left while the window stays valid, recording the shortest. Negative needs mean spare copies.
+--- complexity
+Time O(|s| + |t|), space O(alphabet).
+--- similar
+- Find All Anagrams in a String (LeetCode 438)
+- Minimum Window Subsequence (LeetCode 727)
+--- cpp
+string minWindow(const string& s, const string& t) {
+    vector<int> need(256, 0);
+    for (unsigned char c : t) need[c]++;
+    int missing = (int)t.size(), l = 0, start = 0, len = INT_MAX;
+    for (int r = 0; r < (int)s.size(); r++) {
+        if (need[(unsigned char)s[r]]-- > 0) missing--;
+        while (missing == 0) {
+            if (r - l + 1 < len) len = r - l + 1, start = l;
+            if (++need[(unsigned char)s[l++]] > 0) missing++;
+        }
+    }
+    return len == INT_MAX ? "" : s.substr(start, len);
+}
+--- cpptest
+assert(minWindow("ADOBECODEBANC", "ABC") == "BANC");
+assert(minWindow("a", "aa") == "");
+--- py
+from collections import Counter
+
+
+def min_window(s, t):
+    need, missing = Counter(t), len(t)
+    l, best = 0, ""
+    for r, c in enumerate(s):
+        if need[c] > 0:
+            missing -= 1
+        need[c] -= 1
+        while not missing:
+            if not best or r - l + 1 < len(best):
+                best = s[l:r + 1]
+            need[s[l]] += 1
+            if need[s[l]] > 0:
+                missing += 1
+            l += 1
+    return best
+--- pytest
+assert min_window("ADOBECODEBANC", "ABC") == "BANC"
+assert min_window("a", "aa") == ""

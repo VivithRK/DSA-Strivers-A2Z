@@ -1,0 +1,287 @@
+=== count-digits | Count Digits | Easy | https://www.geeksforgeeks.org/problems/count-digits5716/1
+--- problem
+Count the decimal digits of a non-negative integer.
+--- approach
+Dividing by 10 removes the last digit. Count how many times this can be done before reaching zero. Zero itself has one digit, so run the loop body at least once.
+--- complexity
+Time O(log n), space O(1).
+--- similar
+- Reverse Integer (LeetCode 7)
+--- cpp
+int countDigits(long long n) {
+    int c = 0;
+    do c++, n /= 10;
+    while (n);
+    return c;
+}
+--- cpptest
+assert(countDigits(0) == 1 && countDigits(1204) == 4);
+--- py
+def count_digits(n):
+    c = 1
+    while n >= 10:
+        n //= 10
+        c += 1
+    return c
+--- pytest
+assert count_digits(0) == 1 and count_digits(1204) == 4
+=== reverse-integer | Reverse Integer | Medium | https://leetcode.com/problems/reverse-integer/
+--- problem
+Reverse the digits of a signed 32-bit integer, returning 0 if the result does not fit in 32 bits.
+--- approach
+Take the last digit with `% 10` and append it with `r * 10 + digit`. A 64-bit accumulator makes the final range check simple. In Python, work on the absolute value, because `%` treats negatives differently from C++.
+--- complexity
+Time O(log n), space O(1).
+--- similar
+- Palindrome Number (LeetCode 9)
+--- cpp
+int reverseInt(int x) {
+    long long r = 0;
+    for (; x; x /= 10) r = r * 10 + x % 10;
+    return r < INT_MIN || r > INT_MAX ? 0 : (int)r;
+}
+--- cpptest
+assert(reverseInt(-120) == -21 && reverseInt(1534236469) == 0);
+--- py
+def reverse_int(x):
+    r = int(str(abs(x))[::-1]) * (-1 if x < 0 else 1)
+    return r if -2**31 <= r < 2**31 else 0
+--- pytest
+assert reverse_int(-120) == -21 and reverse_int(1534236469) == 0
+=== palindrome-number | Palindrome Number | Easy | https://leetcode.com/problems/palindrome-number/
+--- problem
+Decide whether an integer reads the same both ways. Negatives do not.
+--- approach
+Reverse only the second half of the digits, stopping when the reversed part is at least as large as what remains. This cannot overflow. For odd lengths, ignore the middle digit. A non-zero number ending in 0 can never qualify.
+--- complexity
+Time O(log n), space O(1).
+--- similar
+- Reverse Integer (LeetCode 7)
+- Valid Palindrome (LeetCode 125)
+--- cpp
+bool isPalindrome(int x) {
+    if (x < 0 || (x % 10 == 0 && x)) return false;
+    int half = 0;
+    for (; x > half; x /= 10) half = half * 10 + x % 10;
+    return x == half || x == half / 10;
+}
+--- cpptest
+assert(isPalindrome(121) && isPalindrome(1221) && isPalindrome(0));
+assert(!isPalindrome(10) && !isPalindrome(-1));
+--- py
+def is_palindrome(x):
+    if x < 0 or (x % 10 == 0 and x):
+        return False
+    half = 0
+    while x > half:
+        x, half = x // 10, half * 10 + x % 10
+    return x in (half, half // 10)
+--- pytest
+assert all(map(is_palindrome, (121, 1221, 0))) and not any(map(is_palindrome, (10, -1)))
+=== gcd | Greatest Common Divisor | Easy | https://www.geeksforgeeks.org/problems/lcm-and-gcd4516/1
+--- problem
+Find the largest number dividing two non-negative integers, and their least common multiple.
+--- approach
+Any common divisor of `a` and `b` also divides `a % b`, so `gcd(a, b) = gcd(b, a % b)`. Repeat until the second number is 0. Then `lcm = a / gcd * b`; dividing first avoids overflow.
+--- complexity
+Time O(log min(a, b)), space O(1).
+--- similar
+- GCD of Strings (LeetCode 1071)
+--- cpp
+long long gcdOf(long long a, long long b) {
+    while (b) {
+        long long r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+long long lcmOf(long long a, long long b) {
+    return a / gcdOf(a, b) * b;
+}
+--- cpptest
+assert(gcdOf(20, 28) == 4 && gcdOf(5, 0) == 5 && lcmOf(4, 6) == 12);
+--- py
+def gcd_of(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def lcm_of(a, b):
+    return a // gcd_of(a, b) * b
+--- pytest
+assert gcd_of(20, 28) == 4 and gcd_of(5, 0) == 5 and lcm_of(4, 6) == 12
+=== armstrong-number | Armstrong Number | Easy | https://leetcode.com/problems/armstrong-number/
+--- problem
+Decide whether a number equals the sum of its digits, each raised to the power of the digit count.
+--- approach
+Count the digits, then go through them again adding each one's power. Integer multiplication avoids the rounding errors of floating-point `pow`.
+--- complexity
+Time O(d^2) for d digits, space O(1).
+--- similar
+- Happy Number (LeetCode 202)
+--- cpp
+bool isArmstrong(int n) {
+    int d = (int)to_string(n).size();
+    long long sum = 0;
+    for (int m = n; m; m /= 10) {
+        long long p = 1;
+        for (int i = 0; i < d; i++) p *= m % 10;
+        sum += p;
+    }
+    return sum == n;
+}
+--- cpptest
+assert(isArmstrong(153) && isArmstrong(9474) && !isArmstrong(123));
+--- py
+def is_armstrong(n):
+    s = str(n)
+    return n == sum(int(c) ** len(s) for c in s)
+--- pytest
+assert is_armstrong(153) and is_armstrong(9474) and not is_armstrong(123)
+=== all-divisors | Print All Divisors | Easy | https://www.geeksforgeeks.org/problems/sum-of-all-divisors-from-1-to-n4738/1
+--- problem
+List every divisor of a positive integer in ascending order.
+--- approach
+Divisors come in pairs `(i, n / i)`, and one of each pair is at most the square root of `n`. Test only up to there and record both, taking care not to repeat the root of a perfect square.
+--- complexity
+Time O(sqrt n), space O(number of divisors).
+--- similar
+- Check for Prime
+- Four Divisors (LeetCode 1390)
+--- cpp
+vector<int> divisors(int n) {
+    vector<int> small, large;
+    for (int i = 1; (long long)i * i <= n; i++) {
+        if (n % i) continue;
+        small.push_back(i);
+        if (i != n / i) large.push_back(n / i);
+    }
+    small.insert(small.end(), large.rbegin(), large.rend());
+    return small;
+}
+--- cpptest
+assert((divisors(36) == vector<int>{1, 2, 3, 4, 6, 9, 12, 18, 36}));
+--- py
+def divisors(n):
+    small = [i for i in range(1, int(n**0.5) + 1) if n % i == 0]
+    return small + [n // i for i in reversed(small) if i * i != n]
+--- pytest
+assert divisors(36) == [1, 2, 3, 4, 6, 9, 12, 18, 36]
+=== check-prime | Check for Prime | Easy | https://www.geeksforgeeks.org/problems/prime-number2314/1
+--- problem
+Decide whether a number has exactly two divisors, 1 and itself.
+--- approach
+If `n` has a divisor other than 1 and itself, it has one no larger than its square root. Test only those. Numbers below 2 are not prime.
+--- complexity
+Time O(sqrt n), space O(1).
+--- similar
+- Count Primes (LeetCode 204)
+--- cpp
+bool isPrime(int n) {
+    for (long long i = 2; i * i <= n; i++)
+        if (n % i == 0) return false;
+    return n > 1;
+}
+--- cpptest
+assert(isPrime(2) && isPrime(97) && !isPrime(1) && !isPrime(49));
+--- py
+def is_prime(n):
+    i = 2
+    while i * i <= n:
+        if n % i == 0:
+            return False
+        i += 1
+    return n > 1
+--- pytest
+assert is_prime(2) and is_prime(97) and not is_prime(1) and not is_prime(49)
+=== fibonacci-number | Fibonacci Number | Easy | https://leetcode.com/problems/fibonacci-number/
+--- problem
+Return the nth Fibonacci number, where F(0) = 0 and F(1) = 1.
+--- approach
+Plain recursion recomputes the same values exponentially often. Each value depends only on the two before it, so carry those two forward.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Climbing Stairs (LeetCode 70)
+--- cpp
+long long fib(int n) {
+    long long a = 0, b = 1;
+    while (n--) {
+        long long c = a + b;
+        a = b;
+        b = c;
+    }
+    return a;
+}
+--- cpptest
+assert(fib(0) == 0 && fib(1) == 1 && fib(10) == 55);
+--- py
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+--- pytest
+assert [fib(n) for n in (0, 1, 10)] == [0, 1, 55]
+=== valid-palindrome | Valid Palindrome | Easy | https://leetcode.com/problems/valid-palindrome/
+--- problem
+Ignoring case and anything that is not a letter or digit, decide whether a string is a palindrome.
+--- approach
+Move two pointers inwards, skipping characters that do not count, and compare in lower case. Any mismatch settles the answer.
+--- complexity
+Time O(n), space O(1) in C++. The Python version builds a filtered copy.
+--- similar
+- Valid Palindrome II (LeetCode 680)
+--- cpp
+bool validPalindrome(const string& s) {
+    int l = 0, r = (int)s.size() - 1;
+    while (l < r) {
+        if (!isalnum((unsigned char)s[l])) l++;
+        else if (!isalnum((unsigned char)s[r])) r--;
+        else if (tolower((unsigned char)s[l++]) != tolower((unsigned char)s[r--])) return false;
+    }
+    return true;
+}
+--- cpptest
+assert(validPalindrome("No lemon, no melon!") && !validPalindrome("ab") && validPalindrome(" "));
+--- py
+def valid_palindrome(s):
+    t = [c.lower() for c in s if c.isalnum()]
+    return t == t[::-1]
+--- pytest
+assert valid_palindrome("No lemon, no melon!") and not valid_palindrome("ab") and valid_palindrome(" ")
+=== frequency-count | Highest and Lowest Frequency | Easy | https://leetcode.com/problems/frequency-of-the-most-frequent-element/
+--- problem
+Return the values occurring most and least often in a non-empty array, choosing the smaller value on ties. The link leads to a harder follow-up.
+--- approach
+Count with a map, then scan the counts once. Going through keys in ascending order and replacing only on a strict improvement resolves ties in favour of the smaller value.
+--- complexity
+Time O(n log n) with an ordered map, space O(n).
+--- similar
+- Top K Frequent Elements (LeetCode 347)
+- Majority Element (LeetCode 169)
+--- cpp
+pair<int, int> extremes(const vector<int>& a) {
+    map<int, int> cnt;
+    for (int x : a) cnt[x]++;
+    int most = cnt.begin()->first, least = most;
+    for (auto [x, c] : cnt) {
+        if (c > cnt[most]) most = x;
+        if (c < cnt[least]) least = x;
+    }
+    return {most, least};
+}
+--- cpptest
+assert((extremes({4, 2, 2, 9, 4, 2, 7}) == pair<int, int>{2, 7}));
+--- py
+from collections import Counter
+
+
+def extremes(a):
+    cnt = Counter(a)
+    return min(cnt, key=lambda x: (-cnt[x], x)), min(cnt, key=lambda x: (cnt[x], x))
+--- pytest
+assert extremes([4, 2, 2, 9, 4, 2, 7]) == (2, 7)

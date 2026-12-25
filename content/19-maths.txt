@@ -1,0 +1,101 @@
+=== count-primes | Count Primes (Sieve of Eratosthenes) | Medium | https://leetcode.com/problems/count-primes/
+--- problem
+Count the primes strictly below `n`.
+--- approach
+Assume every number is prime, then for each prime `p` cross out its multiples. Begin at `p * p`, since smaller multiples were already removed by smaller primes, and stop once `p * p` reaches `n`.
+--- complexity
+Time O(n log log n), space O(n).
+--- similar
+- Check for Prime
+- Smallest Prime Factor queries
+--- cpp
+int countPrimes(int n) {
+    vector<char> composite(max(n, 2));
+    int count = 0;
+    for (long long p = 2; p < n; p++) {
+        if (composite[p]) continue;
+        count++;
+        for (long long m = p * p; m < n; m += p) composite[m] = 1;
+    }
+    return count;
+}
+--- cpptest
+assert(countPrimes(10) == 4 && countPrimes(2) == 0 && countPrimes(100) == 25);
+--- py
+def count_primes(n):
+    prime = [True] * n
+    prime[:2] = [False] * min(n, 2)
+    for p in range(2, int(n**0.5) + 1):
+        if prime[p]:
+            for m in range(p * p, n, p):
+                prime[m] = False
+    return sum(prime)
+--- pytest
+assert [count_primes(n) for n in (10, 2, 100)] == [4, 0, 25]
+=== prime-factorization | Prime Factorization | Medium | https://www.geeksforgeeks.org/problems/prime-factorization-using-sieve/1
+--- problem
+List the prime factors of a number of at least 2, with repetition, in ascending order.
+--- approach
+Divide out each divisor from 2 upwards as often as possible. Any divisor found this way must be prime, because its own factors were already removed. Stop at the square root of what remains; anything above 1 left over is a final prime factor.
+--- complexity
+Time O(sqrt n), space O(log n). For many queries, precompute smallest prime factors with a sieve.
+--- similar
+- Count Primes (LeetCode 204)
+--- cpp
+vector<int> primeFactors(int n) {
+    vector<int> out;
+    for (int p = 2; (long long)p * p <= n; p++)
+        for (; n % p == 0; n /= p) out.push_back(p);
+    if (n > 1) out.push_back(n);
+    return out;
+}
+--- cpptest
+assert((primeFactors(60) == vector<int>{2, 2, 3, 5}) && (primeFactors(13) == vector<int>{13}));
+--- py
+def prime_factors(n):
+    out, p = [], 2
+    while p * p <= n:
+        while n % p == 0:
+            out.append(p)
+            n //= p
+        p += 1
+    return out + [n] if n > 1 else out
+--- pytest
+assert prime_factors(60) == [2, 2, 3, 5] and prime_factors(13) == [13]
+=== primes-in-range | Primes in a Range | Medium | https://leetcode.com/problems/closest-prime-numbers-in-range/
+--- problem
+Answer many queries asking how many primes lie in `[l, r]`.
+--- approach
+Run one sieve up to the largest limit and turn it into prefix counts. Each query is then `count[r] - count[l - 1]`. The linked problem uses the same sieve to find the closest pair.
+--- complexity
+Setup O(N log log N), O(1) per query, space O(N).
+--- similar
+- Count Primes (LeetCode 204)
+- Range Sum Query (LeetCode 303)
+--- cpp
+vector<int> primeCounts(int limit) {
+    vector<int> cnt(limit + 1, 1);
+    for (int i = 0; i < min(2, limit + 1); i++) cnt[i] = 0;
+    for (long long p = 2; p * p <= limit; p++)
+        if (cnt[p])
+            for (long long m = p * p; m <= limit; m += p) cnt[m] = 0;
+    partial_sum(cnt.begin(), cnt.end(), cnt.begin());
+    return cnt;
+}
+--- cpptest
+auto c = primeCounts(50);
+assert(c[20] - c[9] == 4 && c[50] == 15);
+--- py
+from itertools import accumulate
+
+
+def prime_counts(limit):
+    flag = [0, 0] + [1] * (limit - 1)
+    for p in range(2, int(limit**0.5) + 1):
+        if flag[p]:
+            for m in range(p * p, limit + 1, p):
+                flag[m] = 0
+    return list(accumulate(flag))
+--- pytest
+c = prime_counts(50)
+assert c[20] - c[9] == 4 and c[50] == 15

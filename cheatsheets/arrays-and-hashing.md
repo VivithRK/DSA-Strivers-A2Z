@@ -60,7 +60,7 @@ while (l < r) {
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (7)
+### 🟢 Easy (13)
 
 - [Largest Element in an Array](../03-arrays/01-largest-element/README.md)
 - [Second Largest Element](../03-arrays/02-second-largest/README.md)
@@ -69,8 +69,14 @@ while (l < r) {
 - [Missing Number](../03-arrays/07-missing-number/README.md)
 - [Majority Element](../03-arrays/09-majority-element/README.md)
 - [Best Time to Buy and Sell Stock](../03-arrays/10-best-time-to-buy-and-sell-stock/README.md)
+- [Remove Duplicates from Sorted Array](../03-arrays/16-remove-duplicates-sorted/README.md)
+- [Check if Array Is Sorted and Rotated](../03-arrays/17-check-sorted-rotated/README.md)
+- [Max Consecutive Ones](../03-arrays/19-max-consecutive-ones/README.md)
+- [Leaders in an Array](../03-arrays/22-leaders-in-array/README.md)
+- [Pascal's Triangle](../03-arrays/26-pascals-triangle/README.md)
+- [Merge Sorted Array](../03-arrays/29-merge-sorted-array/README.md)
 
-### 🟡 Medium (8)
+### 🟡 Medium (20)
 
 - [Rotate Array by K Places](../03-arrays/03-rotate-array/README.md)
 - [Maximum Subarray Sum (Kadane)](../03-arrays/05-maximum-subarray/README.md)
@@ -80,4 +86,20 @@ while (l < r) {
 - [Subarray Sum Equals K](../03-arrays/13-subarray-sum-equals-k/README.md)
 - [3Sum](../03-arrays/14-three-sum/README.md)
 - [Merge Overlapping Intervals](../03-arrays/15-merge-intervals/README.md)
+- [Union of Two Sorted Arrays](../03-arrays/18-union-of-sorted-arrays/README.md)
+- [Longest Subarray with Sum K](../03-arrays/20-longest-subarray-sum-k/README.md)
+- [Rearrange Array Elements by Sign](../03-arrays/21-rearrange-by-sign/README.md)
+- [Set Matrix Zeroes](../03-arrays/23-set-matrix-zeroes/README.md)
+- [Rotate Image](../03-arrays/24-rotate-image/README.md)
+- [Spiral Matrix](../03-arrays/25-spiral-matrix/README.md)
+- [Majority Element II](../03-arrays/27-majority-element-ii/README.md)
+- [4Sum](../03-arrays/28-four-sum/README.md)
+- [Find the Repeating and Missing Numbers](../03-arrays/30-repeating-and-missing/README.md)
+- [Count Inversions](../03-arrays/31-count-inversions/README.md)
+- [Maximum Product Subarray](../03-arrays/33-maximum-product-subarray/README.md)
+- [Count Subarrays with XOR K](../03-arrays/34-count-subarrays-with-xor-k/README.md)
+
+### 🔴 Hard (1)
+
+- [Reverse Pairs](../03-arrays/32-reverse-pairs/README.md)
 <!-- /progress -->

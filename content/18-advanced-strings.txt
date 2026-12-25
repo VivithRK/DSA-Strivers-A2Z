@@ -1,0 +1,215 @@
+=== kmp-search | KMP Pattern Search | Hard | https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/
+--- problem
+Find every position at which a non-empty pattern occurs in a text, in linear time.
+--- approach
+Compute `lps[i]`: the length of the longest proper prefix of the pattern that is also a suffix of its first `i + 1` characters. After a mismatch with `k` characters matched, fall back to `lps[k - 1]` instead of restarting. The text pointer never moves backwards.
+--- complexity
+Time O(n + m), space O(m).
+--- similar
+- Shortest Palindrome (LeetCode 214)
+- Repeated Substring Pattern (LeetCode 459)
+--- cpp
+vector<int> prefixFunction(const string& p) {
+    vector<int> lps(p.size());
+    for (size_t i = 1; i < p.size(); i++) {
+        int k = lps[i - 1];
+        while (k && p[i] != p[k]) k = lps[k - 1];
+        lps[i] = k + (p[i] == p[k]);
+    }
+    return lps;
+}
+
+vector<int> kmp(const string& text, const string& p) {
+    vector<int> lps = prefixFunction(p), out;
+    int k = 0, m = (int)p.size();
+    for (int i = 0; i < (int)text.size(); i++) {
+        while (k && (k == m || text[i] != p[k])) k = lps[k - 1];
+        if (text[i] == p[k]) k++;
+        if (k == m) out.push_back(i - m + 1);
+    }
+    return out;
+}
+--- cpptest
+assert((kmp("aabaacaabaa", "aaba") == vector<int>{0, 6}));
+assert((kmp("aaaa", "aa") == vector<int>{0, 1, 2}) && (kmp("aaa", "a").size() == 3));
+--- py
+def prefix_function(p):
+    lps = [0] * len(p)
+    for i in range(1, len(p)):
+        k = lps[i - 1]
+        while k and p[i] != p[k]:
+            k = lps[k - 1]
+        lps[i] = k + (p[i] == p[k])
+    return lps
+
+
+def kmp(text, p):
+    lps, out, k = prefix_function(p), [], 0
+    for i, c in enumerate(text):
+        while k and (k == len(p) or c != p[k]):
+            k = lps[k - 1]
+        if c == p[k]:
+            k += 1
+        if k == len(p):
+            out.append(i - k + 1)
+    return out
+--- pytest
+assert kmp("aabaacaabaa", "aaba") == [0, 6]
+assert kmp("aaaa", "aa") == [0, 1, 2] and len(kmp("aaa", "a")) == 3
+=== z-function | Z-Function | Hard | https://www.geeksforgeeks.org/problems/search-pattern0205/1
+--- problem
+For each position of a string, find how many characters from there match the start of the string. Use it to find a pattern.
+--- approach
+Keep the matching segment `[l, r)` that reaches furthest right. Inside it, position `i` mirrors `i - l`, so that known value is a safe start, limited to `r - i`. Extend by direct comparison. To search, compute it on `pattern + separator + text` and look for values equal to the pattern's length.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- KMP Pattern Search
+- Sum of Scores of Built Strings (LeetCode 2223)
+--- cpp
+vector<int> zFunction(const string& s) {
+    int n = (int)s.size();
+    vector<int> z(n);
+    for (int i = 1, l = 0, r = 0; i < n; i++) {
+        if (i < r) z[i] = min(r - i, z[i - l]);
+        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;
+        if (i + z[i] > r) l = i, r = i + z[i];
+    }
+    return z;
+}
+--- cpptest
+assert((zFunction("aabxaab") == vector<int>{0, 1, 0, 0, 3, 1, 0}));
+--- py
+def z_function(s):
+    n, l, r = len(s), 0, 0
+    z = [0] * n
+    for i in range(1, n):
+        if i < r:
+            z[i] = min(r - i, z[i - l])
+        while i + z[i] < n and s[z[i]] == s[i + z[i]]:
+            z[i] += 1
+        if i + z[i] > r:
+            l, r = i, i + z[i]
+    return z
+--- pytest
+assert z_function("aabxaab") == [0, 1, 0, 0, 3, 1, 0]
+=== rabin-karp | Rabin-Karp Search | Hard | https://leetcode.com/problems/repeated-string-match/
+--- problem
+Find every occurrence of a pattern using a rolling hash.
+--- approach
+Treat each window as a number in some base, modulo a large prime. Sliding by one removes the leading character's contribution and appends the new one in constant time. Equal hashes only suggest a match, so compare the actual text to rule out collisions.
+--- complexity
+Time O(n + m) on average, O(nm) in the worst case, space O(1).
+--- similar
+- KMP Pattern Search
+- Longest Duplicate Substring (LeetCode 1044)
+--- cpp
+vector<int> rabinKarp(const string& text, const string& p) {
+    const long long B = 257, M = 1000000007;
+    int n = (int)text.size(), m = (int)p.size();
+    vector<int> out;
+    if (m > n) return out;
+    long long want = 0, cur = 0, top = 1;
+    for (int i = 0; i < m; i++) {
+        want = (want * B + (unsigned char)p[i]) % M;
+        cur = (cur * B + (unsigned char)text[i]) % M;
+        if (i) top = top * B % M;
+    }
+    for (int i = 0;; i++) {
+        if (cur == want && text.compare(i, m, p) == 0) out.push_back(i);
+        if (i + m == n) return out;
+        cur = ((cur - (unsigned char)text[i] * top % M + M) * B + (unsigned char)text[i + m]) % M;
+    }
+}
+--- cpptest
+assert((rabinKarp("aabaacaabaa", "aaba") == vector<int>{0, 6}) && rabinKarp("a", "ab").empty());
+--- py
+def rabin_karp(text, p):
+    B, M = 257, 10**9 + 7
+    n, m = len(text), len(p)
+    if m > n:
+        return []
+    want = cur = 0
+    for a, b in zip(p, text):
+        want, cur = (want * B + ord(a)) % M, (cur * B + ord(b)) % M
+    top, out = pow(B, m - 1, M), []
+    for i in range(n - m + 1):
+        if cur == want and text[i:i + m] == p:
+            out.append(i)
+        if i + m < n:
+            cur = ((cur - ord(text[i]) * top) * B + ord(text[i + m])) % M
+    return out
+--- pytest
+assert rabin_karp("aabaacaabaa", "aaba") == [0, 6] and rabin_karp("a", "ab") == []
+=== shortest-palindrome | Shortest Palindrome | Hard | https://leetcode.com/problems/shortest-palindrome/
+--- problem
+Add as few characters as possible to the front of a string to make it a palindrome.
+--- approach
+Keep the longest prefix that is already a palindrome and mirror the rest in front. On `s + '#' + reverse(s)`, a prefix that equals a suffix is precisely a palindromic prefix of `s`, so the last KMP prefix value gives its length. The separator stops matches from crossing over.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- KMP Pattern Search
+- Longest Happy Prefix (LeetCode 1392)
+--- cpp
+string shortestPalindrome(const string& s) {
+    string rev(s.rbegin(), s.rend()), t = s + '#' + rev;
+    vector<int> lps(t.size());
+    for (size_t i = 1; i < t.size(); i++) {
+        int k = lps[i - 1];
+        while (k && t[i] != t[k]) k = lps[k - 1];
+        lps[i] = k + (t[i] == t[k]);
+    }
+    return rev.substr(0, s.size() - lps.back()) + s;
+}
+--- cpptest
+assert(shortestPalindrome("aacecaaa") == "aaacecaaa" && shortestPalindrome("abcd") == "dcbabcd");
+assert(shortestPalindrome("").empty());
+--- py
+def shortest_palindrome(s):
+    t = s + "#" + s[::-1]
+    lps = [0] * len(t)
+    for i in range(1, len(t)):
+        k = lps[i - 1]
+        while k and t[i] != t[k]:
+            k = lps[k - 1]
+        lps[i] = k + (t[i] == t[k])
+    return s[lps[-1]:][::-1] + s
+--- pytest
+assert shortest_palindrome("aacecaaa") == "aaacecaaa" and shortest_palindrome("abcd") == "dcbabcd"
+assert shortest_palindrome("") == ""
+=== count-and-say | Count and Say | Medium | https://leetcode.com/problems/count-and-say/
+--- problem
+Start with "1". Each later term describes the previous one as run lengths followed by digits. Return the nth term.
+--- approach
+Repeat run-length encoding `n - 1` times: move past a run of equal digits, then write its length and the digit.
+--- complexity
+Proportional to the total length of the terms, which grows by about 30% each time.
+--- similar
+- String Compression (LeetCode 443)
+--- cpp
+string countAndSay(int n) {
+    string s = "1";
+    while (--n) {
+        string t;
+        for (size_t i = 0, j; i < s.size(); i = j) {
+            for (j = i; j < s.size() && s[j] == s[i];) j++;
+            t += to_string(j - i) + s[i];
+        }
+        s = t;
+    }
+    return s;
+}
+--- cpptest
+assert(countAndSay(1) == "1" && countAndSay(5) == "111221");
+--- py
+from itertools import groupby
+
+
+def count_and_say(n):
+    s = "1"
+    for _ in range(n - 1):
+        s = "".join(f"{len(list(g))}{d}" for d, g in groupby(s))
+    return s
+--- pytest
+assert count_and_say(1) == "1" and count_and_say(5) == "111221"

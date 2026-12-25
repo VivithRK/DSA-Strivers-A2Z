@@ -35,13 +35,27 @@
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (2)
+### 🟢 Easy (5)
 
 - [Valid Anagram](../05-strings/02-valid-anagram/README.md)
 - [Isomorphic Strings](../05-strings/03-isomorphic-strings/README.md)
+- [Longest Common Prefix](../05-strings/05-longest-common-prefix/README.md)
+- [Rotate String](../05-strings/06-rotate-string/README.md)
+- [Roman to Integer](../05-strings/07-roman-to-integer/README.md)
 
-### 🟡 Medium (2)
+### 🟡 Medium (6)
 
 - [Reverse Words in a String](../05-strings/01-reverse-words/README.md)
 - [Longest Palindromic Substring](../05-strings/04-longest-palindromic-substring/README.md)
+- [String to Integer (atoi)](../05-strings/08-string-to-integer/README.md)
+- [Sort Characters by Frequency](../05-strings/09-frequency-sort/README.md)
+- [Group Anagrams](../05-strings/10-group-anagrams/README.md)
+- [Count and Say](../18-advanced-strings/05-count-and-say/README.md)
+
+### 🔴 Hard (4)
+
+- [KMP Pattern Search](../18-advanced-strings/01-kmp-search/README.md)
+- [Z-Function](../18-advanced-strings/02-z-function/README.md)
+- [Rabin-Karp Search](../18-advanced-strings/03-rabin-karp/README.md)
+- [Shortest Palindrome](../18-advanced-strings/04-shortest-palindrome/README.md)
 <!-- /progress -->

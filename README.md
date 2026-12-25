@@ -5,14 +5,15 @@ Data structures and algorithms problems, each with an explanation and tested sol
 ## Topics
 
 <!-- progress -->
-**169 problems so far.** See them all [by difficulty](DIFFICULTY.md).
+**222 problems so far.** See them all [by difficulty](DIFFICULTY.md).
 
 | Topic | 🟢 Easy | 🟡 Medium | 🔴 Hard | Total |
 |---|---|---|---|---|
+| [Basics](01-basics/README.md) | 9 | 1 | 0 | 10 |
 | [Sorting](02-sorting/README.md) | 3 | 2 | 0 | 5 |
-| [Arrays](03-arrays/README.md) | 7 | 8 | 0 | 15 |
-| [Binary Search](04-binary-search/README.md) | 1 | 3 | 1 | 5 |
-| [Strings](05-strings/README.md) | 2 | 2 | 0 | 4 |
+| [Arrays](03-arrays/README.md) | 13 | 20 | 1 | 34 |
+| [Binary Search](04-binary-search/README.md) | 3 | 9 | 3 | 15 |
+| [Strings](05-strings/README.md) | 5 | 5 | 0 | 10 |
 | [Linked List](06-linked-list/README.md) | 4 | 5 | 1 | 10 |
 | [Stack And Queue](07-stack-and-queue/README.md) | 2 | 7 | 3 | 12 |
 | [Binary Trees](08-binary-trees/README.md) | 8 | 7 | 3 | 18 |
@@ -25,7 +26,9 @@ Data structures and algorithms problems, each with an explanation and tested sol
 | [Binary Search Trees](15-binary-search-trees/README.md) | 1 | 7 | 0 | 8 |
 | [Heaps](16-heaps/README.md) | 0 | 4 | 2 | 6 |
 | [Tries](17-tries/README.md) | 0 | 3 | 0 | 3 |
-| **Total** | **38** | **107** | **24** | **169** |
+| [Advanced Strings](18-advanced-strings/README.md) | 0 | 1 | 4 | 5 |
+| [Maths](19-maths/README.md) | 0 | 3 | 0 | 3 |
+| **Total** | **58** | **133** | **31** | **222** |
 <!-- /progress -->
 
 ## Cheatsheets

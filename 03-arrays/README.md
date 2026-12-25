@@ -17,3 +17,22 @@
 | 13 | [Subarray Sum Equals K](13-subarray-sum-equals-k/README.md) | 🟡 Medium | [C++](13-subarray-sum-equals-k/solution.cpp) | [Python](13-subarray-sum-equals-k/solution.py) |
 | 14 | [3Sum](14-three-sum/README.md) | 🟡 Medium | [C++](14-three-sum/solution.cpp) | [Python](14-three-sum/solution.py) |
 | 15 | [Merge Overlapping Intervals](15-merge-intervals/README.md) | 🟡 Medium | [C++](15-merge-intervals/solution.cpp) | [Python](15-merge-intervals/solution.py) |
+| 16 | [Remove Duplicates from Sorted Array](16-remove-duplicates-sorted/README.md) | 🟢 Easy | [C++](16-remove-duplicates-sorted/solution.cpp) | [Python](16-remove-duplicates-sorted/solution.py) |
+| 17 | [Check if Array Is Sorted and Rotated](17-check-sorted-rotated/README.md) | 🟢 Easy | [C++](17-check-sorted-rotated/solution.cpp) | [Python](17-check-sorted-rotated/solution.py) |
+| 18 | [Union of Two Sorted Arrays](18-union-of-sorted-arrays/README.md) | 🟡 Medium | [C++](18-union-of-sorted-arrays/solution.cpp) | [Python](18-union-of-sorted-arrays/solution.py) |
+| 19 | [Max Consecutive Ones](19-max-consecutive-ones/README.md) | 🟢 Easy | [C++](19-max-consecutive-ones/solution.cpp) | [Python](19-max-consecutive-ones/solution.py) |
+| 20 | [Longest Subarray with Sum K](20-longest-subarray-sum-k/README.md) | 🟡 Medium | [C++](20-longest-subarray-sum-k/solution.cpp) | [Python](20-longest-subarray-sum-k/solution.py) |
+| 21 | [Rearrange Array Elements by Sign](21-rearrange-by-sign/README.md) | 🟡 Medium | [C++](21-rearrange-by-sign/solution.cpp) | [Python](21-rearrange-by-sign/solution.py) |
+| 22 | [Leaders in an Array](22-leaders-in-array/README.md) | 🟢 Easy | [C++](22-leaders-in-array/solution.cpp) | [Python](22-leaders-in-array/solution.py) |
+| 23 | [Set Matrix Zeroes](23-set-matrix-zeroes/README.md) | 🟡 Medium | [C++](23-set-matrix-zeroes/solution.cpp) | [Python](23-set-matrix-zeroes/solution.py) |
+| 24 | [Rotate Image](24-rotate-image/README.md) | 🟡 Medium | [C++](24-rotate-image/solution.cpp) | [Python](24-rotate-image/solution.py) |
+| 25 | [Spiral Matrix](25-spiral-matrix/README.md) | 🟡 Medium | [C++](25-spiral-matrix/solution.cpp) | [Python](25-spiral-matrix/solution.py) |
+| 26 | [Pascal's Triangle](26-pascals-triangle/README.md) | 🟢 Easy | [C++](26-pascals-triangle/solution.cpp) | [Python](26-pascals-triangle/solution.py) |
+| 27 | [Majority Element II](27-majority-element-ii/README.md) | 🟡 Medium | [C++](27-majority-element-ii/solution.cpp) | [Python](27-majority-element-ii/solution.py) |
+| 28 | [4Sum](28-four-sum/README.md) | 🟡 Medium | [C++](28-four-sum/solution.cpp) | [Python](28-four-sum/solution.py) |
+| 29 | [Merge Sorted Array](29-merge-sorted-array/README.md) | 🟢 Easy | [C++](29-merge-sorted-array/solution.cpp) | [Python](29-merge-sorted-array/solution.py) |
+| 30 | [Find the Repeating and Missing Numbers](30-repeating-and-missing/README.md) | 🟡 Medium | [C++](30-repeating-and-missing/solution.cpp) | [Python](30-repeating-and-missing/solution.py) |
+| 31 | [Count Inversions](31-count-inversions/README.md) | 🟡 Medium | [C++](31-count-inversions/solution.cpp) | [Python](31-count-inversions/solution.py) |
+| 32 | [Reverse Pairs](32-reverse-pairs/README.md) | 🔴 Hard | [C++](32-reverse-pairs/solution.cpp) | [Python](32-reverse-pairs/solution.py) |
+| 33 | [Maximum Product Subarray](33-maximum-product-subarray/README.md) | 🟡 Medium | [C++](33-maximum-product-subarray/solution.cpp) | [Python](33-maximum-product-subarray/solution.py) |
+| 34 | [Count Subarrays with XOR K](34-count-subarrays-with-xor-k/README.md) | 🟡 Medium | [C++](34-count-subarrays-with-xor-k/solution.cpp) | [Python](34-count-subarrays-with-xor-k/solution.py) |

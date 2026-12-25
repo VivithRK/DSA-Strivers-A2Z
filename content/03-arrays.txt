@@ -561,3 +561,669 @@ def merge_intervals(v):
     return out
 --- pytest
 assert merge_intervals([[8, 10], [1, 6], [2, 3]]) == [[1, 6], [8, 10]]
+=== remove-duplicates-sorted | Remove Duplicates from Sorted Array | Easy | https://leetcode.com/problems/remove-duplicates-from-sorted-array/
+--- problem
+Move the distinct values of a sorted array to its front, in order, and return how many there are.
+--- approach
+Equal values are adjacent, so a value is new exactly when it differs from the last one kept. A write pointer marks where the next new value goes.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Remove Duplicates II (LeetCode 80)
+- Move Zeroes (LeetCode 283)
+--- cpp
+int removeDuplicates(vector<int>& a) {
+    int w = 0;
+    for (int x : a)
+        if (w == 0 || a[w - 1] != x) a[w++] = x;
+    return w;
+}
+--- cpptest
+vector<int> a{1, 1, 2, 3, 3};
+assert(removeDuplicates(a) == 3 && a[0] == 1 && a[1] == 2 && a[2] == 3);
+--- py
+def remove_duplicates(a):
+    w = 0
+    for x in a:
+        if w == 0 or a[w - 1] != x:
+            a[w] = x
+            w += 1
+    return w
+--- pytest
+a = [1, 1, 2, 3, 3]
+assert remove_duplicates(a) == 3 and a[:3] == [1, 2, 3]
+=== check-sorted-rotated | Check if Array Is Sorted and Rotated | Easy | https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/
+--- problem
+Decide whether an array could be a sorted array rotated by some amount, possibly zero.
+--- approach
+Viewed as a circle, a rotated sorted array drops at most once, from its largest value to its smallest. Count the places where a value exceeds the next one, wrapping around, and allow no more than one.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Rotate Array (LeetCode 189)
+--- cpp
+bool sortedRotated(const vector<int>& a) {
+    int drops = 0;
+    for (size_t i = 0; i < a.size(); i++) drops += a[i] > a[(i + 1) % a.size()];
+    return drops <= 1;
+}
+--- cpptest
+assert(sortedRotated({3, 4, 5, 1, 2}) && sortedRotated({1, 1}) && !sortedRotated({2, 1, 3, 4}));
+--- py
+def sorted_rotated(a):
+    return sum(a[i - 1] > a[i] for i in range(len(a))) <= 1
+--- pytest
+assert sorted_rotated([3, 4, 5, 1, 2]) and sorted_rotated([1, 1]) and not sorted_rotated([2, 1, 3, 4])
+=== union-of-sorted-arrays | Union of Two Sorted Arrays | Medium | https://www.geeksforgeeks.org/problems/union-of-two-sorted-arrays-1587115621/1
+--- problem
+Return the distinct values found in either of two sorted arrays, in order.
+--- approach
+Merge as in merge sort, always taking the smaller front value, but add it only if it differs from the last value added.
+--- complexity
+Time O(n + m), space O(1) besides the output.
+--- similar
+- Intersection of Two Arrays (LeetCode 349)
+- Merge Sorted Array (LeetCode 88)
+--- cpp
+vector<int> unionSorted(const vector<int>& a, const vector<int>& b) {
+    vector<int> out;
+    size_t i = 0, j = 0;
+    while (i < a.size() || j < b.size()) {
+        int x = j == b.size() || (i < a.size() && a[i] <= b[j]) ? a[i++] : b[j++];
+        if (out.empty() || out.back() != x) out.push_back(x);
+    }
+    return out;
+}
+--- cpptest
+assert((unionSorted({1, 1, 3}, {2, 3, 4}) == vector<int>{1, 2, 3, 4}));
+--- py
+from heapq import merge
+
+
+def union_sorted(a, b):
+    out = []
+    for x in merge(a, b):
+        if not out or out[-1] != x:
+            out.append(x)
+    return out
+--- pytest
+assert union_sorted([1, 1, 3], [2, 3, 4]) == [1, 2, 3, 4]
+=== max-consecutive-ones | Max Consecutive Ones | Easy | https://leetcode.com/problems/max-consecutive-ones/
+--- problem
+Find the longest run of 1s in a 0/1 array.
+--- approach
+Keep the length of the current run. A 1 extends it and a 0 resets it to zero. Track the largest length seen.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Max Consecutive Ones III (LeetCode 1004)
+--- cpp
+int maxOnes(const vector<int>& a) {
+    int run = 0, best = 0;
+    for (int x : a) best = max(best, run = x ? run + 1 : 0);
+    return best;
+}
+--- cpptest
+assert(maxOnes({1, 1, 0, 1, 1, 1}) == 3 && maxOnes({0}) == 0);
+--- py
+def max_ones(a):
+    run = best = 0
+    for x in a:
+        run = run + 1 if x else 0
+        best = max(best, run)
+    return best
+--- pytest
+assert max_ones([1, 1, 0, 1, 1, 1]) == 3 and max_ones([0]) == 0
+=== longest-subarray-sum-k | Longest Subarray with Sum K | Medium | https://www.geeksforgeeks.org/problems/longest-sub-array-with-sum-k0809/1
+--- problem
+Find the length of the longest subarray with sum `k`. Values may be negative.
+--- approach
+A subarray ending here has sum `k` if an earlier prefix equalled `prefix - k`. Store only the **first** index of every prefix sum, since the earliest start gives the longest subarray.
+--- complexity
+Time O(n) on average, space O(n).
+--- similar
+- Subarray Sum Equals K (LeetCode 560)
+- Contiguous Array (LeetCode 525)
+--- cpp
+int longestSumK(const vector<int>& a, long long k) {
+    unordered_map<long long, int> first{{0, -1}};
+    long long prefix = 0;
+    int best = 0;
+    for (int i = 0; i < (int)a.size(); i++) {
+        prefix += a[i];
+        auto it = first.find(prefix - k);
+        if (it != first.end()) best = max(best, i - it->second);
+        first.emplace(prefix, i);
+    }
+    return best;
+}
+--- cpptest
+assert(longestSumK({10, 5, 2, 7, 1, -10}, 15) == 6 && longestSumK({1}, 5) == 0);
+--- py
+def longest_sum_k(a, k):
+    first, prefix, best = {0: -1}, 0, 0
+    for i, x in enumerate(a):
+        prefix += x
+        if prefix - k in first:
+            best = max(best, i - first[prefix - k])
+        first.setdefault(prefix, i)
+    return best
+--- pytest
+assert longest_sum_k([10, 5, 2, 7, 1, -10], 15) == 6 and longest_sum_k([1], 5) == 0
+=== rearrange-by-sign | Rearrange Array Elements by Sign | Medium | https://leetcode.com/problems/rearrange-array-elements-by-sign/
+--- problem
+Given equally many positive and negative values, alternate them starting with a positive, preserving the order within each sign.
+--- approach
+Positives belong at even indices and negatives at odd ones. Keep the next free index of each kind and advance it by two after every placement.
+--- complexity
+Time O(n), space O(n) for the output.
+--- similar
+- Sort Array By Parity II (LeetCode 922)
+--- cpp
+vector<int> alternate(const vector<int>& a) {
+    vector<int> out(a.size());
+    size_t p = 0, n = 1;
+    for (int x : a) {
+        size_t& i = x > 0 ? p : n;
+        out[i] = x;
+        i += 2;
+    }
+    return out;
+}
+--- cpptest
+assert((alternate({3, 1, -2, -5, 2, -4}) == vector<int>{3, -2, 1, -5, 2, -4}));
+--- py
+def alternate(a):
+    out = [0] * len(a)
+    out[::2] = [x for x in a if x > 0]
+    out[1::2] = [x for x in a if x < 0]
+    return out
+--- pytest
+assert alternate([3, 1, -2, -5, 2, -4]) == [3, -2, 1, -5, 2, -4]
+=== leaders-in-array | Leaders in an Array | Easy | https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1
+--- problem
+List the values that are at least as large as everything to their right.
+--- approach
+Scan from the right while tracking the maximum so far. A value that is not below it is a leader. Reverse the collected values to restore the original order.
+--- complexity
+Time O(n), space O(1) besides the output.
+--- similar
+- Next Greater Element
+--- cpp
+vector<int> leaders(const vector<int>& a) {
+    vector<int> out;
+    for (int i = (int)a.size() - 1; i >= 0; i--)
+        if (out.empty() || a[i] >= out.back()) out.push_back(a[i]);
+    reverse(out.begin(), out.end());
+    return out;
+}
+--- cpptest
+assert((leaders({16, 17, 4, 3, 5, 2}) == vector<int>{17, 5, 2}));
+--- py
+def leaders(a):
+    out = []
+    for x in reversed(a):
+        if not out or x >= out[-1]:
+            out.append(x)
+    return out[::-1]
+--- pytest
+assert leaders([16, 17, 4, 3, 5, 2]) == [17, 5, 2]
+=== set-matrix-zeroes | Set Matrix Zeroes | Medium | https://leetcode.com/problems/set-matrix-zeroes/
+--- problem
+For every 0 in a matrix, clear its whole row and column, in place.
+--- approach
+Use the first row and column to record which columns and rows need clearing. Those two overlap, so remember separately whether the first column itself needs clearing. Fill in from the bottom-right so the markers are read before being overwritten.
+--- complexity
+Time O(rows x cols), space O(1).
+--- similar
+- Game of Life (LeetCode 289)
+--- cpp
+void setZeroes(vector<vector<int>>& m) {
+    int R = (int)m.size(), C = (int)m[0].size();
+    bool firstCol = false;
+    for (int r = 0; r < R; r++) {
+        firstCol |= m[r][0] == 0;
+        for (int c = 1; c < C; c++)
+            if (m[r][c] == 0) m[r][0] = m[0][c] = 0;
+    }
+    for (int r = R - 1; r >= 0; r--) {
+        for (int c = C - 1; c > 0; c--)
+            if (m[r][0] == 0 || m[0][c] == 0) m[r][c] = 0;
+        if (firstCol) m[r][0] = 0;
+    }
+}
+--- cpptest
+vector<vector<int>> m{{1, 1, 1}, {1, 0, 1}, {1, 1, 1}}, z{{0, 1}, {1, 1}};
+setZeroes(m), setZeroes(z);
+assert((m == vector<vector<int>>{{1, 0, 1}, {0, 0, 0}, {1, 0, 1}}));
+assert((z == vector<vector<int>>{{0, 0}, {0, 1}}));
+--- py
+def set_zeroes(m):
+    R, C = len(m), len(m[0])
+    first_col = any(row[0] == 0 for row in m)
+    for r in range(R):
+        for c in range(1, C):
+            if m[r][c] == 0:
+                m[r][0] = m[0][c] = 0
+    for r in range(R - 1, -1, -1):
+        for c in range(C - 1, 0, -1):
+            if m[r][0] == 0 or m[0][c] == 0:
+                m[r][c] = 0
+        if first_col:
+            m[r][0] = 0
+--- pytest
+m, z = [[1, 1, 1], [1, 0, 1], [1, 1, 1]], [[0, 1], [1, 1]]
+set_zeroes(m)
+set_zeroes(z)
+assert m == [[1, 0, 1], [0, 0, 0], [1, 0, 1]] and z == [[0, 0], [0, 1]]
+=== rotate-image | Rotate Image | Medium | https://leetcode.com/problems/rotate-image/
+--- problem
+Turn a square matrix 90 degrees clockwise in place.
+--- approach
+A clockwise turn sends `(r, c)` to `(c, n - 1 - r)`. Transposing swaps the coordinates, and reversing each row then flips the column index. For an anticlockwise turn, reverse each column instead.
+--- complexity
+Time O(n^2), space O(1).
+--- similar
+- Spiral Matrix (LeetCode 54)
+--- cpp
+void rotateImage(vector<vector<int>>& m) {
+    for (size_t r = 0; r < m.size(); r++) {
+        for (size_t c = 0; c < r; c++) swap(m[r][c], m[c][r]);
+    }
+    for (auto& row : m) reverse(row.begin(), row.end());
+}
+--- cpptest
+vector<vector<int>> m{{1, 2}, {3, 4}};
+rotateImage(m);
+assert((m == vector<vector<int>>{{3, 1}, {4, 2}}));
+--- py
+def rotate_image(m):
+    m[:] = [list(row) for row in zip(*m[::-1])]
+--- pytest
+m = [[1, 2], [3, 4]]
+rotate_image(m)
+assert m == [[3, 1], [4, 2]]
+=== spiral-matrix | Spiral Matrix | Medium | https://leetcode.com/problems/spiral-matrix/
+--- problem
+List a matrix's values clockwise from the top-left, spiralling inwards.
+--- approach
+Keep four borders and read the top row, right column, bottom row and left column, moving each border inwards afterwards. Before the bottom and left sides, check that they still exist, or a single remaining row or column is read twice.
+--- complexity
+Time O(rows x cols), space O(1) besides the output.
+--- similar
+- Spiral Matrix II (LeetCode 59)
+--- cpp
+vector<int> spiral(const vector<vector<int>>& m) {
+    int t = 0, b = (int)m.size() - 1, l = 0, r = (int)m[0].size() - 1;
+    vector<int> out;
+    while (t <= b && l <= r) {
+        for (int c = l; c <= r; c++) out.push_back(m[t][c]);
+        t++;
+        for (int i = t; i <= b; i++) out.push_back(m[i][r]);
+        r--;
+        if (t <= b)
+            for (int c = r; c >= l; c--) out.push_back(m[b][c]);
+        b--;
+        if (l <= r)
+            for (int i = b; i >= t; i--) out.push_back(m[i][l]);
+        l++;
+    }
+    return out;
+}
+--- cpptest
+assert((spiral({{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}) == vector<int>{1, 2, 3, 6, 9, 8, 7, 4, 5}));
+assert((spiral({{1, 2, 3}}) == vector<int>{1, 2, 3}) && (spiral({{1}, {2}}) == vector<int>{1, 2}));
+--- py
+def spiral(m):
+    out = []
+    while m:
+        out += m[0]
+        m = list(zip(*m[1:]))[::-1]  # drop the top row, then turn anticlockwise
+    return out
+--- pytest
+assert spiral([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [1, 2, 3, 6, 9, 8, 7, 4, 5]
+assert spiral([[1, 2, 3]]) == [1, 2, 3] and spiral([[1], [2]]) == [1, 2]
+=== pascals-triangle | Pascal's Triangle | Easy | https://leetcode.com/problems/pascals-triangle/
+--- problem
+Build the first `n` rows of the triangle in which each inner value is the sum of the two above it.
+--- approach
+Each row begins and ends with 1, and position `c` is the sum of positions `c - 1` and `c` in the previous row. For a single entry, compute the binomial coefficient directly instead.
+--- complexity
+Time O(n^2), space O(1) besides the output.
+--- similar
+- Pascal's Triangle II (LeetCode 119)
+- Unique Paths (LeetCode 62)
+--- cpp
+vector<vector<int>> pascal(int n) {
+    vector<vector<int>> t;
+    for (int r = 0; r < n; r++) {
+        t.emplace_back(r + 1, 1);
+        for (int c = 1; c < r; c++) t[r][c] = t[r - 1][c - 1] + t[r - 1][c];
+    }
+    return t;
+}
+--- cpptest
+assert((pascal(5).back() == vector<int>{1, 4, 6, 4, 1}) && pascal(1).size() == 1);
+--- py
+def pascal(n):
+    t = [[1]]
+    for _ in range(n - 1):
+        t.append([a + b for a, b in zip([0] + t[-1], t[-1] + [0])])
+    return t
+--- pytest
+assert pascal(5)[-1] == [1, 4, 6, 4, 1] and pascal(1) == [[1]]
+=== majority-element-ii | Majority Element II | Medium | https://leetcode.com/problems/majority-element-ii/
+--- problem
+Find all values occurring more than n/3 times.
+--- approach
+At most two such values can exist, so run Boyer-Moore voting with two candidates. A value matching neither lowers both counters, cancelling three different values at once. Survivors are only possible answers, so count them again to confirm.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Majority Element (LeetCode 169)
+--- cpp
+vector<int> majority2(const vector<int>& a) {
+    int x = 0, y = 1, cx = 0, cy = 0;
+    for (int v : a) {
+        if (v == x) cx++;
+        else if (v == y) cy++;
+        else if (!cx) x = v, cx = 1;
+        else if (!cy) y = v, cy = 1;
+        else cx--, cy--;
+    }
+    vector<int> out;
+    for (int c : {x, y})
+        if (count(a.begin(), a.end(), c) > (int)a.size() / 3) out.push_back(c);
+    return out;
+}
+--- cpptest
+assert((majority2({3, 2, 3}) == vector<int>{3}) && majority2({1, 2, 1, 2}).size() == 2);
+assert(majority2({1, 2, 3}).empty());
+--- py
+def majority2(a):
+    votes = {}
+    for v in a:
+        if v in votes or len(votes) < 2:
+            votes[v] = votes.get(v, 0) + 1
+        else:
+            votes = {k: c - 1 for k, c in votes.items() if c > 1}
+    return [k for k in votes if a.count(k) > len(a) // 3]
+--- pytest
+assert majority2([3, 2, 3]) == [3] and sorted(majority2([1, 2, 1, 2])) == [1, 2]
+assert majority2([1, 2, 3]) == []
+=== four-sum | 4Sum | Medium | https://leetcode.com/problems/4sum/
+--- problem
+Return all distinct value quadruplets that add up to `target`.
+--- approach
+Sort, fix two values with nested loops, and find the remaining pair with two pointers. Skip repeated values at each of the levels to avoid duplicates, and add in 64 bits.
+--- complexity
+Time O(n^3), space O(1) besides sorting and output.
+--- similar
+- 3Sum (LeetCode 15)
+- 4Sum II (LeetCode 454)
+--- cpp
+vector<vector<int>> fourSum(vector<int> a, long long target) {
+    sort(a.begin(), a.end());
+    vector<vector<int>> out;
+    int n = (int)a.size();
+    for (int i = 0; i < n; i++) {
+        if (i && a[i] == a[i - 1]) continue;
+        for (int j = i + 1; j < n; j++) {
+            if (j > i + 1 && a[j] == a[j - 1]) continue;
+            int l = j + 1, r = n - 1;
+            while (l < r) {
+                long long s = (long long)a[i] + a[j] + a[l] + a[r];
+                if (s < target) l++;
+                else if (s > target) r--;
+                else {
+                    out.push_back({a[i], a[j], a[l++], a[r--]});
+                    while (l < r && a[l] == a[l - 1]) l++;
+                }
+            }
+        }
+    }
+    return out;
+}
+--- cpptest
+assert(fourSum({1, 0, -1, 0, -2, 2}, 0).size() == 3 && fourSum({2, 2, 2, 2, 2}, 8).size() == 1);
+--- py
+def four_sum(a, target):
+    a, n, out = sorted(a), len(a), []
+    for i in range(n):
+        if i and a[i] == a[i - 1]:
+            continue
+        for j in range(i + 1, n):
+            if j > i + 1 and a[j] == a[j - 1]:
+                continue
+            l, r = j + 1, n - 1
+            while l < r:
+                s = a[i] + a[j] + a[l] + a[r]
+                if s < target:
+                    l += 1
+                elif s > target:
+                    r -= 1
+                else:
+                    out.append([a[i], a[j], a[l], a[r]])
+                    l, r = l + 1, r - 1
+                    while l < r and a[l] == a[l - 1]:
+                        l += 1
+    return out
+--- pytest
+assert len(four_sum([1, 0, -1, 0, -2, 2], 0)) == 3 and four_sum([2] * 5, 8) == [[2] * 4]
+=== merge-sorted-array | Merge Sorted Array | Easy | https://leetcode.com/problems/merge-sorted-array/
+--- problem
+Merge sorted `b` into sorted `a`, which has exactly enough spare room at its end.
+--- approach
+Merging from the front would overwrite values still needed. The free space is at the back, so fill from the back with the larger of the two last values. When `b` is used up, the rest of `a` is already in place.
+--- complexity
+Time O(n + m), space O(1).
+--- similar
+- Merge Two Sorted Lists (LeetCode 21)
+--- cpp
+void mergeInto(vector<int>& a, int n, const vector<int>& b) {
+    int i = n - 1, j = (int)b.size() - 1;
+    for (int w = i + j + 1; j >= 0; w--) a[w] = i >= 0 && a[i] > b[j] ? a[i--] : b[j--];
+}
+--- cpptest
+vector<int> a{1, 5, 6, 0, 0};
+mergeInto(a, 3, {0, 5});
+assert((a == vector<int>{0, 1, 5, 5, 6}));
+--- py
+def merge_into(a, n, b):
+    i, j = n - 1, len(b) - 1
+    while j >= 0:
+        if i >= 0 and a[i] > b[j]:
+            a[i + j + 1] = a[i]
+            i -= 1
+        else:
+            a[i + j + 1] = b[j]
+            j -= 1
+--- pytest
+a = [1, 5, 6, 0, 0]
+merge_into(a, 3, [0, 5])
+assert a == [0, 1, 5, 5, 6]
+=== repeating-and-missing | Find the Repeating and Missing Numbers | Medium | https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1
+--- problem
+An array should hold 1 to n, but one value appears twice and another is absent. Find both.
+--- approach
+Let `x` be the repeated value and `y` the missing one. The sum differs from the expected by `x - y`, and the sum of squares by `x^2 - y^2 = (x - y)(x + y)`. Dividing gives `x + y`, and the two equations yield both numbers.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Set Mismatch (LeetCode 645)
+- Single Number III (LeetCode 260)
+--- cpp
+pair<int, int> repeatMissing(const vector<int>& a) {
+    long long diff = 0, squares = 0;
+    for (int i = 0; i < (int)a.size(); i++) {
+        long long v = a[i], e = i + 1;
+        diff += v - e;
+        squares += v * v - e * e;
+    }
+    long long sum = squares / diff;
+    return {(int)((sum + diff) / 2), (int)((sum - diff) / 2)};
+}
+--- cpptest
+assert((repeatMissing({4, 3, 6, 2, 1, 1}) == pair<int, int>{1, 5}));
+--- py
+def repeat_missing(a):
+    diff = sum(a) - sum(range(1, len(a) + 1))
+    squares = sum(v * v for v in a) - sum(i * i for i in range(1, len(a) + 1))
+    total = squares // diff
+    return (total + diff) // 2, (total - diff) // 2
+--- pytest
+assert repeat_missing([4, 3, 6, 2, 1, 1]) == (1, 5)
+=== count-inversions | Count Inversions | Medium | https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1
+--- problem
+Count pairs of positions `i < j` with `a[i] > a[j]`.
+--- approach
+Add counting to merge sort. When a value from the right half is taken before the remaining values of the left half, it is smaller than all of them, giving `mid - i` inversions at once.
+--- complexity
+Time O(n log n), space O(n).
+--- similar
+- Reverse Pairs (LeetCode 493)
+- Count of Smaller Numbers After Self (LeetCode 315)
+--- cpp
+long long inversions(vector<int>& a, int lo, int hi) {  // [lo, hi)
+    if (hi - lo < 2) return 0;
+    int mid = lo + (hi - lo) / 2;
+    long long c = inversions(a, lo, mid) + inversions(a, mid, hi);
+    vector<int> t;
+    int i = lo, j = mid;
+    while (i < mid || j < hi) {
+        if (j == hi || (i < mid && a[i] <= a[j])) t.push_back(a[i++]);
+        else c += mid - i, t.push_back(a[j++]);
+    }
+    copy(t.begin(), t.end(), a.begin() + lo);
+    return c;
+}
+--- cpptest
+vector<int> a{2, 4, 1, 3, 5}, b{2, 2};
+assert(inversions(a, 0, 5) == 3 && inversions(b, 0, 2) == 0);
+--- py
+def inversions(a):
+    def sort(a):
+        if len(a) < 2:
+            return a, 0
+        mid = len(a) // 2
+        (l, x), (r, y) = sort(a[:mid]), sort(a[mid:])
+        out, i, c = [], 0, x + y
+        for v in r:
+            while i < len(l) and l[i] <= v:
+                out.append(l[i])
+                i += 1
+            c += len(l) - i
+            out.append(v)
+        return out + l[i:], c
+
+    return sort(a)[1]
+--- pytest
+assert inversions([2, 4, 1, 3, 5]) == 3 and inversions([2, 2]) == 0
+=== reverse-pairs | Reverse Pairs | Hard | https://leetcode.com/problems/reverse-pairs/
+--- problem
+Count pairs of positions `i < j` with `a[i] > 2 * a[j]`.
+--- approach
+Merge sort again, but the counting condition differs from the merging one, so count in a separate pass first. With both halves sorted, as `i` increases, the boundary `j` only moves right, making the pass linear.
+--- complexity
+Time O(n log n), space O(n).
+--- similar
+- Count Inversions
+--- cpp
+int reversePairs(vector<int>& a, int lo, int hi) {  // [lo, hi)
+    if (hi - lo < 2) return 0;
+    int mid = lo + (hi - lo) / 2;
+    int c = reversePairs(a, lo, mid) + reversePairs(a, mid, hi);
+    for (int i = lo, j = mid; i < mid; i++) {
+        while (j < hi && a[i] > 2LL * a[j]) j++;
+        c += j - mid;
+    }
+    inplace_merge(a.begin() + lo, a.begin() + mid, a.begin() + hi);
+    return c;
+}
+--- cpptest
+vector<int> a{1, 3, 2, 3, 1}, b{2, 4, 3, 5, 1};
+assert(reversePairs(a, 0, 5) == 2 && reversePairs(b, 0, 5) == 3);
+--- py
+def reverse_pairs(a):
+    def sort(a):
+        if len(a) < 2:
+            return a, 0
+        mid = len(a) // 2
+        (l, x), (r, y) = sort(a[:mid]), sort(a[mid:])
+        c, j = x + y, 0
+        for v in l:
+            while j < len(r) and v > 2 * r[j]:
+                j += 1
+            c += j
+        return sorted(l + r), c  # Python's sort merges sorted runs in linear time
+
+    return sort(a)[1]
+--- pytest
+assert reverse_pairs([1, 3, 2, 3, 1]) == 2 and reverse_pairs([2, 4, 3, 5, 1]) == 3
+=== maximum-product-subarray | Maximum Product Subarray | Medium | https://leetcode.com/problems/maximum-product-subarray/
+--- problem
+Find the largest product of any contiguous subarray.
+--- approach
+A negative value turns the smallest product into the largest, so track both extremes ending at each position. The new ones come from the value alone, or from it multiplied by either previous extreme.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Maximum Subarray (LeetCode 53)
+--- cpp
+long long maxProduct(const vector<int>& a) {
+    long long hi = 1, lo = 1, best = LLONG_MIN;
+    for (long long x : a) {
+        long long p = hi * x, q = lo * x;
+        hi = max({x, p, q});
+        lo = min({x, p, q});
+        best = max(best, hi);
+    }
+    return best;
+}
+--- cpptest
+assert(maxProduct({2, 3, -2, 4}) == 6 && maxProduct({-2, 3, -4}) == 24 && maxProduct({-2, 0, -1}) == 0);
+--- py
+def max_product(a):
+    hi = lo = 1
+    best = float("-inf")
+    for x in a:
+        options = (x, hi * x, lo * x)
+        hi, lo = max(options), min(options)
+        best = max(best, hi)
+    return best
+--- pytest
+assert [max_product(a) for a in ([2, 3, -2, 4], [-2, 3, -4], [-2, 0, -1])] == [6, 24, 0]
+=== count-subarrays-with-xor-k | Count Subarrays with XOR K | Medium | https://www.geeksforgeeks.org/problems/count-subarray-with-given-xor/1
+--- problem
+Count contiguous subarrays whose XOR is exactly `k`.
+--- approach
+The XOR of a subarray is the XOR of two prefixes, since the shared part cancels. For the current prefix `p`, the earlier prefix needed is `p ^ k`. Count prefixes in a map, exactly as for subarray sums.
+--- complexity
+Time O(n) on average, space O(n).
+--- similar
+- Subarray Sum Equals K (LeetCode 560)
+--- cpp
+long long countXor(const vector<int>& a, int k) {
+    unordered_map<int, int> freq{{0, 1}};
+    long long count = 0;
+    int p = 0;
+    for (int x : a) {
+        p ^= x;
+        auto it = freq.find(p ^ k);
+        if (it != freq.end()) count += it->second;
+        freq[p]++;
+    }
+    return count;
+}
+--- cpptest
+assert(countXor({4, 2, 2, 6, 4}, 6) == 4);
+--- py
+def count_xor(a, k):
+    freq, p, count = {0: 1}, 0, 0
+    for x in a:
+        p ^= x
+        count += freq.get(p ^ k, 0)
+        freq[p] = freq.get(p, 0) + 1
+    return count
+--- pytest
+assert count_xor([4, 2, 2, 6, 4], 6) == 4

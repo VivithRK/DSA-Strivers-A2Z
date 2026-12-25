@@ -162,7 +162,8 @@ if __name__ == "__main__":
             if a.cxx:
                 for t in sorted({d.parent.name for d in dirs}):
                     group = [d for d in dirs if d.parent.name == t]
-                    jobs.append(ex.submit(check_cpp, t, group, shlex.split(a.cxx), tmp))
+                    for i in range(0, len(group), 10):  # small units balance the work
+                        jobs.append(ex.submit(check_cpp, f"{t}-{i}", group[i:i + 10], shlex.split(a.cxx), tmp))
             errs = [e for j in jobs for e in j.result()]
         print("\n".join(errs) or "all tests passed" + ("" if a.cxx else " (Python only)"))
         sys.exit(bool(errs))

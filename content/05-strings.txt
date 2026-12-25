@@ -135,3 +135,177 @@ def longest_palindrome(s):
 --- pytest
 assert longest_palindrome("babad") == "bab"
 assert longest_palindrome("cbbd") == "bb"
+=== longest-common-prefix | Longest Common Prefix | Easy | https://leetcode.com/problems/longest-common-prefix/
+--- problem
+Find the longest starting text shared by every string in a non-empty list.
+--- approach
+Take the first string as a candidate and shorten it until it is a prefix of each following string. It can only shrink, so an empty candidate ends the search.
+--- complexity
+Time O(total characters), space O(1) besides the output.
+--- similar
+- Implement Trie (LeetCode 208)
+--- cpp
+string commonPrefix(const vector<string>& v) {
+    string p = v[0];
+    for (auto& s : v) {
+        size_t i = 0;
+        while (i < p.size() && i < s.size() && p[i] == s[i]) i++;
+        p.resize(i);
+    }
+    return p;
+}
+--- cpptest
+assert(commonPrefix({"flower", "flow", "flight"}) == "fl" && commonPrefix({"a", "b"}).empty());
+--- py
+def common_prefix(v):
+    p = v[0]
+    for s in v:
+        while not s.startswith(p):
+            p = p[:-1]
+    return p
+--- pytest
+assert common_prefix(["flower", "flow", "flight"]) == "fl" and common_prefix(["a", "b"]) == ""
+=== rotate-string | Rotate String | Easy | https://leetcode.com/problems/rotate-string/
+--- problem
+Decide whether one string is a rotation of another.
+--- approach
+Writing `s` twice in a row contains every rotation of `s` as a substring. So check that the lengths agree and that `goal` occurs in `s + s`.
+--- complexity
+Time O(n^2) with a simple search, O(n) with KMP. Space O(n).
+--- similar
+- Rotate Array (LeetCode 189)
+--- cpp
+bool isRotation(const string& s, const string& goal) {
+    return s.size() == goal.size() && (s + s).find(goal) != string::npos;
+}
+--- cpptest
+assert(isRotation("abcde", "cdeab") && !isRotation("abc", "acb") && !isRotation("aa", "a"));
+--- py
+def is_rotation(s, goal):
+    return len(s) == len(goal) and goal in s + s
+--- pytest
+assert is_rotation("abcde", "cdeab") and not is_rotation("abc", "acb") and not is_rotation("aa", "a")
+=== roman-to-integer | Roman to Integer | Easy | https://leetcode.com/problems/roman-to-integer/
+--- problem
+Convert a valid Roman numeral to an integer.
+--- approach
+Symbols normally add their value. One placed before a larger symbol is subtracted instead, as in `IV`. So compare each symbol with the next to choose the sign.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Integer to Roman (LeetCode 12)
+--- cpp
+int romanToInt(const string& s) {
+    unordered_map<char, int> v{{'I', 1}, {'V', 5}, {'X', 10}, {'L', 50}, {'C', 100}, {'D', 500}, {'M', 1000}};
+    int total = 0;
+    for (size_t i = 0; i < s.size(); i++) {
+        int x = v[s[i]];
+        total += i + 1 < s.size() && x < v[s[i + 1]] ? -x : x;
+    }
+    return total;
+}
+--- cpptest
+assert(romanToInt("MCMXCIV") == 1994 && romanToInt("III") == 3);
+--- py
+def roman_to_int(s):
+    v = [{"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}[c] for c in s]
+    return sum(-x if x < nxt else x for x, nxt in zip(v, v[1:] + [0]))
+--- pytest
+assert roman_to_int("MCMXCIV") == 1994 and roman_to_int("III") == 3
+=== string-to-integer | String to Integer (atoi) | Medium | https://leetcode.com/problems/string-to-integer-atoi/
+--- problem
+Read an integer from the start of a string: skip spaces, accept one optional sign, read digits until something else appears, and clamp to 32 bits.
+--- approach
+Handle the stages strictly in order. Clamp while reading rather than at the end, because a long run of digits would overflow even 64 bits.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Valid Number (LeetCode 65)
+--- cpp
+int myAtoi(const string& s) {
+    size_t i = 0;
+    while (i < s.size() && s[i] == ' ') i++;
+    bool neg = i < s.size() && s[i] == '-';
+    if (i < s.size() && (s[i] == '-' || s[i] == '+')) i++;
+    long long x = 0;
+    for (; i < s.size() && isdigit((unsigned char)s[i]); i++) {
+        x = x * 10 + (s[i] - '0');
+        if (x > INT_MAX) return neg ? INT_MIN : INT_MAX;
+    }
+    return (int)(neg ? -x : x);
+}
+--- cpptest
+assert(myAtoi("   -042abc") == -42 && myAtoi("+-1") == 0 && myAtoi("99999999999999999999") == INT_MAX);
+--- py
+import re
+
+
+def my_atoi(s):
+    m = re.match(r" *([+-]?[0-9]+)", s)
+    return max(-2**31, min(2**31 - 1, int(m[1]))) if m else 0
+--- pytest
+assert [my_atoi(s) for s in ("   -042abc", "+-1", "9" * 20)] == [-42, 0, 2**31 - 1]
+=== frequency-sort | Sort Characters by Frequency | Medium | https://leetcode.com/problems/sort-characters-by-frequency/
+--- problem
+Rearrange a string so that more frequent characters come first, with equal characters together.
+--- approach
+Count each character, sort the distinct characters by count, and write each one out as many times as it occurs. Ties are broken alphabetically here to make the result predictable.
+--- complexity
+Time O(n + k log k) for k distinct characters, space O(n).
+--- similar
+- Top K Frequent Elements (LeetCode 347)
+--- cpp
+string frequencySort(const string& s) {
+    map<char, int> cnt;
+    for (char c : s) cnt[c]++;
+    vector<pair<int, char>> v;
+    for (auto [c, n] : cnt) v.push_back({-n, c});
+    sort(v.begin(), v.end());
+    string out;
+    for (auto [n, c] : v) out += string(-n, c);
+    return out;
+}
+--- cpptest
+assert(frequencySort("tree") == "eert");
+--- py
+from collections import Counter
+
+
+def frequency_sort(s):
+    return "".join(c * n for c, n in sorted(Counter(s).items(), key=lambda p: (-p[1], p[0])))
+--- pytest
+assert frequency_sort("tree") == "eert"
+=== group-anagrams | Group Anagrams | Medium | https://leetcode.com/problems/group-anagrams/
+--- problem
+Group words that are rearrangements of each other.
+--- approach
+Anagrams become identical once their letters are sorted, so use the sorted word as a map key. For long words, a tuple of 26 letter counts avoids the sorting cost.
+--- complexity
+Time O(N x L log L) for N words of length L, space O(N x L).
+--- similar
+- Valid Anagram (LeetCode 242)
+--- cpp
+vector<vector<string>> groupAnagrams(const vector<string>& words) {
+    map<string, vector<string>> groups;
+    for (auto& w : words) {
+        string key = w;
+        sort(key.begin(), key.end());
+        groups[key].push_back(w);
+    }
+    vector<vector<string>> out;
+    for (auto& g : groups) out.push_back(g.second);
+    return out;
+}
+--- cpptest
+assert((groupAnagrams({"eat", "tan", "tea", "bat"}) == vector<vector<string>>{{"bat"}, {"eat", "tea"}, {"tan"}}));
+--- py
+from collections import defaultdict
+
+
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for w in words:
+        groups["".join(sorted(w))].append(w)
+    return list(groups.values())
+--- pytest
+assert group_anagrams(["eat", "tan", "tea", "bat"]) == [["eat", "tea"], ["tan"], ["bat"]]

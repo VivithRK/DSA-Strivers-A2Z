@@ -995,3 +995,614 @@ def count_scc(adj):
     return count
 --- pytest
 assert count_scc([[2, 3], [0], [1], [4], []]) == 3
+=== bfs-and-dfs | BFS and DFS Traversal | Easy | https://www.geeksforgeeks.org/problems/bfs-traversal-of-graph/1
+--- problem
+Visit every node reachable from node 0, breadth-first and depth-first.
+--- approach
+BFS takes nodes from a queue, so it finishes each distance before the next. DFS follows one route as deep as it can before backtracking. In both, a visited mark stops cycles from looping forever.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Number of Provinces (LeetCode 547)
+--- cpp
+vector<int> bfs(const vector<vector<int>>& adj) {
+    vector<int> order{0};
+    vector<char> seen(adj.size());
+    seen[0] = 1;
+    for (size_t i = 0; i < order.size(); i++)
+        for (int v : adj[order[i]])
+            if (!seen[v]) seen[v] = 1, order.push_back(v);
+    return order;
+}
+
+void dfs(int u, const vector<vector<int>>& adj, vector<char>& seen, vector<int>& order) {
+    seen[u] = 1;
+    order.push_back(u);
+    for (int v : adj[u])
+        if (!seen[v]) dfs(v, adj, seen, order);
+}
+--- cpptest
+vector<vector<int>> g{{1, 2}, {0, 3}, {0}, {1}};
+vector<char> seen(4);
+vector<int> order;
+dfs(0, g, seen, order);
+assert((bfs(g) == vector<int>{0, 1, 2, 3}) && (order == vector<int>{0, 1, 3, 2}));
+--- py
+def bfs(adj):
+    order, seen = [0], {0}
+    for u in order:  # the list grows while we iterate, acting as a queue
+        for v in adj[u]:
+            if v not in seen:
+                seen.add(v)
+                order.append(v)
+    return order
+
+
+def dfs(adj, u=0, order=None):
+    order = [] if order is None else order
+    order.append(u)
+    for v in adj[u]:
+        if v not in order:
+            dfs(adj, v, order)
+    return order
+--- pytest
+g = [[1, 2], [0, 3], [0], [1]]
+assert bfs(g) == [0, 1, 2, 3] and dfs(g) == [0, 1, 3, 2]
+=== number-of-enclaves | Number of Enclaves | Medium | https://leetcode.com/problems/number-of-enclaves/
+--- problem
+Count land cells from which you cannot walk off the edge of the grid.
+--- approach
+Remove all land connected to the border with flood fill. Whatever land remains is enclosed.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- Surrounded Regions (LeetCode 130)
+--- cpp
+void sink(vector<vector<int>>& g, int r, int c) {
+    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || !g[r][c]) return;
+    g[r][c] = 0;
+    sink(g, r + 1, c), sink(g, r - 1, c), sink(g, r, c + 1), sink(g, r, c - 1);
+}
+
+int enclaves(vector<vector<int>> g) {
+    int R = (int)g.size(), C = (int)g[0].size(), left = 0;
+    for (int r = 0; r < R; r++) sink(g, r, 0), sink(g, r, C - 1);
+    for (int c = 0; c < C; c++) sink(g, 0, c), sink(g, R - 1, c);
+    for (auto& row : g) left += accumulate(row.begin(), row.end(), 0);
+    return left;
+}
+--- cpptest
+assert(enclaves({{0, 0, 0, 0}, {1, 0, 1, 0}, {0, 1, 1, 0}, {0, 0, 0, 0}}) == 3);
+--- py
+def enclaves(g):
+    R, C = len(g), len(g[0])
+    land = {(r, c) for r in range(R) for c in range(C) if g[r][c]}
+    st = [(r, c) for r, c in land if r in (0, R - 1) or c in (0, C - 1)]
+    while st:
+        r, c = p = st.pop()
+        if p in land:
+            land.remove(p)
+            st += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+    return len(land)
+--- pytest
+assert enclaves([[0, 0, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]) == 3
+=== detect-cycle-directed | Detect a Cycle in a Directed Graph | Medium | https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-graph/1
+--- problem
+Decide whether a directed graph contains a cycle.
+--- approach
+A visited node is not enough evidence, since two routes may share an endpoint. The node must be on the **current** DFS path. Use three states: new, on the path, finished.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Course Schedule (LeetCode 207)
+--- cpp
+bool cycleFrom(int u, const vector<vector<int>>& adj, vector<int>& state) {
+    state[u] = 1;
+    for (int v : adj[u])
+        if (state[v] == 1 || (!state[v] && cycleFrom(v, adj, state))) return true;
+    state[u] = 2;
+    return false;
+}
+
+bool hasDirectedCycle(const vector<vector<int>>& adj) {
+    vector<int> state(adj.size());
+    for (int u = 0; u < (int)adj.size(); u++)
+        if (!state[u] && cycleFrom(u, adj, state)) return true;
+    return false;
+}
+--- cpptest
+assert(hasDirectedCycle({{1}, {2}, {0}}) && !hasDirectedCycle({{1, 2}, {2}, {}}));
+--- py
+def has_directed_cycle(adj):
+    state = [0] * len(adj)
+
+    def visit(u):
+        state[u] = 1
+        for v in adj[u]:
+            if state[v] == 1 or (not state[v] and visit(v)):
+                return True
+        state[u] = 2
+        return False
+
+    return any(not state[u] and visit(u) for u in range(len(adj)))
+--- pytest
+assert has_directed_cycle([[1], [2], [0]]) and not has_directed_cycle([[1, 2], [2], []])
+=== alien-dictionary | Alien Dictionary | Hard | https://www.geeksforgeeks.org/problems/alien-dictionary/1
+--- problem
+Words are sorted by an unknown alphabet. Return a possible letter order, or an empty string if none is consistent.
+--- approach
+Only the first difference between neighbouring words gives information: that letter comes before the other. Collect these as edges and sort topologically. It is impossible if there is a cycle, or if a word comes before its own proper prefix.
+--- complexity
+Time O(total letters), space O(1) for a fixed alphabet.
+--- similar
+- Course Schedule II (LeetCode 210)
+--- cpp
+string alienOrder(const vector<string>& words) {
+    map<char, set<char>> next;
+    map<char, int> indeg;
+    for (auto& w : words)
+        for (char c : w) indeg[c];
+    for (size_t i = 1; i < words.size(); i++) {
+        const string &a = words[i - 1], &b = words[i];
+        size_t k = 0;
+        while (k < a.size() && k < b.size() && a[k] == b[k]) k++;
+        if (k == b.size() && a.size() > b.size()) return "";
+        if (k < a.size() && k < b.size() && next[a[k]].insert(b[k]).second) indeg[b[k]]++;
+    }
+    string order;
+    for (auto [c, d] : indeg)
+        if (!d) order += c;
+    for (size_t i = 0; i < order.size(); i++)
+        for (char c : next[order[i]])
+            if (--indeg[c] == 0) order += c;
+    return order.size() == indeg.size() ? order : "";
+}
+--- cpptest
+assert(alienOrder({"baa", "abcd", "abca", "cab", "cad"}) == "bdac");
+assert(alienOrder({"ab", "a"}).empty() && alienOrder({"a", "b", "a"}).empty());
+--- py
+def alien_order(words):
+    nxt = {c: set() for w in words for c in w}
+    for a, b in zip(words, words[1:]):
+        for x, y in zip(a, b):
+            if x != y:
+                nxt[x].add(y)
+                break
+        else:
+            if len(a) > len(b):
+                return ""
+    indeg = {c: sum(c in s for s in nxt.values()) for c in nxt}
+    order = sorted(c for c in nxt if not indeg[c])
+    for c in order:
+        for d in sorted(nxt[c]):
+            indeg[d] -= 1
+            if not indeg[d]:
+                order.append(d)
+    return "".join(order) if len(order) == len(nxt) else ""
+--- pytest
+assert alien_order(["baa", "abcd", "abca", "cab", "cad"]) == "bdac"
+assert alien_order(["ab", "a"]) == "" and alien_order(["a", "b", "a"]) == ""
+=== number-of-distinct-islands | Number of Distinct Islands | Medium | https://www.geeksforgeeks.org/problems/number-of-distinct-islands/1
+--- problem
+Count islands, treating those with the same shape and orientation as one.
+--- approach
+Describe each island by its cells' positions relative to the first cell found in scanning order. Shifted copies produce identical descriptions, so count the distinct ones in a set.
+--- complexity
+Time O(cells x log cells), space O(cells).
+--- similar
+- Number of Islands (LeetCode 200)
+--- cpp
+void trace(vector<string>& g, int r, int c, int r0, int c0, vector<pair<int, int>>& shape) {
+    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != '1') return;
+    g[r][c] = '0';
+    shape.push_back({r - r0, c - c0});
+    trace(g, r + 1, c, r0, c0, shape);
+    trace(g, r - 1, c, r0, c0, shape);
+    trace(g, r, c + 1, r0, c0, shape);
+    trace(g, r, c - 1, r0, c0, shape);
+}
+
+int distinctIslands(vector<string> g) {
+    set<vector<pair<int, int>>> shapes;
+    for (int r = 0; r < (int)g.size(); r++)
+        for (int c = 0; c < (int)g[0].size(); c++) {
+            vector<pair<int, int>> shape;
+            trace(g, r, c, r, c, shape);
+            if (!shape.empty()) shapes.insert(shape);
+        }
+    return (int)shapes.size();
+}
+--- cpptest
+assert(distinctIslands({"11000", "10000", "00011", "10010"}) == 2);
+--- py
+def distinct_islands(g):
+    land = {(r, c) for r, row in enumerate(g) for c, v in enumerate(row) if v == "1"}
+    shapes = set()
+    for r0, c0 in sorted(land):
+        if (r0, c0) not in land:
+            continue
+        st, shape = [(r0, c0)], set()
+        while st:
+            r, c = p = st.pop()
+            if p in land:
+                land.remove(p)
+                shape.add((r - r0, c - c0))
+                st += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+        shapes.add(frozenset(shape))
+    return len(shapes)
+--- pytest
+assert distinct_islands(["11000", "10000", "00011", "10010"]) == 2
+=== shortest-path-dag | Shortest Path in a DAG | Medium | https://www.geeksforgeeks.org/problems/shortest-path-in-undirected-graph/1
+--- problem
+Find shortest distances from node 0 in a weighted directed acyclic graph, with -1 for unreachable nodes. Weights are non-negative here.
+--- approach
+In topological order, every route into a node has been considered before the node is processed. So relaxing each edge once is enough, with no heap. Unlike Dijkstra, the method also works with negative weights.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Dijkstra's Shortest Path
+- Course Schedule II (LeetCode 210)
+--- cpp
+vector<int> dagShortest(const vector<vector<pair<int, int>>>& adj) {
+    int n = (int)adj.size();
+    vector<int> indeg(n), order, dist(n, -1);
+    for (auto& es : adj)
+        for (auto& e : es) indeg[e.first]++;
+    for (int u = 0; u < n; u++)
+        if (!indeg[u]) order.push_back(u);
+    dist[0] = 0;
+    for (size_t i = 0; i < order.size(); i++) {
+        int u = order[i];
+        for (auto [v, w] : adj[u]) {
+            if (dist[u] >= 0 && (dist[v] < 0 || dist[u] + w < dist[v])) dist[v] = dist[u] + w;
+            if (--indeg[v] == 0) order.push_back(v);
+        }
+    }
+    return dist;
+}
+--- cpptest
+assert((dagShortest({{{1, 2}, {2, 7}}, {{2, 3}}, {}, {{2, 1}}}) == vector<int>{0, 2, 5, -1}));
+--- py
+def dag_shortest(adj):
+    n = len(adj)
+    indeg = [0] * n
+    for es in adj:
+        for v, _ in es:
+            indeg[v] += 1
+    order, dist = [u for u in range(n) if not indeg[u]], [0] + [-1] * (n - 1)
+    for u in order:
+        for v, w in adj[u]:
+            if dist[u] >= 0 and (dist[v] < 0 or dist[u] + w < dist[v]):
+                dist[v] = dist[u] + w
+            indeg[v] -= 1
+            if not indeg[v]:
+                order.append(v)
+    return dist
+--- pytest
+assert dag_shortest([[(1, 2), (2, 7)], [(2, 3)], [], [(2, 1)]]) == [0, 2, 5, -1]
+=== ways-to-arrive | Number of Ways to Arrive at Destination | Medium | https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/
+--- problem
+Count the shortest routes from node 0 to the last node, modulo 1,000,000,007.
+--- approach
+Run Dijkstra with a route count per node. A strictly shorter route replaces the count with that of the previous node, and an equally short one adds to it.
+--- complexity
+Time O((V + E) log V), space O(V + E).
+--- similar
+- Dijkstra's Shortest Path
+--- cpp
+int countPaths(int n, const vector<array<int, 3>>& roads) {
+    const int MOD = 1000000007;
+    vector<vector<pair<int, int>>> adj(n);
+    for (auto& [u, v, w] : roads) adj[u].push_back({v, w}), adj[v].push_back({u, w});
+    vector<long long> dist(n, LLONG_MAX), ways(n);
+    using Item = pair<long long, int>;
+    priority_queue<Item, vector<Item>, greater<Item>> pq;
+    pq.push({dist[0] = 0, 0});
+    ways[0] = 1;
+    while (!pq.empty()) {
+        auto [d, u] = pq.top();
+        pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj[u]) {
+            if (d + w < dist[v]) {
+                pq.push({dist[v] = d + w, v});
+                ways[v] = ways[u];
+            } else if (d + w == dist[v]) {
+                ways[v] = (ways[v] + ways[u]) % MOD;
+            }
+        }
+    }
+    return (int)ways[n - 1];
+}
+--- cpptest
+assert(countPaths(4, {{0, 1, 1}, {0, 2, 1}, {1, 3, 1}, {2, 3, 1}, {0, 3, 2}}) == 3);
+--- py
+import heapq
+
+
+def count_paths(n, roads):
+    adj = [[] for _ in range(n)]
+    for u, v, w in roads:
+        adj[u].append((v, w))
+        adj[v].append((u, w))
+    dist, ways, pq = [0] + [float("inf")] * (n - 1), [1] + [0] * (n - 1), [(0, 0)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist[v]:
+                dist[v], ways[v] = d + w, ways[u]
+                heapq.heappush(pq, (d + w, v))
+            elif d + w == dist[v]:
+                ways[v] = (ways[v] + ways[u]) % (10**9 + 7)
+    return ways[-1]
+--- pytest
+assert count_paths(4, [(0, 1, 1), (0, 2, 1), (1, 3, 1), (2, 3, 1), (0, 3, 2)]) == 3
+=== prims-mst | Minimum Spanning Tree (Prim) | Medium | https://leetcode.com/problems/min-cost-to-connect-all-points/
+--- problem
+Connect all points as cheaply as possible, where joining two costs their Manhattan distance.
+--- approach
+Grow one tree, always adding the outside point closest to it. Every pair of points is a possible edge, so a simple array of current distances beats a heap here.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Minimum Spanning Tree (Kruskal)
+--- cpp
+int connectPoints(const vector<pair<int, int>>& p) {
+    int n = (int)p.size(), total = 0;
+    vector<int> dist(n, INT_MAX);
+    vector<char> in(n);
+    dist[0] = 0;
+    for (int step = 0; step < n; step++) {
+        int u = -1;
+        for (int i = 0; i < n; i++)
+            if (!in[i] && (u < 0 || dist[i] < dist[u])) u = i;
+        in[u] = 1;
+        total += dist[u];
+        for (int i = 0; i < n; i++)
+            if (!in[i]) dist[i] = min(dist[i], abs(p[i].first - p[u].first) + abs(p[i].second - p[u].second));
+    }
+    return total;
+}
+--- cpptest
+assert(connectPoints({{0, 0}, {2, 2}, {3, 10}, {5, 2}, {7, 0}}) == 20);
+--- py
+def connect_points(p):
+    dist, total = {i: 0 if i == 0 else float("inf") for i in range(len(p))}, 0
+    while dist:
+        u = min(dist, key=dist.get)
+        total += dist.pop(u)
+        for i in dist:
+            dist[i] = min(dist[i], abs(p[i][0] - p[u][0]) + abs(p[i][1] - p[u][1]))
+    return total
+--- pytest
+assert connect_points([(0, 0), (2, 2), (3, 10), (5, 2), (7, 0)]) == 20
+=== make-network-connected | Operations to Make Network Connected | Medium | https://leetcode.com/problems/number-of-operations-to-make-network-connected/
+--- problem
+Moving existing cables, find the fewest moves to connect all computers, or -1.
+--- approach
+Connecting `n` machines needs at least `n - 1` cables. With enough cables, spare ones always exist, and each move joins two groups, so the answer is the number of groups minus one.
+--- complexity
+Time about O(n + cables), space O(n).
+--- similar
+- Number of Provinces (LeetCode 547)
+--- cpp
+int makeConnected(int n, const vector<pair<int, int>>& cables) {
+    if ((int)cables.size() < n - 1) return -1;
+    vector<int> p(n);
+    iota(p.begin(), p.end(), 0);
+    auto find = [&](int x) {
+        while (p[x] != x) x = p[x] = p[p[x]];
+        return x;
+    };
+    int groups = n;
+    for (auto [a, b] : cables)
+        if (find(a) != find(b)) p[find(a)] = find(b), groups--;
+    return groups - 1;
+}
+--- cpptest
+assert(makeConnected(4, {{0, 1}, {0, 2}, {1, 2}}) == 1 && makeConnected(4, {{0, 1}}) == -1);
+--- py
+def make_connected(n, cables):
+    if len(cables) < n - 1:
+        return -1
+    p = list(range(n))
+
+    def find(x):
+        while p[x] != x:
+            p[x] = p[p[x]]
+            x = p[x]
+        return x
+
+    for a, b in cables:
+        p[find(a)] = find(b)
+    return sum(find(i) == i for i in range(n)) - 1
+--- pytest
+assert make_connected(4, [(0, 1), (0, 2), (1, 2)]) == 1 and make_connected(4, [(0, 1)]) == -1
+=== making-a-large-island | Making a Large Island | Hard | https://leetcode.com/problems/making-a-large-island/
+--- problem
+Change at most one 0 to 1 in a square grid and return the largest possible island.
+--- approach
+Label every island and record its size. For each 0, add the sizes of the **different** islands around it, plus one. Using a set of labels avoids counting an island twice when it touches several sides.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- Max Area of Island (LeetCode 695)
+--- cpp
+int labelIsland(vector<vector<int>>& g, int r, int c, int id) {
+    int n = (int)g.size();
+    if (r < 0 || c < 0 || r >= n || c >= n || g[r][c] != 1) return 0;
+    g[r][c] = id;
+    return 1 + labelIsland(g, r + 1, c, id) + labelIsland(g, r - 1, c, id) +
+           labelIsland(g, r, c + 1, id) + labelIsland(g, r, c - 1, id);
+}
+
+int largestIsland(vector<vector<int>> g) {
+    int n = (int)g.size(), best = 0;
+    vector<int> size{0, 0};
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            if (g[r][c] == 1) {
+                size.push_back(labelIsland(g, r, c, (int)size.size()));
+                best = max(best, size.back());
+            }
+    const int d[] = {0, 1, 0, -1, 0};
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++) {
+            if (g[r][c]) continue;
+            set<int> near;
+            for (int k = 0; k < 4; k++) {
+                int x = r + d[k], y = c + d[k + 1];
+                if (x >= 0 && y >= 0 && x < n && y < n) near.insert(g[x][y]);
+            }
+            int total = 1;
+            for (int id : near) total += size[id];
+            best = max(best, total);
+        }
+    return best;
+}
+--- cpptest
+assert(largestIsland({{1, 0}, {0, 1}}) == 3 && largestIsland({{1, 1}, {1, 1}}) == 4 && largestIsland({{0}}) == 1);
+--- py
+def largest_island(g):
+    n, label, sizes = len(g), {}, []
+
+    def near(r, c):
+        return ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))
+
+    for r in range(n):
+        for c in range(n):
+            if g[r][c] and (r, c) not in label:
+                label[r, c], st, size = len(sizes), [(r, c)], 0
+                while st:
+                    p = st.pop()
+                    size += 1
+                    for x, y in near(*p):
+                        if 0 <= x < n and 0 <= y < n and g[x][y] and (x, y) not in label:
+                            label[x, y] = len(sizes)
+                            st.append((x, y))
+                sizes.append(size)
+    best = max(sizes, default=0)
+    for r in range(n):
+        for c in range(n):
+            if not g[r][c]:
+                best = max(best, 1 + sum(sizes[i] for i in {label[p] for p in near(r, c) if p in label}))
+    return best
+--- pytest
+assert [largest_island(g) for g in ([[1, 0], [0, 1]], [[1, 1], [1, 1]], [[0]])] == [3, 4, 1]
+=== articulation-points | Articulation Points | Hard | https://www.geeksforgeeks.org/problems/articulation-point2616/1
+--- problem
+Find the nodes whose removal disconnects a connected undirected graph.
+--- approach
+Use the visit times and `low` values from the bridge algorithm. A non-root node `u` is critical if some child has `low[child] >= time[u]`, meaning that child cannot get above `u` without it. The root is critical only if it has two or more DFS children.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Critical Connections (LeetCode 1192)
+--- cpp
+struct Articulation {
+    const vector<vector<int>>& adj;
+    vector<int> tin, low;
+    set<int> cut;
+    int timer = 0;
+
+    explicit Articulation(const vector<vector<int>>& adj) : adj(adj), tin(adj.size()), low(adj.size()) { dfs(0, -1); }
+
+    void dfs(int u, int parent) {
+        tin[u] = low[u] = ++timer;
+        int children = 0;
+        for (int v : adj[u]) {
+            if (v == parent) continue;
+            if (tin[v]) {
+                low[u] = min(low[u], tin[v]);
+                continue;
+            }
+            children++;
+            dfs(v, u);
+            low[u] = min(low[u], low[v]);
+            if (parent >= 0 && low[v] >= tin[u]) cut.insert(u);
+        }
+        if (parent < 0 && children > 1) cut.insert(u);
+    }
+};
+--- cpptest
+vector<vector<int>> g{{1}, {0, 2, 3}, {1, 3}, {1, 2}}, h{{1, 2}, {0}, {0}};
+assert((Articulation(g).cut == set<int>{1}) && (Articulation(h).cut == set<int>{0}));
+--- py
+def articulation_points(adj):
+    tin, low, cut = {}, {}, set()
+
+    def dfs(u, parent):
+        tin[u] = low[u] = len(tin)
+        children = 0
+        for v in adj[u]:
+            if v == parent:
+                continue
+            if v in tin:
+                low[u] = min(low[u], tin[v])
+                continue
+            children += 1
+            dfs(v, u)
+            low[u] = min(low[u], low[v])
+            if parent >= 0 and low[v] >= tin[u]:
+                cut.add(u)
+        if parent < 0 and children > 1:
+            cut.add(u)
+
+    dfs(0, -1)
+    return cut
+--- pytest
+assert articulation_points([[1], [0, 2, 3], [1, 3], [1, 2]]) == {1}
+assert articulation_points([[1, 2], [0], [0]]) == {0}
+=== swim-in-rising-water | Swim in Rising Water | Hard | https://leetcode.com/problems/swim-in-rising-water/
+--- problem
+A cell of height `h` can be entered once the water level reaches `h`. Find the earliest level at which the bottom-right is reachable from the top-left.
+--- approach
+A route's cost is its highest cell, so minimise the maximum using Dijkstra's method: always expand the reachable cell of least height and remember the highest level needed so far.
+--- complexity
+Time O(n^2 log n), space O(n^2).
+--- similar
+- Path With Minimum Effort (LeetCode 1631)
+--- cpp
+int swim(const vector<vector<int>>& g) {
+    int n = (int)g.size(), level = 0;
+    vector<vector<char>> seen(n, vector<char>(n));
+    using Item = array<int, 3>;
+    priority_queue<Item, vector<Item>, greater<Item>> pq;
+    pq.push({g[0][0], 0, 0});
+    seen[0][0] = 1;
+    const int d[] = {0, 1, 0, -1, 0};
+    while (true) {
+        auto [h, r, c] = pq.top();
+        pq.pop();
+        level = max(level, h);
+        if (r == n - 1 && c == n - 1) return level;
+        for (int k = 0; k < 4; k++) {
+            int x = r + d[k], y = c + d[k + 1];
+            if (x < 0 || y < 0 || x >= n || y >= n || seen[x][y]) continue;
+            seen[x][y] = 1;
+            pq.push({g[x][y], x, y});
+        }
+    }
+}
+--- cpptest
+assert(swim({{0, 2}, {1, 3}}) == 3 && swim({{0, 1, 2}, {8, 7, 3}, {6, 5, 4}}) == 4);
+--- py
+import heapq
+
+
+def swim(g):
+    n, level = len(g), 0
+    pq, seen = [(g[0][0], 0, 0)], {(0, 0)}
+    while True:
+        h, r, c = heapq.heappop(pq)
+        level = max(level, h)
+        if r == c == n - 1:
+            return level
+        for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= x < n and 0 <= y < n and (x, y) not in seen:
+                seen.add((x, y))
+                heapq.heappush(pq, (g[x][y], x, y))
+--- pytest
+assert swim([[0, 2], [1, 3]]) == 3 and swim([[0, 1, 2], [8, 7, 3], [6, 5, 4]]) == 4

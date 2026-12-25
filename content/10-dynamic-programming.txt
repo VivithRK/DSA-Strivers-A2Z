@@ -811,3 +811,591 @@ def maximal_square(g):
     return best * best
 --- pytest
 assert maximal_square(["10100", "10111", "11111", "10010"]) == 4 and maximal_square(["0"]) == 0
+=== ninja-training | Vacation (Ninja's Training) | Medium | https://www.geeksforgeeks.org/problems/geeks-training/1
+--- problem
+Each day choose one of three activities with given points, never the same one on two consecutive days. Maximise the total.
+--- approach
+Keep the best total ending with each activity. Today's activity adds its points to the best of the **other** two totals from yesterday.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Paint House (LeetCode 256)
+--- cpp
+int training(const vector<array<int, 3>>& days) {
+    array<int, 3> b{};
+    for (auto& d : days)
+        b = {d[0] + max(b[1], b[2]), d[1] + max(b[0], b[2]), d[2] + max(b[0], b[1])};
+    return max({b[0], b[1], b[2]});
+}
+--- cpptest
+assert(training({{1, 2, 5}, {3, 1, 1}, {3, 3, 3}}) == 11);
+--- py
+def training(days):
+    a = b = c = 0
+    for x, y, z in days:
+        a, b, c = x + max(b, c), y + max(a, c), z + max(a, b)
+    return max(a, b, c)
+--- pytest
+assert training([(1, 2, 5), (3, 1, 1), (3, 3, 3)]) == 11
+=== unique-paths-ii | Unique Paths II | Medium | https://leetcode.com/problems/unique-paths-ii/
+--- problem
+Count right/down routes across a grid in which cells marked 1 are blocked.
+--- approach
+As in Unique Paths, but a blocked cell has zero routes. Start with one route in the first position, so a blocked entrance correctly gives zero.
+--- complexity
+Time O(mn), space O(n).
+--- similar
+- Unique Paths (LeetCode 62)
+--- cpp
+int pathsWithObstacles(const vector<vector<int>>& g) {
+    vector<long long> dp(g[0].size());
+    dp[0] = 1;
+    for (auto& row : g)
+        for (size_t c = 0; c < dp.size(); c++) {
+            if (row[c]) dp[c] = 0;
+            else if (c) dp[c] += dp[c - 1];
+        }
+    return (int)dp.back();
+}
+--- cpptest
+assert(pathsWithObstacles({{0, 0, 0}, {0, 1, 0}, {0, 0, 0}}) == 2 && pathsWithObstacles({{1}}) == 0);
+--- py
+def paths_with_obstacles(g):
+    dp = [1] + [0] * (len(g[0]) - 1)
+    for row in g:
+        for c, blocked in enumerate(row):
+            if blocked:
+                dp[c] = 0
+            elif c:
+                dp[c] += dp[c - 1]
+    return dp[-1]
+--- pytest
+assert paths_with_obstacles([[0, 0, 0], [0, 1, 0], [0, 0, 0]]) == 2 and paths_with_obstacles([[1]]) == 0
+=== falling-path-sum | Minimum Falling Path Sum | Medium | https://leetcode.com/problems/minimum-falling-path-sum/
+--- problem
+Go from any cell in the top row to the bottom, moving straight down or diagonally, with the smallest sum.
+--- approach
+The best total for a cell is its value plus the smallest of the three cells above it. The answer is the smallest total in the last row.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Triangle (LeetCode 120)
+--- cpp
+int fallingPath(const vector<vector<int>>& g) {
+    vector<int> dp(g.size());
+    int n = (int)g.size();
+    for (auto& row : g) {
+        vector<int> next(n);
+        for (int c = 0; c < n; c++)
+            next[c] = row[c] + min({dp[c], dp[max(0, c - 1)], dp[min(n - 1, c + 1)]});
+        dp = next;
+    }
+    return *min_element(dp.begin(), dp.end());
+}
+--- cpptest
+assert(fallingPath({{2, 1, 3}, {6, 5, 4}, {7, 8, 9}}) == 13);
+--- py
+def falling_path(g):
+    dp = [0] * len(g)
+    for row in g:
+        dp = [x + min(dp[max(0, c - 1):c + 2]) for c, x in enumerate(row)]
+    return min(dp)
+--- pytest
+assert falling_path([[2, 1, 3], [6, 5, 4], [7, 8, 9]]) == 13
+=== cherry-pickup-ii | Cherry Pickup II | Hard | https://leetcode.com/problems/cherry-pickup-ii/
+--- problem
+Two robots start in the top corners and move down one row at a time, shifting by at most one column. A shared cell counts once. Maximise the total collected.
+--- approach
+Move both together, since they are always in the same row. The state is the pair of columns. For each new pair, try the nine previous pairs and add the cells' values, counting only one when the columns coincide.
+--- complexity
+Time O(9 R C^2), space O(C^2).
+--- similar
+- Cherry Pickup (LeetCode 741)
+--- cpp
+int cherryPickup(const vector<vector<int>>& g) {
+    int C = (int)g[0].size();
+    vector<vector<int>> dp(C, vector<int>(C, -1));
+    dp[0][C - 1] = g[0][0] + (C > 1 ? g[0][C - 1] : 0);
+    for (size_t r = 1; r < g.size(); r++) {
+        vector<vector<int>> next(C, vector<int>(C, -1));
+        for (int a = 0; a < C; a++)
+            for (int b = 0; b < C; b++) {
+                if (dp[a][b] < 0) continue;
+                for (int x = max(0, a - 1); x <= min(C - 1, a + 1); x++)
+                    for (int y = max(0, b - 1); y <= min(C - 1, b + 1); y++)
+                        next[x][y] = max(next[x][y], dp[a][b] + g[r][x] + (x != y ? g[r][y] : 0));
+            }
+        dp = next;
+    }
+    int best = 0;
+    for (auto& row : dp) best = max(best, *max_element(row.begin(), row.end()));
+    return best;
+}
+--- cpptest
+assert(cherryPickup({{3, 1, 1}, {2, 5, 1}, {1, 5, 5}, {2, 1, 1}}) == 24);
+--- py
+def cherry_pickup(g):
+    C = len(g[0])
+    dp = {(0, C - 1): g[0][0] + (g[0][-1] if C > 1 else 0)}
+    for row in g[1:]:
+        nxt = {}
+        for (a, b), v in dp.items():
+            for x in range(max(0, a - 1), min(C, a + 2)):
+                for y in range(max(0, b - 1), min(C, b + 2)):
+                    total = v + row[x] + (row[y] if x != y else 0)
+                    nxt[x, y] = max(nxt.get((x, y), 0), total)
+        dp = nxt
+    return max(dp.values())
+--- pytest
+assert cherry_pickup([[3, 1, 1], [2, 5, 1], [1, 5, 5], [2, 1, 1]]) == 24
+=== minimum-subset-difference | Minimum Subset Sum Difference | Hard | https://www.geeksforgeeks.org/problems/minimum-sum-partition3317/1
+--- problem
+Divide non-negative integers into two groups with sums as close as possible, and return the difference.
+--- approach
+Find every sum a subset can make. If one group sums to `s`, the difference is `total - 2s`, so take the largest achievable `s` not above half the total.
+--- complexity
+Time O(n x S), space O(S) for total S.
+--- similar
+- Partition Equal Subset Sum (LeetCode 416)
+- Last Stone Weight II (LeetCode 1049)
+--- cpp
+int minDifference(const vector<int>& a) {
+    int total = accumulate(a.begin(), a.end(), 0), half = total / 2;
+    vector<char> ok(half + 1);
+    ok[0] = 1;
+    for (int x : a)
+        for (int s = half; s >= x; s--) ok[s] |= ok[s - x];
+    while (!ok[half]) half--;
+    return total - 2 * half;
+}
+--- cpptest
+assert(minDifference({1, 6, 11, 5}) == 1 && minDifference({1, 4}) == 3);
+--- py
+def min_difference(a):
+    total, sums = sum(a), {0}
+    for x in a:
+        sums |= {s + x for s in sums}
+    return min(abs(total - 2 * s) for s in sums)
+--- pytest
+assert min_difference([1, 6, 11, 5]) == 1 and min_difference([1, 4]) == 3
+=== rod-cutting | Rod Cutting (Unbounded Knapsack) | Medium | https://www.geeksforgeeks.org/problems/rod-cutting0840/1
+--- problem
+A piece of length `i + 1` sells for `price[i]`. Cut a rod of length `n` for the greatest income.
+--- approach
+Lengths are weights and prices are values in a knapsack whose items may be reused. Let `dp[len]` be the best income, and try every length for the final piece.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Coin Change (LeetCode 322)
+- 0/1 Knapsack
+--- cpp
+int cutRod(const vector<int>& price) {
+    int n = (int)price.size();
+    vector<int> dp(n + 1);
+    for (int len = 1; len <= n; len++)
+        for (int cut = 1; cut <= len; cut++) dp[len] = max(dp[len], price[cut - 1] + dp[len - cut]);
+    return dp[n];
+}
+--- cpptest
+assert(cutRod({1, 5, 8, 9, 10, 17, 17, 20}) == 22);
+--- py
+def cut_rod(price):
+    dp = [0]
+    for n in range(1, len(price) + 1):
+        dp.append(max(price[c - 1] + dp[n - c] for c in range(1, n + 1)))
+    return dp[-1]
+--- pytest
+assert cut_rod([1, 5, 8, 9, 10, 17, 17, 20]) == 22
+=== longest-common-substring | Longest Common Substring | Medium | https://leetcode.com/problems/maximum-length-of-repeated-subarray/
+--- problem
+Find the length of the longest contiguous text found in both strings.
+--- approach
+Let `dp[i][j]` be the length of the common text **ending** at these characters. A match extends the diagonal value, and a mismatch resets to 0. So the answer is the largest entry, not the last.
+--- complexity
+Time O(nm), space O(m).
+--- similar
+- Longest Common Subsequence (LeetCode 1143)
+--- cpp
+int commonSubstring(const string& a, const string& b) {
+    vector<int> dp(b.size() + 1);
+    int best = 0;
+    for (char c : a)
+        for (size_t j = b.size(); j > 0; j--) {
+            dp[j] = c == b[j - 1] ? dp[j - 1] + 1 : 0;
+            best = max(best, dp[j]);
+        }
+    return best;
+}
+--- cpptest
+assert(commonSubstring("ABCDGH", "ACDGHR") == 4 && commonSubstring("a", "b") == 0);
+--- py
+def common_substring(a, b):
+    dp, best = [0] * (len(b) + 1), 0
+    for x in a:
+        dp = [0] + [dp[j] + 1 if x == y else 0 for j, y in enumerate(b)]
+        best = max(best, max(dp))
+    return best
+--- pytest
+assert common_substring("ABCDGH", "ACDGHR") == 4 and common_substring("a", "b") == 0
+=== shortest-common-supersequence | Shortest Common Supersequence | Hard | https://leetcode.com/problems/shortest-common-supersequence/
+--- problem
+Build a shortest string containing both given strings as subsequences.
+--- approach
+Characters of a longest common subsequence are written once and all others separately. Fill the LCS table for suffixes, then walk from the start: write a shared character once and advance both, otherwise write the character whose removal keeps the longer LCS.
+--- complexity
+Time O(nm), space O(nm).
+--- similar
+- Longest Common Subsequence (LeetCode 1143)
+--- cpp
+string supersequence(const string& a, const string& b) {
+    int n = (int)a.size(), m = (int)b.size();
+    vector<vector<int>> dp(n + 1, vector<int>(m + 1));
+    for (int i = n - 1; i >= 0; i--)
+        for (int j = m - 1; j >= 0; j--)
+            dp[i][j] = a[i] == b[j] ? dp[i + 1][j + 1] + 1 : max(dp[i + 1][j], dp[i][j + 1]);
+    string out;
+    int i = 0, j = 0;
+    while (i < n && j < m) {
+        if (a[i] == b[j]) out += a[i++], j++;
+        else if (dp[i + 1][j] >= dp[i][j + 1]) out += a[i++];
+        else out += b[j++];
+    }
+    return out + a.substr(i) + b.substr(j);
+}
+--- cpptest
+assert(supersequence("abac", "cab") == "cabac" && supersequence("", "x") == "x");
+--- py
+def supersequence(a, b):
+    n, m = len(a), len(b)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            dp[i][j] = dp[i + 1][j + 1] + 1 if a[i] == b[j] else max(dp[i + 1][j], dp[i][j + 1])
+    out, i, j = [], 0, 0
+    while i < n and j < m:
+        if a[i] == b[j]:
+            out.append(a[i])
+            i, j = i + 1, j + 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            out.append(a[i])
+            i += 1
+        else:
+            out.append(b[j])
+            j += 1
+    return "".join(out) + a[i:] + b[j:]
+--- pytest
+assert supersequence("abac", "cab") == "cabac" and supersequence("", "x") == "x"
+=== min-insertions-palindrome | Minimum Insertions to Make a Palindrome | Hard | https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/
+--- problem
+Find the fewest characters to insert, anywhere, to make a string a palindrome.
+--- approach
+Keep the longest palindromic subsequence in place. Every other character needs one inserted partner, so the answer is the length minus that subsequence. It equals the LCS of the string and its reverse.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Longest Palindromic Subsequence (LeetCode 516)
+- Delete Operation for Two Strings (LeetCode 583)
+--- cpp
+int minInsertions(const string& s) {
+    string r(s.rbegin(), s.rend());
+    vector<int> dp(s.size() + 1);
+    for (char c : s) {
+        int diag = 0;
+        for (size_t j = 1; j < dp.size(); j++) {
+            int up = dp[j];
+            dp[j] = c == r[j - 1] ? diag + 1 : max(up, dp[j - 1]);
+            diag = up;
+        }
+    }
+    return (int)s.size() - dp.back();
+}
+--- cpptest
+assert(minInsertions("mbadm") == 2 && minInsertions("zzazz") == 0);
+--- py
+def min_insertions(s):
+    dp = [0] * (len(s) + 1)
+    for x in s:
+        new = [0]
+        for j, y in enumerate(reversed(s), 1):
+            new.append(dp[j - 1] + 1 if x == y else max(dp[j], new[-1]))
+        dp = new
+    return len(s) - dp[-1]
+--- pytest
+assert min_insertions("mbadm") == 2 and min_insertions("zzazz") == 0
+=== stock-transaction-fee | Best Time to Buy and Sell Stock with Fee | Medium | https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/
+--- problem
+Trade as often as you like, paying a fee for each completed trade.
+--- approach
+Track the best balance with and without a share. Each day either keep the state or trade, charging the fee once, on the sale.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Best Time to Buy and Sell Stock II (LeetCode 122)
+--- cpp
+int maxProfitFee(const vector<int>& prices, int fee) {
+    int hold = -prices[0], cash = 0;
+    for (int p : prices) {
+        cash = max(cash, hold + p - fee);
+        hold = max(hold, cash - p);
+    }
+    return cash;
+}
+--- cpptest
+assert(maxProfitFee({1, 3, 2, 8, 4, 9}, 2) == 8 && maxProfitFee({5, 1}, 1) == 0);
+--- py
+def max_profit_fee(prices, fee):
+    hold, cash = -prices[0], 0
+    for p in prices:
+        cash = max(cash, hold + p - fee)
+        hold = max(hold, cash - p)
+    return cash
+--- pytest
+assert max_profit_fee([1, 3, 2, 8, 4, 9], 2) == 8 and max_profit_fee([5, 1], 1) == 0
+=== largest-divisible-subset | Largest Divisible Subset | Medium | https://leetcode.com/problems/largest-divisible-subset/
+--- problem
+Find a largest subset of distinct positive integers in which, for each pair, one divides the other.
+--- approach
+After sorting, if `x` is a multiple of a chain's last value, it is a multiple of all of them. So this is the longest increasing subsequence with divisibility as the rule. Store each value's predecessor to rebuild the chain.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Longest Increasing Subsequence (LeetCode 300)
+--- cpp
+vector<int> divisibleSubset(vector<int> a) {
+    sort(a.begin(), a.end());
+    int n = (int)a.size(), end = 0;
+    vector<int> len(n, 1), from(n, -1), out;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < i; j++)
+            if (a[i] % a[j] == 0 && len[j] + 1 > len[i]) len[i] = len[j] + 1, from[i] = j;
+        if (len[i] > len[end]) end = i;
+    }
+    for (int i = end; i >= 0; i = from[i]) out.push_back(a[i]);
+    reverse(out.begin(), out.end());
+    return out;
+}
+--- cpptest
+assert((divisibleSubset({8, 3, 1, 2, 4}) == vector<int>{1, 2, 4, 8}));
+--- py
+def divisible_subset(a):
+    chains = []
+    for x in sorted(a):
+        best = max((c for c in chains if x % c[-1] == 0), key=len, default=[])
+        chains.append(best + [x])
+    return max(chains, key=len)
+--- pytest
+assert divisible_subset([8, 3, 1, 2, 4]) == [1, 2, 4, 8]
+=== longest-string-chain | Longest String Chain | Medium | https://leetcode.com/problems/longest-string-chain/
+--- problem
+Each word in a chain is the previous one with one letter inserted. Find the longest chain.
+--- approach
+Process words from short to long. Delete each letter in turn to get every possible predecessor and look its chain length up in a map. That is far fewer checks than comparing all pairs of words.
+--- complexity
+Time O(N log N + N L^2) for N words of length L, space O(N L).
+--- similar
+- Longest Increasing Subsequence (LeetCode 300)
+--- cpp
+int stringChain(vector<string> words) {
+    sort(words.begin(), words.end(), [](auto& a, auto& b) { return a.size() < b.size(); });
+    unordered_map<string, int> len;
+    int best = 0;
+    for (auto& w : words) {
+        int cur = 1;
+        for (size_t i = 0; i < w.size(); i++) {
+            auto it = len.find(w.substr(0, i) + w.substr(i + 1));
+            if (it != len.end()) cur = max(cur, it->second + 1);
+        }
+        best = max(best, len[w] = cur);
+    }
+    return best;
+}
+--- cpptest
+assert(stringChain({"a", "b", "ba", "bca", "bda", "bdca"}) == 4);
+--- py
+def string_chain(words):
+    length = {}
+    for w in sorted(words, key=len):
+        length[w] = 1 + max(length.get(w[:i] + w[i + 1:], 0) for i in range(len(w)))
+    return max(length.values())
+--- pytest
+assert string_chain(["a", "b", "ba", "bca", "bda", "bdca"]) == 4
+=== longest-bitonic-subsequence | Longest Bitonic Subsequence | Hard | https://www.geeksforgeeks.org/problems/longest-bitonic-subsequence0824/1
+--- problem
+Find the longest subsequence that strictly rises and then strictly falls. Here either part may be empty.
+--- approach
+Choose the peak. The best rise ending at it is the usual LIS value, and the best fall starting at it is the LIS value computed from the right. Add the two and subtract one, as the peak is counted twice.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Longest Increasing Subsequence (LeetCode 300)
+- Minimum Removals to Make Mountain Array (LeetCode 1671)
+--- cpp
+vector<int> lisEnding(const vector<int>& a) {
+    vector<int> len(a.size(), 1);
+    for (size_t i = 0; i < a.size(); i++)
+        for (size_t j = 0; j < i; j++)
+            if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);
+    return len;
+}
+
+int longestBitonic(const vector<int>& a) {
+    vector<int> up = lisEnding(a), down = lisEnding(vector<int>(a.rbegin(), a.rend()));
+    int best = 0, n = (int)a.size();
+    for (int i = 0; i < n; i++) best = max(best, up[i] + down[n - 1 - i] - 1);
+    return best;
+}
+--- cpptest
+assert(longestBitonic({1, 11, 2, 10, 4, 5, 2, 1}) == 6);
+--- py
+def longest_bitonic(a):
+    def lis_ending(a):
+        length = []
+        for i, x in enumerate(a):
+            length.append(1 + max((length[j] for j in range(i) if a[j] < x), default=0))
+        return length
+
+    return max(u + d - 1 for u, d in zip(lis_ending(a), lis_ending(a[::-1])[::-1]))
+--- pytest
+assert longest_bitonic([1, 11, 2, 10, 4, 5, 2, 1]) == 6
+=== number-of-lis | Number of Longest Increasing Subsequences | Medium | https://leetcode.com/problems/number-of-longest-increasing-subsequence/
+--- problem
+Count the strictly increasing subsequences of maximum length.
+--- approach
+For each position keep the longest length ending there and how many achieve it. A longer predecessor replaces the count, and an equally good one adds to it. Finally add the counts of positions with the overall maximum.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Longest Increasing Subsequence (LeetCode 300)
+--- cpp
+int countLIS(const vector<int>& a) {
+    int n = (int)a.size(), best = 0, total = 0;
+    vector<int> len(n, 1), cnt(n, 1);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < i; j++) {
+            if (a[j] >= a[i]) continue;
+            if (len[j] + 1 > len[i]) len[i] = len[j] + 1, cnt[i] = cnt[j];
+            else if (len[j] + 1 == len[i]) cnt[i] += cnt[j];
+        }
+        if (len[i] > best) best = len[i], total = 0;
+        if (len[i] == best) total += cnt[i];
+    }
+    return total;
+}
+--- cpptest
+assert(countLIS({1, 3, 5, 4, 7}) == 2 && countLIS({2, 2, 2}) == 3);
+--- py
+def count_lis(a):
+    ends = []
+    for i, x in enumerate(a):
+        prev = [ends[j] for j in range(i) if a[j] < x]
+        top = max((l for l, _ in prev), default=0)
+        ends.append((top + 1, sum(c for l, c in prev if l == top) or 1))
+    best = max(l for l, _ in ends)
+    return sum(c for l, c in ends if l == best)
+--- pytest
+assert count_lis([1, 3, 5, 4, 7]) == 2 and count_lis([2, 2, 2]) == 3
+=== cut-a-stick | Minimum Cost to Cut a Stick | Hard | https://leetcode.com/problems/minimum-cost-to-cut-a-stick/
+--- problem
+Each cut costs the length of the piece being cut. Choose the order of the given cuts to minimise the total.
+--- approach
+Sort the cuts and add both ends of the stick. For a piece between two marks, whichever cut comes first costs the piece's full length and leaves two independent pieces. Try every first cut, solving smaller pieces first.
+--- complexity
+Time O(m^3) for m cuts, space O(m^2).
+--- similar
+- Matrix Chain Multiplication
+- Burst Balloons (LeetCode 312)
+--- cpp
+int cutStick(int n, vector<int> cuts) {
+    cuts.push_back(0), cuts.push_back(n);
+    sort(cuts.begin(), cuts.end());
+    int m = (int)cuts.size();
+    vector<vector<int>> dp(m, vector<int>(m));
+    for (int len = 2; len < m; len++)
+        for (int i = 0; i + len < m; i++) {
+            int j = i + len, best = INT_MAX;
+            for (int k = i + 1; k < j; k++) best = min(best, dp[i][k] + dp[k][j]);
+            dp[i][j] = best + cuts[j] - cuts[i];
+        }
+    return dp[0][m - 1];
+}
+--- cpptest
+assert(cutStick(7, {1, 3, 4, 5}) == 16);
+--- py
+def cut_stick(n, cuts):
+    cuts = sorted(cuts + [0, n])
+    m = len(cuts)
+    dp = [[0] * m for _ in range(m)]
+    for size in range(2, m):
+        for i in range(m - size):
+            j = i + size
+            dp[i][j] = cuts[j] - cuts[i] + min(dp[i][k] + dp[k][j] for k in range(i + 1, j))
+    return dp[0][-1]
+--- pytest
+assert cut_stick(7, [1, 3, 4, 5]) == 16
+=== partition-array-max-sum | Partition Array for Maximum Sum | Medium | https://leetcode.com/problems/partition-array-for-maximum-sum/
+--- problem
+Divide an array into contiguous parts of length at most `k`, and replace every value in a part with that part's maximum. Maximise the final sum.
+--- approach
+Let `dp[i]` be the best for the first `i` values. Try each length for the last part, extending it backwards while updating its maximum, so each option costs constant time.
+--- complexity
+Time O(nk), space O(n).
+--- similar
+- Palindrome Partitioning II (LeetCode 132)
+--- cpp
+int maxPartitionSum(const vector<int>& a, int k) {
+    vector<int> dp(a.size() + 1);
+    for (int i = 1; i <= (int)a.size(); i++)
+        for (int len = 1, top = 0; len <= min(i, k); len++) {
+            top = max(top, a[i - len]);
+            dp[i] = max(dp[i], dp[i - len] + top * len);
+        }
+    return dp.back();
+}
+--- cpptest
+assert(maxPartitionSum({1, 15, 7, 9, 2, 5, 10}, 3) == 84);
+--- py
+def max_partition_sum(a, k):
+    dp = [0]
+    for i in range(1, len(a) + 1):
+        dp.append(max(dp[i - n] + max(a[i - n:i]) * n for n in range(1, min(i, k) + 1)))
+    return dp[-1]
+--- pytest
+assert max_partition_sum([1, 15, 7, 9, 2, 5, 10], 3) == 84
+=== count-square-submatrices | Count Square Submatrices | Medium | https://leetcode.com/problems/count-square-submatrices-with-all-ones/
+--- problem
+Count all square blocks consisting only of 1s.
+--- approach
+Let `dp` be the side of the largest such square with its bottom-right corner at this cell. Exactly that many squares end there, one per size, so add up all the values.
+--- complexity
+Time O(rows x cols), space O(cols).
+--- similar
+- Maximal Square (LeetCode 221)
+--- cpp
+int countSquares(const vector<vector<int>>& g) {
+    vector<int> dp(g[0].size() + 1);
+    int total = 0;
+    for (auto& row : g) {
+        int diag = 0;
+        for (size_t c = 1; c < dp.size(); c++) {
+            int up = dp[c];
+            dp[c] = row[c - 1] ? 1 + min({up, dp[c - 1], diag}) : 0;
+            total += dp[c];
+            diag = up;
+        }
+    }
+    return total;
+}
+--- cpptest
+assert(countSquares({{0, 1, 1, 1}, {1, 1, 1, 1}, {0, 1, 1, 1}}) == 15);
+--- py
+def count_squares(g):
+    dp, total = [0] * (len(g[0]) + 1), 0
+    for row in g:
+        new = [0]
+        for c, x in enumerate(row, 1):
+            new.append(1 + min(dp[c], dp[c - 1], new[-1]) if x else 0)
+        dp = new
+        total += sum(dp)
+    return total
+--- pytest
+assert count_squares([[0, 1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 1]]) == 15

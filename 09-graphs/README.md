@@ -23,3 +23,15 @@
 | 19 | [Accounts Merge](19-accounts-merge/README.md) | 🟡 Medium | [C++](19-accounts-merge/solution.cpp) | [Python](19-accounts-merge/solution.py) |
 | 20 | [Critical Connections (Bridges)](20-critical-connections/README.md) | 🔴 Hard | [C++](20-critical-connections/solution.cpp) | [Python](20-critical-connections/solution.py) |
 | 21 | [Strongly Connected Components (Kosaraju)](21-strongly-connected-components/README.md) | 🔴 Hard | [C++](21-strongly-connected-components/solution.cpp) | [Python](21-strongly-connected-components/solution.py) |
+| 22 | [BFS and DFS Traversal](22-bfs-and-dfs/README.md) | 🟢 Easy | [C++](22-bfs-and-dfs/solution.cpp) | [Python](22-bfs-and-dfs/solution.py) |
+| 23 | [Number of Enclaves](23-number-of-enclaves/README.md) | 🟡 Medium | [C++](23-number-of-enclaves/solution.cpp) | [Python](23-number-of-enclaves/solution.py) |
+| 24 | [Detect a Cycle in a Directed Graph](24-detect-cycle-directed/README.md) | 🟡 Medium | [C++](24-detect-cycle-directed/solution.cpp) | [Python](24-detect-cycle-directed/solution.py) |
+| 25 | [Alien Dictionary](25-alien-dictionary/README.md) | 🔴 Hard | [C++](25-alien-dictionary/solution.cpp) | [Python](25-alien-dictionary/solution.py) |
+| 26 | [Number of Distinct Islands](26-number-of-distinct-islands/README.md) | 🟡 Medium | [C++](26-number-of-distinct-islands/solution.cpp) | [Python](26-number-of-distinct-islands/solution.py) |
+| 27 | [Shortest Path in a DAG](27-shortest-path-dag/README.md) | 🟡 Medium | [C++](27-shortest-path-dag/solution.cpp) | [Python](27-shortest-path-dag/solution.py) |
+| 28 | [Number of Ways to Arrive at Destination](28-ways-to-arrive/README.md) | 🟡 Medium | [C++](28-ways-to-arrive/solution.cpp) | [Python](28-ways-to-arrive/solution.py) |
+| 29 | [Minimum Spanning Tree (Prim)](29-prims-mst/README.md) | 🟡 Medium | [C++](29-prims-mst/solution.cpp) | [Python](29-prims-mst/solution.py) |
+| 30 | [Operations to Make Network Connected](30-make-network-connected/README.md) | 🟡 Medium | [C++](30-make-network-connected/solution.cpp) | [Python](30-make-network-connected/solution.py) |
+| 31 | [Making a Large Island](31-making-a-large-island/README.md) | 🔴 Hard | [C++](31-making-a-large-island/solution.cpp) | [Python](31-making-a-large-island/solution.py) |
+| 32 | [Articulation Points](32-articulation-points/README.md) | 🔴 Hard | [C++](32-articulation-points/solution.cpp) | [Python](32-articulation-points/solution.py) |
+| 33 | [Swim in Rising Water](33-swim-in-rising-water/README.md) | 🔴 Hard | [C++](33-swim-in-rising-water/solution.cpp) | [Python](33-swim-in-rising-water/solution.py) |

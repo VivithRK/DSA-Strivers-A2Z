@@ -27,3 +27,20 @@
 | 23 | [Burst Balloons](23-burst-balloons/README.md) | 🔴 Hard | [C++](23-burst-balloons/solution.cpp) | [Python](23-burst-balloons/solution.py) |
 | 24 | [Palindrome Partitioning II](24-palindrome-partitioning-ii/README.md) | 🔴 Hard | [C++](24-palindrome-partitioning-ii/solution.cpp) | [Python](24-palindrome-partitioning-ii/solution.py) |
 | 25 | [Maximal Square](25-maximal-square/README.md) | 🟡 Medium | [C++](25-maximal-square/solution.cpp) | [Python](25-maximal-square/solution.py) |
+| 26 | [Vacation (Ninja's Training)](26-ninja-training/README.md) | 🟡 Medium | [C++](26-ninja-training/solution.cpp) | [Python](26-ninja-training/solution.py) |
+| 27 | [Unique Paths II](27-unique-paths-ii/README.md) | 🟡 Medium | [C++](27-unique-paths-ii/solution.cpp) | [Python](27-unique-paths-ii/solution.py) |
+| 28 | [Minimum Falling Path Sum](28-falling-path-sum/README.md) | 🟡 Medium | [C++](28-falling-path-sum/solution.cpp) | [Python](28-falling-path-sum/solution.py) |
+| 29 | [Cherry Pickup II](29-cherry-pickup-ii/README.md) | 🔴 Hard | [C++](29-cherry-pickup-ii/solution.cpp) | [Python](29-cherry-pickup-ii/solution.py) |
+| 30 | [Minimum Subset Sum Difference](30-minimum-subset-difference/README.md) | 🔴 Hard | [C++](30-minimum-subset-difference/solution.cpp) | [Python](30-minimum-subset-difference/solution.py) |
+| 31 | [Rod Cutting (Unbounded Knapsack)](31-rod-cutting/README.md) | 🟡 Medium | [C++](31-rod-cutting/solution.cpp) | [Python](31-rod-cutting/solution.py) |
+| 32 | [Longest Common Substring](32-longest-common-substring/README.md) | 🟡 Medium | [C++](32-longest-common-substring/solution.cpp) | [Python](32-longest-common-substring/solution.py) |
+| 33 | [Shortest Common Supersequence](33-shortest-common-supersequence/README.md) | 🔴 Hard | [C++](33-shortest-common-supersequence/solution.cpp) | [Python](33-shortest-common-supersequence/solution.py) |
+| 34 | [Minimum Insertions to Make a Palindrome](34-min-insertions-palindrome/README.md) | 🔴 Hard | [C++](34-min-insertions-palindrome/solution.cpp) | [Python](34-min-insertions-palindrome/solution.py) |
+| 35 | [Best Time to Buy and Sell Stock with Fee](35-stock-transaction-fee/README.md) | 🟡 Medium | [C++](35-stock-transaction-fee/solution.cpp) | [Python](35-stock-transaction-fee/solution.py) |
+| 36 | [Largest Divisible Subset](36-largest-divisible-subset/README.md) | 🟡 Medium | [C++](36-largest-divisible-subset/solution.cpp) | [Python](36-largest-divisible-subset/solution.py) |
+| 37 | [Longest String Chain](37-longest-string-chain/README.md) | 🟡 Medium | [C++](37-longest-string-chain/solution.cpp) | [Python](37-longest-string-chain/solution.py) |
+| 38 | [Longest Bitonic Subsequence](38-longest-bitonic-subsequence/README.md) | 🔴 Hard | [C++](38-longest-bitonic-subsequence/solution.cpp) | [Python](38-longest-bitonic-subsequence/solution.py) |
+| 39 | [Number of Longest Increasing Subsequences](39-number-of-lis/README.md) | 🟡 Medium | [C++](39-number-of-lis/solution.cpp) | [Python](39-number-of-lis/solution.py) |
+| 40 | [Minimum Cost to Cut a Stick](40-cut-a-stick/README.md) | 🔴 Hard | [C++](40-cut-a-stick/solution.cpp) | [Python](40-cut-a-stick/solution.py) |
+| 41 | [Partition Array for Maximum Sum](41-partition-array-max-sum/README.md) | 🟡 Medium | [C++](41-partition-array-max-sum/solution.cpp) | [Python](41-partition-array-max-sum/solution.py) |
+| 42 | [Count Square Submatrices](42-count-square-submatrices/README.md) | 🟡 Medium | [C++](42-count-square-submatrices/solution.cpp) | [Python](42-count-square-submatrices/solution.py) |

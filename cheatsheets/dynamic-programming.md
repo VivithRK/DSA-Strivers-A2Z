@@ -40,7 +40,7 @@
 - [Climbing Stairs](../10-dynamic-programming/04-climbing-stairs/README.md)
 - [Frog Jump](../10-dynamic-programming/05-frog-jump/README.md)
 
-### 🟡 Medium (17)
+### 🟡 Medium (28)
 
 - [House Robber](../10-dynamic-programming/01-house-robber/README.md)
 - [Coin Change](../10-dynamic-programming/02-coin-change/README.md)
@@ -59,8 +59,19 @@
 - [Best Time to Buy and Sell Stock with Cooldown](../10-dynamic-programming/20-stock-cooldown/README.md)
 - [Longest Increasing Subsequence](../10-dynamic-programming/21-longest-increasing-subsequence/README.md)
 - [Maximal Square](../10-dynamic-programming/25-maximal-square/README.md)
+- [Vacation (Ninja's Training)](../10-dynamic-programming/26-ninja-training/README.md)
+- [Unique Paths II](../10-dynamic-programming/27-unique-paths-ii/README.md)
+- [Minimum Falling Path Sum](../10-dynamic-programming/28-falling-path-sum/README.md)
+- [Rod Cutting (Unbounded Knapsack)](../10-dynamic-programming/31-rod-cutting/README.md)
+- [Longest Common Substring](../10-dynamic-programming/32-longest-common-substring/README.md)
+- [Best Time to Buy and Sell Stock with Fee](../10-dynamic-programming/35-stock-transaction-fee/README.md)
+- [Largest Divisible Subset](../10-dynamic-programming/36-largest-divisible-subset/README.md)
+- [Longest String Chain](../10-dynamic-programming/37-longest-string-chain/README.md)
+- [Number of Longest Increasing Subsequences](../10-dynamic-programming/39-number-of-lis/README.md)
+- [Partition Array for Maximum Sum](../10-dynamic-programming/41-partition-array-max-sum/README.md)
+- [Count Square Submatrices](../10-dynamic-programming/42-count-square-submatrices/README.md)
 
-### 🔴 Hard (6)
+### 🔴 Hard (12)
 
 - [Distinct Subsequences](../10-dynamic-programming/16-distinct-subsequences/README.md)
 - [Wildcard Matching](../10-dynamic-programming/17-wildcard-matching/README.md)
@@ -68,4 +79,10 @@
 - [Matrix Chain Multiplication](../10-dynamic-programming/22-matrix-chain-multiplication/README.md)
 - [Burst Balloons](../10-dynamic-programming/23-burst-balloons/README.md)
 - [Palindrome Partitioning II](../10-dynamic-programming/24-palindrome-partitioning-ii/README.md)
+- [Cherry Pickup II](../10-dynamic-programming/29-cherry-pickup-ii/README.md)
+- [Minimum Subset Sum Difference](../10-dynamic-programming/30-minimum-subset-difference/README.md)
+- [Shortest Common Supersequence](../10-dynamic-programming/33-shortest-common-supersequence/README.md)
+- [Minimum Insertions to Make a Palindrome](../10-dynamic-programming/34-min-insertions-palindrome/README.md)
+- [Longest Bitonic Subsequence](../10-dynamic-programming/38-longest-bitonic-subsequence/README.md)
+- [Minimum Cost to Cut a Stick](../10-dynamic-programming/40-cut-a-stick/README.md)
 <!-- /progress -->

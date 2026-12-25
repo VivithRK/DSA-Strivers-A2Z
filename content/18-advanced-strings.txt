@@ -213,3 +213,73 @@ def count_and_say(n):
     return s
 --- pytest
 assert count_and_say(1) == "1" and count_and_say(5) == "111221"
+=== longest-happy-prefix | Longest Happy Prefix | Hard | https://leetcode.com/problems/longest-happy-prefix/
+--- problem
+Find the longest proper prefix of a string that is also its suffix.
+--- approach
+This is exactly the final value of the KMP prefix function, so compute it and return a prefix of that length.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- KMP Pattern Search
+- Shortest Palindrome (LeetCode 214)
+--- cpp
+string happyPrefix(const string& s) {
+    vector<int> lps(s.size());
+    for (size_t i = 1; i < s.size(); i++) {
+        int k = lps[i - 1];
+        while (k && s[i] != s[k]) k = lps[k - 1];
+        lps[i] = k + (s[i] == s[k]);
+    }
+    return s.substr(0, lps.back());
+}
+--- cpptest
+assert(happyPrefix("level") == "l" && happyPrefix("ababab") == "abab" && happyPrefix("a").empty());
+--- py
+def happy_prefix(s):
+    lps = [0] * len(s)
+    for i in range(1, len(s)):
+        k = lps[i - 1]
+        while k and s[i] != s[k]:
+            k = lps[k - 1]
+        lps[i] = k + (s[i] == s[k])
+    return s[:lps[-1]]
+--- pytest
+assert [happy_prefix(s) for s in ("level", "ababab", "a")] == ["l", "abab", ""]
+=== minimum-bracket-reversals | Minimum Bracket Reversals | Medium | https://www.geeksforgeeks.org/problems/count-the-reversals0401/1
+--- problem
+Find the fewest braces to flip so that a string of `{` and `}` is balanced, or -1.
+--- approach
+An odd length can never balance. Otherwise cancel matched pairs, leaving `c` closing braces followed by `o` opening ones. One flip repairs two braces of the same kind, so the answer is `ceil(c / 2) + ceil(o / 2)`.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Minimum Add to Make Parentheses Valid (LeetCode 921)
+--- cpp
+int minReversals(const string& s) {
+    if (s.size() % 2) return -1;
+    int open = 0, close = 0;
+    for (char c : s) {
+        if (c == '{') open++;
+        else if (open) open--;
+        else close++;
+    }
+    return (open + 1) / 2 + (close + 1) / 2;
+}
+--- cpptest
+assert(minReversals("}{{}}{{{") == 3 && minReversals("{{}") == -1 && minReversals("{}") == 0);
+--- py
+def min_reversals(s):
+    if len(s) % 2:
+        return -1
+    opened = closed = 0
+    for c in s:
+        if c == "{":
+            opened += 1
+        elif opened:
+            opened -= 1
+        else:
+            closed += 1
+    return (opened + 1) // 2 + (closed + 1) // 2
+--- pytest
+assert [min_reversals(s) for s in ("}{{}}{{{", "{{}", "{}")] == [3, -1, 0]

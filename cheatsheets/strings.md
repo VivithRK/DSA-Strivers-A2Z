@@ -46,7 +46,7 @@
 - [Largest Odd Number in a String](../05-strings/12-largest-odd-number/README.md)
 - [Maximum Nesting Depth](../05-strings/13-maximum-nesting-depth/README.md)
 
-### 🟡 Medium (7)
+### 🟡 Medium (8)
 
 - [Reverse Words in a String](../05-strings/01-reverse-words/README.md)
 - [Longest Palindromic Substring](../05-strings/04-longest-palindromic-substring/README.md)
@@ -55,11 +55,13 @@
 - [Group Anagrams](../05-strings/10-group-anagrams/README.md)
 - [Sum of Beauty of All Substrings](../05-strings/14-sum-of-beauty/README.md)
 - [Count and Say](../18-advanced-strings/05-count-and-say/README.md)
+- [Minimum Bracket Reversals](../18-advanced-strings/07-minimum-bracket-reversals/README.md)
 
-### 🔴 Hard (4)
+### 🔴 Hard (5)
 
 - [KMP Pattern Search](../18-advanced-strings/01-kmp-search/README.md)
 - [Z-Function](../18-advanced-strings/02-z-function/README.md)
 - [Rabin-Karp Search](../18-advanced-strings/03-rabin-karp/README.md)
 - [Shortest Palindrome](../18-advanced-strings/04-shortest-palindrome/README.md)
+- [Longest Happy Prefix](../18-advanced-strings/06-longest-happy-prefix/README.md)
 <!-- /progress -->

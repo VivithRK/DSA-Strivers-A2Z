@@ -53,11 +53,12 @@ def union(a, b):
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (1)
+### 🟢 Easy (2)
 
 - [Flood Fill](../09-graphs/05-flood-fill/README.md)
+- [BFS and DFS Traversal](../09-graphs/22-bfs-and-dfs/README.md)
 
-### 🟡 Medium (17)
+### 🟡 Medium (24)
 
 - [Number of Islands](../09-graphs/01-number-of-islands/README.md)
 - [Course Schedule (Topological Sort)](../09-graphs/02-course-schedule/README.md)
@@ -76,10 +77,21 @@ def union(a, b):
 - [Floyd-Warshall](../09-graphs/17-floyd-warshall/README.md)
 - [Minimum Spanning Tree (Kruskal)](../09-graphs/18-kruskal-mst/README.md)
 - [Accounts Merge](../09-graphs/19-accounts-merge/README.md)
+- [Number of Enclaves](../09-graphs/23-number-of-enclaves/README.md)
+- [Detect a Cycle in a Directed Graph](../09-graphs/24-detect-cycle-directed/README.md)
+- [Number of Distinct Islands](../09-graphs/26-number-of-distinct-islands/README.md)
+- [Shortest Path in a DAG](../09-graphs/27-shortest-path-dag/README.md)
+- [Number of Ways to Arrive at Destination](../09-graphs/28-ways-to-arrive/README.md)
+- [Minimum Spanning Tree (Prim)](../09-graphs/29-prims-mst/README.md)
+- [Operations to Make Network Connected](../09-graphs/30-make-network-connected/README.md)
 
-### 🔴 Hard (3)
+### 🔴 Hard (7)
 
 - [Word Ladder](../09-graphs/12-word-ladder/README.md)
 - [Critical Connections (Bridges)](../09-graphs/20-critical-connections/README.md)
 - [Strongly Connected Components (Kosaraju)](../09-graphs/21-strongly-connected-components/README.md)
+- [Alien Dictionary](../09-graphs/25-alien-dictionary/README.md)
+- [Making a Large Island](../09-graphs/31-making-a-large-island/README.md)
+- [Articulation Points](../09-graphs/32-articulation-points/README.md)
+- [Swim in Rising Water](../09-graphs/33-swim-in-rising-water/README.md)
 <!-- /progress -->

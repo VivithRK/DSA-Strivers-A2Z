@@ -20,3 +20,9 @@
 | 16 | [Construct Tree from Preorder and Inorder](16-build-tree-pre-in/README.md) | 🟡 Medium | [C++](16-build-tree-pre-in/solution.cpp) | [Python](16-build-tree-pre-in/solution.py) |
 | 17 | [Serialize and Deserialize a Binary Tree](17-serialize-deserialize/README.md) | 🔴 Hard | [C++](17-serialize-deserialize/solution.cpp) | [Python](17-serialize-deserialize/solution.py) |
 | 18 | [Flatten Binary Tree to Linked List](18-flatten-to-linked-list/README.md) | 🟡 Medium | [C++](18-flatten-to-linked-list/solution.cpp) | [Python](18-flatten-to-linked-list/solution.py) |
+| 19 | [Top View of a Binary Tree](19-top-view/README.md) | 🟡 Medium | [C++](19-top-view/solution.cpp) | [Python](19-top-view/solution.py) |
+| 20 | [Boundary Traversal](20-boundary-traversal/README.md) | 🟡 Medium | [C++](20-boundary-traversal/solution.cpp) | [Python](20-boundary-traversal/solution.py) |
+| 21 | [Root to Leaf Paths](21-root-to-leaf-paths/README.md) | 🟢 Easy | [C++](21-root-to-leaf-paths/solution.cpp) | [Python](21-root-to-leaf-paths/solution.py) |
+| 22 | [All Nodes Distance K](22-nodes-at-distance-k/README.md) | 🟡 Medium | [C++](22-nodes-at-distance-k/solution.cpp) | [Python](22-nodes-at-distance-k/solution.py) |
+| 23 | [Count Complete Tree Nodes](23-count-complete-tree-nodes/README.md) | 🟢 Easy | [C++](23-count-complete-tree-nodes/solution.cpp) | [Python](23-count-complete-tree-nodes/solution.py) |
+| 24 | [Morris Inorder Traversal](24-morris-traversal/README.md) | 🔴 Hard | [C++](24-morris-traversal/solution.cpp) | [Python](24-morris-traversal/solution.py) |

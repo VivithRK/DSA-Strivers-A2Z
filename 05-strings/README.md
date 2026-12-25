@@ -12,3 +12,7 @@
 | 8 | [String to Integer (atoi)](08-string-to-integer/README.md) | 🟡 Medium | [C++](08-string-to-integer/solution.cpp) | [Python](08-string-to-integer/solution.py) |
 | 9 | [Sort Characters by Frequency](09-frequency-sort/README.md) | 🟡 Medium | [C++](09-frequency-sort/solution.cpp) | [Python](09-frequency-sort/solution.py) |
 | 10 | [Group Anagrams](10-group-anagrams/README.md) | 🟡 Medium | [C++](10-group-anagrams/solution.cpp) | [Python](10-group-anagrams/solution.py) |
+| 11 | [Remove Outermost Parentheses](11-remove-outer-parentheses/README.md) | 🟢 Easy | [C++](11-remove-outer-parentheses/solution.cpp) | [Python](11-remove-outer-parentheses/solution.py) |
+| 12 | [Largest Odd Number in a String](12-largest-odd-number/README.md) | 🟢 Easy | [C++](12-largest-odd-number/solution.cpp) | [Python](12-largest-odd-number/solution.py) |
+| 13 | [Maximum Nesting Depth](13-maximum-nesting-depth/README.md) | 🟢 Easy | [C++](13-maximum-nesting-depth/solution.cpp) | [Python](13-maximum-nesting-depth/solution.py) |
+| 14 | [Sum of Beauty of All Substrings](14-sum-of-beauty/README.md) | 🟡 Medium | [C++](14-sum-of-beauty/solution.cpp) | [Python](14-sum-of-beauty/solution.py) |

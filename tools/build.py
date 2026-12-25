@@ -157,13 +157,13 @@ if __name__ == "__main__":
         if not dirs:
             sys.exit(f"no problems found for topic {a.only}")
     if a.verify:
-        with tempfile.TemporaryDirectory() as tmp, cf.ThreadPoolExecutor(a.jobs) as ex:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, cf.ThreadPoolExecutor(a.jobs) as ex:
             jobs = [ex.submit(check_python, d) for d in dirs]
             if a.cxx:
                 for t in sorted({d.parent.name for d in dirs}):
                     group = [d for d in dirs if d.parent.name == t]
-                    for i in range(0, len(group), 10):  # small units balance the work
-                        jobs.append(ex.submit(check_cpp, f"{t}-{i}", group[i:i + 10], shlex.split(a.cxx), tmp))
+                    for i in range(0, len(group), 20):  # small units balance the work
+                        jobs.append(ex.submit(check_cpp, f"{t}-{i}", group[i:i + 20], shlex.split(a.cxx), tmp))
             errs = [e for j in jobs for e in j.result()]
         print("\n".join(errs) or "all tests passed" + ("" if a.cxx else " (Python only)"))
         sys.exit(bool(errs))

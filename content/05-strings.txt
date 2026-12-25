@@ -309,3 +309,124 @@ def group_anagrams(words):
     return list(groups.values())
 --- pytest
 assert group_anagrams(["eat", "tan", "tea", "bat"]) == [["eat", "tea"], ["tan"], ["bat"]]
+=== remove-outer-parentheses | Remove Outermost Parentheses | Easy | https://leetcode.com/problems/remove-outermost-parentheses/
+--- problem
+Split a balanced string into its smallest balanced parts and remove the outer pair from each.
+--- approach
+Track depth. An opening bracket at depth 0 and the closing bracket that returns to depth 0 are the outer ones; keep everything else.
+--- complexity
+Time O(n), space O(1) besides the output.
+--- similar
+- Maximum Nesting Depth (LeetCode 1614)
+--- cpp
+string removeOuter(const string& s) {
+    string out;
+    int depth = 0;
+    for (char c : s) {
+        if (c == ')') depth--;
+        if (depth > 0) out += c;
+        if (c == '(') depth++;
+    }
+    return out;
+}
+--- cpptest
+assert(removeOuter("(()())(())") == "()()()" && removeOuter("()()").empty());
+--- py
+def remove_outer(s):
+    out, depth = [], 0
+    for c in s:
+        if c == ")":
+            depth -= 1
+        if depth:
+            out.append(c)
+        if c == "(":
+            depth += 1
+    return "".join(out)
+--- pytest
+assert remove_outer("(()())(())") == "()()()" and remove_outer("()()") == ""
+=== largest-odd-number | Largest Odd Number in a String | Easy | https://leetcode.com/problems/largest-odd-number-in-string/
+--- problem
+Return the largest odd-valued substring of a digit string, or an empty string.
+--- approach
+A number is odd when its last digit is, and longer is larger. So keep everything up to the rightmost odd digit.
+--- complexity
+Time O(n), space O(1) besides the output.
+--- similar
+- Remove K Digits (LeetCode 402)
+--- cpp
+string largestOdd(const string& s) {
+    return s.substr(0, s.find_last_of("13579") + 1);
+}
+--- cpptest
+assert(largestOdd("35420") == "35" && largestOdd("4206").empty());
+--- py
+def largest_odd(s):
+    return s.rstrip("02468")
+--- pytest
+assert largest_odd("35420") == "35" and largest_odd("4206") == ""
+=== maximum-nesting-depth | Maximum Nesting Depth | Easy | https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/
+--- problem
+Find how deeply the brackets of a valid expression are nested.
+--- approach
+Add one for each opening bracket and subtract one for each closing bracket. The highest value reached is the depth.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Valid Parentheses (LeetCode 20)
+--- cpp
+int maxNesting(const string& s) {
+    int depth = 0, best = 0;
+    for (char c : s) {
+        depth += (c == '(') - (c == ')');
+        best = max(best, depth);
+    }
+    return best;
+}
+--- cpptest
+assert(maxNesting("(1+(2*3)+((8)/4))+1") == 3 && maxNesting("1") == 0);
+--- py
+def max_nesting(s):
+    depth = best = 0
+    for c in s:
+        depth += (c == "(") - (c == ")")
+        best = max(best, depth)
+    return best
+--- pytest
+assert max_nesting("(1+(2*3)+((8)/4))+1") == 3 and max_nesting("1") == 0
+=== sum-of-beauty | Sum of Beauty of All Substrings | Medium | https://leetcode.com/problems/sum-of-beauty-of-all-substrings/
+--- problem
+A substring's beauty is its highest letter count minus its lowest non-zero one. Add this up over all substrings.
+--- approach
+Fix the start and extend the end one letter at a time, updating 26 counts. Each step then needs only a scan of those counts instead of recounting the substring.
+--- complexity
+Time O(26 n^2), space O(26).
+--- similar
+- Longest Repeating Character Replacement (LeetCode 424)
+--- cpp
+int beautySum(const string& s) {
+    int total = 0;
+    for (size_t i = 0; i < s.size(); i++) {
+        int cnt[26] = {};
+        for (size_t j = i; j < s.size(); j++) {
+            cnt[s[j] - 'a']++;
+            int hi = 0, lo = INT_MAX;
+            for (int c : cnt)
+                if (c) hi = max(hi, c), lo = min(lo, c);
+            total += hi - lo;
+        }
+    }
+    return total;
+}
+--- cpptest
+assert(beautySum("aabcb") == 5);
+--- py
+def beauty_sum(s):
+    total = 0
+    for i in range(len(s)):
+        cnt = {}
+        for c in s[i:]:
+            cnt[c] = cnt.get(c, 0) + 1
+            total += max(cnt.values()) - min(cnt.values())
+    return total
+--- pytest
+assert beauty_sum("aabcb") == 5

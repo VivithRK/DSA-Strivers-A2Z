@@ -11,3 +11,7 @@
 | 7 | [Insert Interval](07-insert-interval/README.md) | 🟡 Medium | [C++](07-insert-interval/solution.cpp) | [Python](07-insert-interval/solution.py) |
 | 8 | [Candy](08-candy/README.md) | 🔴 Hard | [C++](08-candy/solution.cpp) | [Python](08-candy/solution.py) |
 | 9 | [Job Sequencing](09-job-sequencing/README.md) | 🟡 Medium | [C++](09-job-sequencing/solution.cpp) | [Python](09-job-sequencing/solution.py) |
+| 10 | [Fractional Knapsack](10-fractional-knapsack/README.md) | 🟡 Medium | [C++](10-fractional-knapsack/solution.cpp) | [Python](10-fractional-knapsack/solution.py) |
+| 11 | [Valid Parenthesis String](11-valid-parenthesis-string/README.md) | 🟡 Medium | [C++](11-valid-parenthesis-string/solution.cpp) | [Python](11-valid-parenthesis-string/solution.py) |
+| 12 | [Gas Station](12-gas-station/README.md) | 🟡 Medium | [C++](12-gas-station/solution.cpp) | [Python](12-gas-station/solution.py) |
+| 13 | [Shortest Job First](13-shortest-job-first/README.md) | 🟢 Easy | [C++](13-shortest-job-first/solution.cpp) | [Python](13-shortest-job-first/solution.py) |

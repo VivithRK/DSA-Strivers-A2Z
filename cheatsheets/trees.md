@@ -29,7 +29,7 @@
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (9)
+### 🟢 Easy (12)
 
 - [Diameter of a Binary Tree](../08-binary-trees/02-diameter-of-binary-tree/README.md)
 - [Inorder Traversal (Iterative)](../08-binary-trees/03-inorder-traversal/README.md)
@@ -39,9 +39,12 @@
 - [Balanced Binary Tree](../08-binary-trees/07-balanced-binary-tree/README.md)
 - [Same Tree](../08-binary-trees/09-same-tree/README.md)
 - [Symmetric Tree](../08-binary-trees/10-symmetric-tree/README.md)
+- [Root to Leaf Paths](../08-binary-trees/21-root-to-leaf-paths/README.md)
+- [Count Complete Tree Nodes](../08-binary-trees/23-count-complete-tree-nodes/README.md)
 - [Search in a BST](../15-binary-search-trees/01-search-in-bst/README.md)
+- [Two Sum in a BST](../15-binary-search-trees/11-two-sum-bst/README.md)
 
-### 🟡 Medium (14)
+### 🟡 Medium (19)
 
 - [Level Order Traversal](../08-binary-trees/01-level-order-traversal/README.md)
 - [Zigzag Level Order Traversal](../08-binary-trees/11-zigzag-level-order/README.md)
@@ -50,6 +53,9 @@
 - [Maximum Width of a Binary Tree](../08-binary-trees/15-maximum-width/README.md)
 - [Construct Tree from Preorder and Inorder](../08-binary-trees/16-build-tree-pre-in/README.md)
 - [Flatten Binary Tree to Linked List](../08-binary-trees/18-flatten-to-linked-list/README.md)
+- [Top View of a Binary Tree](../08-binary-trees/19-top-view/README.md)
+- [Boundary Traversal](../08-binary-trees/20-boundary-traversal/README.md)
+- [All Nodes Distance K](../08-binary-trees/22-nodes-at-distance-k/README.md)
 - [Insert into a BST](../15-binary-search-trees/02-insert-into-bst/README.md)
 - [Delete Node in a BST](../15-binary-search-trees/03-delete-from-bst/README.md)
 - [Kth Smallest Element in a BST](../15-binary-search-trees/04-kth-smallest-in-bst/README.md)
@@ -57,10 +63,14 @@
 - [Lowest Common Ancestor of a BST](../15-binary-search-trees/06-lca-of-bst/README.md)
 - [Construct BST from Preorder](../15-binary-search-trees/07-bst-from-preorder/README.md)
 - [Recover Binary Search Tree](../15-binary-search-trees/08-recover-bst/README.md)
+- [Floor and Ceil in a BST](../15-binary-search-trees/09-floor-ceil-bst/README.md)
+- [BST Iterator](../15-binary-search-trees/10-bst-iterator/README.md)
 
-### 🔴 Hard (3)
+### 🔴 Hard (5)
 
 - [Binary Tree Maximum Path Sum](../08-binary-trees/08-maximum-path-sum/README.md)
 - [Vertical Order Traversal](../08-binary-trees/12-vertical-order/README.md)
 - [Serialize and Deserialize a Binary Tree](../08-binary-trees/17-serialize-deserialize/README.md)
+- [Morris Inorder Traversal](../08-binary-trees/24-morris-traversal/README.md)
+- [Largest BST in a Binary Tree](../15-binary-search-trees/12-largest-bst-subtree/README.md)
 <!-- /progress -->

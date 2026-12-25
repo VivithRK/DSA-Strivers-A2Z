@@ -599,3 +599,207 @@ def median_two(a, b):
             return max(al, bl) if (n + m) % 2 else (max(al, bl) + min(ar, br)) / 2
 --- pytest
 assert [median_two([1, 3], [2]), median_two([1, 2], [3, 4]), median_two([], [1])] == [2, 2.5, 1]
+=== kth-missing-positive | Kth Missing Positive Number | Easy | https://leetcode.com/problems/kth-missing-positive-number/
+--- problem
+In an increasing list of positive integers, find the kth positive integer that is absent.
+--- approach
+Before index `i`, exactly `a[i] - i - 1` numbers are missing, a count that never decreases. Search for the first index with at least `k` missing. If `i` listed values come before the answer, the answer is `k + i`.
+--- complexity
+Time O(log n), space O(1).
+--- similar
+- Missing Element in Sorted Array (LeetCode 1060)
+--- cpp
+int kthMissing(const vector<int>& a, int k) {
+    int lo = 0, hi = (int)a.size();
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] - mid - 1 >= k) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo + k;
+}
+--- cpptest
+assert(kthMissing({2, 3, 4, 7, 11}, 5) == 9 && kthMissing({1, 2}, 2) == 4);
+--- py
+def kth_missing(a, k):
+    lo, hi = 0, len(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] - mid - 1 >= k:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo + k
+--- pytest
+assert kth_missing([2, 3, 4, 7, 11], 5) == 9 and kth_missing([1, 2], 2) == 4
+=== minimum-days-bouquets | Minimum Days to Make M Bouquets | Medium | https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/
+--- problem
+Flower `i` opens on day `a[i]`. Find the first day on which `m` bouquets of `k` adjacent open flowers exist, or -1.
+--- approach
+Open flowers stay open, so feasibility is monotonic in the day. Binary search it. To check a day, scan while counting consecutive open flowers, and complete a bouquet whenever the count reaches `k`.
+--- complexity
+Time O(n log D) for a day range D, space O(1).
+--- similar
+- Koko Eating Bananas (LeetCode 875)
+--- cpp
+int minDays(const vector<int>& a, int m, int k) {
+    if ((long long)m * k > (long long)a.size()) return -1;
+    int lo = 1, hi = *max_element(a.begin(), a.end());
+    while (lo < hi) {
+        int day = lo + (hi - lo) / 2, made = 0, run = 0;
+        for (int x : a) {
+            run = x <= day ? run + 1 : 0;
+            if (run == k) made++, run = 0;
+        }
+        if (made >= m) hi = day;
+        else lo = day + 1;
+    }
+    return lo;
+}
+--- cpptest
+assert(minDays({1, 10, 3, 10, 2}, 3, 1) == 3 && minDays({1, 10, 3, 10, 2}, 3, 2) == -1);
+--- py
+def min_days(a, m, k):
+    def made(day):
+        total = run = 0
+        for x in a:
+            run = run + 1 if x <= day else 0
+            if run == k:
+                total, run = total + 1, 0
+        return total
+
+    if m * k > len(a):
+        return -1
+    lo, hi = 1, max(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if made(mid) >= m:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+--- pytest
+assert min_days([1, 10, 3, 10, 2], 3, 1) == 3 and min_days([1, 10, 3, 10, 2], 3, 2) == -1
+=== smallest-divisor | Smallest Divisor Given a Threshold | Medium | https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/
+--- problem
+Find the smallest divisor for which the sum of all quotients, each rounded up, is at most a threshold.
+--- approach
+A larger divisor never increases the sum, so search for the first divisor that satisfies the limit, between 1 and the largest value.
+--- complexity
+Time O(n log M) for largest value M, space O(1).
+--- similar
+- Koko Eating Bananas (LeetCode 875)
+--- cpp
+int smallestDivisor(const vector<int>& a, int threshold) {
+    int lo = 1, hi = *max_element(a.begin(), a.end());
+    while (lo < hi) {
+        int d = lo + (hi - lo) / 2;
+        long long sum = 0;
+        for (int x : a) sum += (x - 1) / d + 1;
+        if (sum <= threshold) hi = d;
+        else lo = d + 1;
+    }
+    return lo;
+}
+--- cpptest
+assert(smallestDivisor({1, 2, 5, 9}, 6) == 5);
+--- py
+def smallest_divisor(a, threshold):
+    lo, hi = 1, max(a)
+    while lo < hi:
+        d = (lo + hi) // 2
+        if sum(-(-x // d) for x in a) <= threshold:
+            hi = d
+        else:
+            lo = d + 1
+    return lo
+--- pytest
+assert smallest_divisor([1, 2, 5, 9], 6) == 5
+=== search-rotated-ii | Search in Rotated Sorted Array II | Medium | https://leetcode.com/problems/search-in-rotated-sorted-array-ii/
+--- problem
+Decide whether a target occurs in a rotated sorted array that may contain duplicates.
+--- approach
+Proceed as without duplicates, except when both ends and the middle are equal: then neither half can be recognised as sorted. Shrink both ends by one, which loses nothing because the middle has already been checked.
+--- complexity
+Time O(log n) typically, O(n) with many duplicates. Space O(1).
+--- similar
+- Search in Rotated Sorted Array (LeetCode 33)
+--- cpp
+bool searchRotated2(const vector<int>& a, int t) {
+    int lo = 0, hi = (int)a.size() - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] == t) return true;
+        if (a[lo] == a[mid] && a[mid] == a[hi]) lo++, hi--;
+        else if (a[lo] <= a[mid]) {
+            if (a[lo] <= t && t < a[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {
+            if (a[mid] < t && t <= a[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return false;
+}
+--- cpptest
+assert(searchRotated2({1, 0, 1, 1, 1}, 0) && !searchRotated2({2, 5, 6, 0, 0, 1, 2}, 3));
+--- py
+def search_rotated2(a, t):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == t:
+            return True
+        if a[lo] == a[mid] == a[hi]:
+            lo, hi = lo + 1, hi - 1
+        elif a[lo] <= a[mid]:
+            if a[lo] <= t < a[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        elif a[mid] < t <= a[hi]:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return False
+--- pytest
+assert search_rotated2([1, 0, 1, 1, 1], 0) and not search_rotated2([2, 5, 6, 0, 0, 1, 2], 3)
+=== matrix-median | Median in a Row-wise Sorted Matrix | Hard | https://www.geeksforgeeks.org/problems/median-in-a-row-wise-sorted-matrix1527/1
+--- problem
+Every row is sorted and the number of cells is odd. Find the median of all values.
+--- approach
+Search over **values** rather than positions. The median is the smallest value with more than half of the cells at or below it, and each row's count comes from a binary search.
+--- complexity
+Time O(R log C log V) for a value range V, space O(1).
+--- similar
+- Kth Smallest in a Sorted Matrix (LeetCode 378)
+--- cpp
+int matrixMedian(const vector<vector<int>>& m) {
+    int lo = INT_MAX, hi = INT_MIN, half = (int)(m.size() * m[0].size() / 2);
+    for (auto& r : m) lo = min(lo, r[0]), hi = max(hi, r.back());
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2, count = 0;
+        for (auto& r : m) count += (int)(upper_bound(r.begin(), r.end(), mid) - r.begin());
+        if (count > half) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+--- cpptest
+assert(matrixMedian({{1, 3, 5}, {2, 6, 9}, {3, 6, 9}}) == 5);
+--- py
+from bisect import bisect_right
+
+
+def matrix_median(m):
+    lo, hi = min(r[0] for r in m), max(r[-1] for r in m)
+    half = len(m) * len(m[0]) // 2
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if sum(bisect_right(r, mid) for r in m) > half:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+--- pytest
+assert matrix_median([[1, 3, 5], [2, 6, 9], [3, 6, 9]]) == 5

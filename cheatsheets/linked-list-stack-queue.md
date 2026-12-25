@@ -39,22 +39,27 @@ Store indices rather than values, so widths and distances can be computed.
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (6)
+### 🟢 Easy (8)
 
 - [Reverse a Linked List](../06-linked-list/01-reverse-linked-list/README.md)
 - [Middle of the Linked List](../06-linked-list/03-middle-of-linked-list/README.md)
 - [Palindrome Linked List](../06-linked-list/04-palindrome-linked-list/README.md)
 - [Intersection of Two Linked Lists](../06-linked-list/07-intersection-of-lists/README.md)
+- [Merge Two Sorted Lists](../06-linked-list/11-merge-two-sorted-lists/README.md)
+- [Reverse a Doubly Linked List](../06-linked-list/15-reverse-doubly-linked-list/README.md)
 - [Valid Parentheses](../07-stack-and-queue/01-valid-parentheses/README.md)
 - [Implement Queue using Stacks](../07-stack-and-queue/04-queue-using-stacks/README.md)
 
-### 🟡 Medium (12)
+### 🟡 Medium (19)
 
 - [Find the Start of a Cycle](../06-linked-list/02-linked-list-cycle-start/README.md)
 - [Remove Nth Node From End](../06-linked-list/05-remove-nth-from-end/README.md)
 - [Add Two Numbers](../06-linked-list/06-add-two-numbers/README.md)
 - [Odd Even Linked List](../06-linked-list/08-odd-even-linked-list/README.md)
 - [Copy List with Random Pointer](../06-linked-list/10-copy-list-with-random-pointer/README.md)
+- [Sort List](../06-linked-list/12-sort-list/README.md)
+- [Rotate List](../06-linked-list/13-rotate-list/README.md)
+- [Length of a Loop](../06-linked-list/14-loop-length/README.md)
 - [Next Greater Element](../07-stack-and-queue/02-next-greater-element/README.md)
 - [Min Stack](../07-stack-and-queue/03-min-stack/README.md)
 - [Infix to Postfix](../07-stack-and-queue/05-infix-to-postfix/README.md)
@@ -62,11 +67,17 @@ Store indices rather than values, so widths and distances can be computed.
 - [Asteroid Collision](../07-stack-and-queue/09-asteroid-collision/README.md)
 - [Remove K Digits](../07-stack-and-queue/10-remove-k-digits/README.md)
 - [LRU Cache](../07-stack-and-queue/12-lru-cache/README.md)
+- [Evaluate Reverse Polish Notation](../07-stack-and-queue/13-evaluate-postfix/README.md)
+- [Next Greater Element II](../07-stack-and-queue/14-next-greater-element-ii/README.md)
+- [Online Stock Span](../07-stack-and-queue/15-stock-span/README.md)
+- [The Celebrity Problem](../07-stack-and-queue/16-celebrity-problem/README.md)
 
-### 🔴 Hard (4)
+### 🔴 Hard (6)
 
 - [Reverse Nodes in k-Group](../06-linked-list/09-reverse-k-group/README.md)
 - [Trapping Rain Water](../07-stack-and-queue/06-trapping-rain-water/README.md)
 - [Largest Rectangle in Histogram](../07-stack-and-queue/07-largest-rectangle-in-histogram/README.md)
 - [Sliding Window Maximum](../07-stack-and-queue/11-sliding-window-maximum/README.md)
+- [Maximal Rectangle](../07-stack-and-queue/17-maximal-rectangle/README.md)
+- [LFU Cache](../07-stack-and-queue/18-lfu-cache/README.md)
 <!-- /progress -->

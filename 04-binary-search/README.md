@@ -17,3 +17,8 @@
 | 13 | [Search a 2D Matrix](13-search-2d-matrix/README.md) | 🟡 Medium | [C++](13-search-2d-matrix/solution.cpp) | [Python](13-search-2d-matrix/solution.py) |
 | 14 | [Search a 2D Matrix II](14-search-2d-matrix-ii/README.md) | 🟡 Medium | [C++](14-search-2d-matrix-ii/solution.cpp) | [Python](14-search-2d-matrix-ii/solution.py) |
 | 15 | [Median of Two Sorted Arrays](15-median-of-two-sorted-arrays/README.md) | 🔴 Hard | [C++](15-median-of-two-sorted-arrays/solution.cpp) | [Python](15-median-of-two-sorted-arrays/solution.py) |
+| 16 | [Kth Missing Positive Number](16-kth-missing-positive/README.md) | 🟢 Easy | [C++](16-kth-missing-positive/solution.cpp) | [Python](16-kth-missing-positive/solution.py) |
+| 17 | [Minimum Days to Make M Bouquets](17-minimum-days-bouquets/README.md) | 🟡 Medium | [C++](17-minimum-days-bouquets/solution.cpp) | [Python](17-minimum-days-bouquets/solution.py) |
+| 18 | [Smallest Divisor Given a Threshold](18-smallest-divisor/README.md) | 🟡 Medium | [C++](18-smallest-divisor/solution.cpp) | [Python](18-smallest-divisor/solution.py) |
+| 19 | [Search in Rotated Sorted Array II](19-search-rotated-ii/README.md) | 🟡 Medium | [C++](19-search-rotated-ii/solution.cpp) | [Python](19-search-rotated-ii/solution.py) |
+| 20 | [Median in a Row-wise Sorted Matrix](20-matrix-median/README.md) | 🔴 Hard | [C++](20-matrix-median/solution.cpp) | [Python](20-matrix-median/solution.py) |

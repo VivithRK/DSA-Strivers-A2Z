@@ -170,3 +170,112 @@ def distinct_substrings(s):
     return count
 --- pytest
 assert distinct_substrings("abab") == 7 and distinct_substrings("aaa") == 3
+=== trie-with-counts | Trie with Counts and Deletion | Medium | https://leetcode.com/problems/implement-trie-ii-prefix-tree/
+--- problem
+Support inserting and erasing words, counting copies of a word, and counting words with a given prefix.
+--- approach
+Give each node two counters: words passing through it, and words ending there. Inserting raises them along the path and erasing lowers them. Both queries then only need to walk to a node.
+--- complexity
+O(length) per operation, space O(total letters).
+--- similar
+- Implement Trie (LeetCode 208)
+--- cpp
+class CountTrie {
+    struct Node { map<char, Node> next; int pass = 0, end = 0; };
+    Node root;
+
+    void change(const string& s, int d) {
+        Node* n = &root;
+        for (char c : s) n = &n->next[c], n->pass += d;
+        n->end += d;
+    }
+    const Node* walk(const string& s) const {
+        const Node* n = &root;
+        for (char c : s) {
+            auto it = n->next.find(c);
+            if (it == n->next.end()) return nullptr;
+            n = &it->second;
+        }
+        return n;
+    }
+public:
+    void insert(const string& s) { change(s, 1); }
+    void erase(const string& s) { if (countWord(s)) change(s, -1); }
+    int countWord(const string& s) const { auto n = walk(s); return n ? n->end : 0; }
+    int countPrefix(const string& s) const { auto n = walk(s); return n ? n->pass : 0; }
+};
+--- cpptest
+CountTrie t;
+t.insert("app"), t.insert("app"), t.insert("apple");
+assert(t.countWord("app") == 2 && t.countPrefix("ap") == 3);
+t.erase("app"), t.erase("nothing");
+assert(t.countWord("app") == 1 && t.countPrefix("app") == 2);
+--- py
+from collections import Counter
+
+
+class CountTrie:
+    """A map keyed by prefix plays the role of the trie's nodes."""
+
+    def __init__(self):
+        self.passing, self.ending = Counter(), Counter()
+
+    def _change(self, s, d):
+        for i in range(1, len(s) + 1):
+            self.passing[s[:i]] += d
+        self.ending[s] += d
+
+    def insert(self, s):
+        self._change(s, 1)
+
+    def erase(self, s):
+        if self.ending[s]:
+            self._change(s, -1)
+
+    def count_word(self, s):
+        return self.ending[s]
+
+    def count_prefix(self, s):
+        return self.passing[s]
+--- pytest
+t = CountTrie()
+for w in ("app", "app", "apple"):
+    t.insert(w)
+assert t.count_word("app") == 2 and t.count_prefix("ap") == 3
+t.erase("app")
+t.erase("nothing")
+assert t.count_word("app") == 1 and t.count_prefix("app") == 2
+=== longest-word-all-prefixes | Longest Word with All Prefixes | Medium | https://leetcode.com/problems/longest-word-in-dictionary/
+--- problem
+Find the longest listed word whose every prefix is also listed, choosing the alphabetically first on ties.
+--- approach
+Sort the words, so prefixes come before longer words. A word qualifies if it has one letter or if dropping its last letter leaves a qualifying word. Replacing the best only by a strictly longer word handles ties.
+--- complexity
+Time O(total letters x log n), space O(total letters). A trie does the same without sorting.
+--- similar
+- Implement Trie (LeetCode 208)
+--- cpp
+string longestBuildable(vector<string> words) {
+    sort(words.begin(), words.end());
+    unordered_set<string> good{""};
+    string best;
+    for (auto& w : words) {
+        if (!good.count(w.substr(0, w.size() - 1))) continue;
+        good.insert(w);
+        if (w.size() > best.size()) best = w;
+    }
+    return best;
+}
+--- cpptest
+assert(longestBuildable({"a", "banana", "app", "appl", "ap", "apply", "apple"}) == "apple");
+--- py
+def longest_buildable(words):
+    good, best = {""}, ""
+    for w in sorted(words):
+        if w[:-1] in good:
+            good.add(w)
+            if len(w) > len(best):
+                best = w
+    return best
+--- pytest
+assert longest_buildable(["a", "banana", "app", "appl", "ap", "apply", "apple"]) == "apple"

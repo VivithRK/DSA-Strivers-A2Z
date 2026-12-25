@@ -533,3 +533,284 @@ c.put(2, 2)
 assert c.get(1) == 1
 c.put(3, 3)
 assert c.get(2) == -1 and c.get(1) == 1 and c.get(3) == 3
+=== evaluate-postfix | Evaluate Reverse Polish Notation | Medium | https://leetcode.com/problems/evaluate-reverse-polish-notation/
+--- problem
+Evaluate a postfix expression of integers and `+ - * /`, with division truncating toward zero.
+--- approach
+Push numbers. An operator takes the top two values, where the first one popped is the **right** operand, and pushes the result.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Infix to Postfix
+- Basic Calculator II (LeetCode 227)
+--- cpp
+int evalPostfix(const vector<string>& tokens) {
+    vector<long long> st;
+    for (auto& t : tokens) {
+        if (t.size() > 1 || isdigit((unsigned char)t[0])) {
+            st.push_back(stoi(t));
+            continue;
+        }
+        long long b = st.back();
+        st.pop_back();
+        long long& a = st.back();
+        a = t == "+" ? a + b : t == "-" ? a - b : t == "*" ? a * b : a / b;
+    }
+    return (int)st[0];
+}
+--- cpptest
+assert(evalPostfix({"4", "13", "5", "/", "+"}) == 6 && evalPostfix({"-7", "2", "/"}) == -3);
+--- py
+def eval_postfix(tokens):
+    ops = {"+": lambda a, b: a + b, "-": lambda a, b: a - b,
+           "*": lambda a, b: a * b, "/": lambda a, b: int(a / b)}
+    st = []
+    for t in tokens:
+        if t in ops:
+            b, a = st.pop(), st.pop()
+            st.append(ops[t](a, b))
+        else:
+            st.append(int(t))
+    return st[0]
+--- pytest
+assert eval_postfix(["4", "13", "5", "/", "+"]) == 6 and eval_postfix(["-7", "2", "/"]) == -3
+=== next-greater-element-ii | Next Greater Element II | Medium | https://leetcode.com/problems/next-greater-element-ii/
+--- problem
+In a circular array, find the next larger value after each element, or -1.
+--- approach
+Go through the array twice using `i % n`, as if a copy followed it. The second pass answers elements whose larger value lies before them. Push indices only during the first pass.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Next Greater Element
+--- cpp
+vector<int> nextGreaterCircular(const vector<int>& a) {
+    int n = (int)a.size();
+    vector<int> out(n, -1), st;
+    for (int i = 0; i < 2 * n; i++) {
+        while (!st.empty() && a[st.back()] < a[i % n]) out[st.back()] = a[i % n], st.pop_back();
+        if (i < n) st.push_back(i);
+    }
+    return out;
+}
+--- cpptest
+assert((nextGreaterCircular({1, 2, 1}) == vector<int>{2, -1, 2}));
+--- py
+def next_greater_circular(a):
+    n = len(a)
+    out, st = [-1] * n, []
+    for i in range(2 * n):
+        while st and a[st[-1]] < a[i % n]:
+            out[st.pop()] = a[i % n]
+        if i < n:
+            st.append(i)
+    return out
+--- pytest
+assert next_greater_circular([1, 2, 1]) == [2, -1, 2]
+=== stock-span | Online Stock Span | Medium | https://leetcode.com/problems/online-stock-span/
+--- problem
+For each new price, report how many consecutive days up to today had a price no higher than today's.
+--- approach
+Keep a stack of `(price, span)` with decreasing prices. A new price absorbs every entry not above it by adding their spans. Those entries can never matter again.
+--- complexity
+Amortized O(1) per price, space O(n).
+--- similar
+- Previous Greater Element
+- Daily Temperatures (LeetCode 739)
+--- cpp
+class StockSpanner {
+    vector<pair<int, int>> st;
+public:
+    int next(int price) {
+        int span = 1;
+        while (!st.empty() && st.back().first <= price) span += st.back().second, st.pop_back();
+        st.push_back({price, span});
+        return span;
+    }
+};
+--- cpptest
+StockSpanner s;
+vector<int> out;
+for (int p : {100, 80, 60, 70, 60, 75, 85}) out.push_back(s.next(p));
+assert((out == vector<int>{1, 1, 1, 2, 1, 4, 6}));
+--- py
+class StockSpanner:
+    def __init__(self):
+        self.st = []
+
+    def next(self, price):
+        span = 1
+        while self.st and self.st[-1][0] <= price:
+            span += self.st.pop()[1]
+        self.st.append((price, span))
+        return span
+--- pytest
+s = StockSpanner()
+assert [s.next(p) for p in (100, 80, 60, 70, 60, 75, 85)] == [1, 1, 1, 2, 1, 4, 6]
+=== celebrity-problem | The Celebrity Problem | Medium | https://www.geeksforgeeks.org/problems/the-celebrity-problem/1
+--- problem
+A celebrity knows nobody else and is known by everyone. Given a "knows" matrix, return their index or -1.
+--- approach
+Each question rules someone out: if `a` knows `b`, then `a` is not a celebrity; otherwise `b` is not. One scan leaves a single candidate, who must then be checked against everyone.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Find the Town Judge (LeetCode 997)
+--- cpp
+int celebrity(const vector<vector<int>>& knows) {
+    int n = (int)knows.size(), c = 0;
+    for (int i = 1; i < n; i++)
+        if (knows[c][i]) c = i;
+    for (int i = 0; i < n; i++)
+        if (i != c && (knows[c][i] || !knows[i][c])) return -1;
+    return c;
+}
+--- cpptest
+assert(celebrity({{0, 1, 0}, {0, 0, 0}, {0, 1, 0}}) == 1 && celebrity({{0, 1}, {1, 0}}) == -1);
+--- py
+def celebrity(knows):
+    n, c = len(knows), 0
+    for i in range(1, n):
+        if knows[c][i]:
+            c = i
+    ok = all(i == c or (knows[i][c] and not knows[c][i]) for i in range(n))
+    return c if ok else -1
+--- pytest
+assert celebrity([[0, 1, 0], [0, 0, 0], [0, 1, 0]]) == 1 and celebrity([[0, 1], [1, 0]]) == -1
+=== maximal-rectangle | Maximal Rectangle | Hard | https://leetcode.com/problems/maximal-rectangle/
+--- problem
+Find the area of the largest rectangle of 1s in a binary grid.
+--- approach
+For each row, let the height of a column be the number of consecutive 1s ending there. Any rectangle with its base on this row is a rectangle in that histogram, so solve Largest Rectangle in Histogram once per row.
+--- complexity
+Time O(rows x cols), space O(cols).
+--- similar
+- Largest Rectangle in Histogram (LeetCode 84)
+- Maximal Square (LeetCode 221)
+--- cpp
+int maximalRectangle(const vector<string>& g) {
+    int C = (int)g[0].size(), best = 0;
+    vector<int> h(C + 1);
+    for (auto& row : g) {
+        vector<int> st;
+        for (int c = 0; c <= C; c++) {
+            if (c < C) h[c] = row[c] == '1' ? h[c] + 1 : 0;
+            while (!st.empty() && h[st.back()] >= h[c]) {
+                int height = h[st.back()];
+                st.pop_back();
+                best = max(best, height * (c - (st.empty() ? 0 : st.back() + 1)));
+            }
+            st.push_back(c);
+        }
+    }
+    return best;
+}
+--- cpptest
+assert(maximalRectangle({"10100", "10111", "11111", "10010"}) == 6 && maximalRectangle({"0"}) == 0);
+--- py
+def maximal_rectangle(g):
+    h, best = [0] * (len(g[0]) + 1), 0
+    for row in g:
+        for c, x in enumerate(row):
+            h[c] = h[c] + 1 if x == "1" else 0
+        st = []
+        for c, x in enumerate(h):
+            while st and h[st[-1]] >= x:
+                height = h[st.pop()]
+                best = max(best, height * (c - (st[-1] + 1 if st else 0)))
+            st.append(c)
+    return best
+--- pytest
+assert maximal_rectangle(["10100", "10111", "11111", "10010"]) == 6 and maximal_rectangle(["0"]) == 0
+=== lfu-cache | LFU Cache | Hard | https://leetcode.com/problems/lfu-cache/
+--- problem
+Design a fixed-size cache that evicts the least frequently used key, breaking ties by least recent use, in constant time.
+--- approach
+Keep one recency-ordered list per use count. Accessing a key moves it to the list for the next count. Track the smallest count: it goes up only when its list empties because of a move, and returns to 1 whenever a key is added.
+--- complexity
+O(1) average per operation, space O(capacity).
+--- similar
+- LRU Cache (LeetCode 146)
+--- cpp
+class LFUCache {
+    struct Entry { int value, count; list<int>::iterator it; };
+    int cap, low = 0;
+    unordered_map<int, Entry> data;
+    unordered_map<int, list<int>> byCount;
+
+    void touch(int key) {
+        Entry& e = data[key];
+        byCount[e.count].erase(e.it);
+        if (byCount[e.count].empty() && low == e.count) low++;
+        byCount[++e.count].push_back(key);
+        e.it = prev(byCount[e.count].end());
+    }
+public:
+    explicit LFUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        if (!data.count(key)) return -1;
+        touch(key);
+        return data[key].value;
+    }
+    void put(int key, int value) {
+        if (cap <= 0) return;
+        if (data.count(key)) {
+            data[key].value = value;
+            touch(key);
+            return;
+        }
+        if ((int)data.size() == cap) data.erase(byCount[low].front()), byCount[low].pop_front();
+        low = 1;
+        byCount[1].push_back(key);
+        data[key] = {value, 1, prev(byCount[1].end())};
+    }
+};
+--- cpptest
+LFUCache c(2);
+c.put(1, 1), c.put(2, 2);
+assert(c.get(1) == 1);
+c.put(3, 3);
+assert(c.get(2) == -1 && c.get(3) == 3);
+c.put(4, 4);
+assert(c.get(1) == -1 && c.get(3) == 3 && c.get(4) == 4);
+--- py
+from collections import OrderedDict, defaultdict
+
+
+class LFUCache:
+    def __init__(self, capacity):
+        self.cap, self.low = capacity, 0
+        self.count, self.groups = {}, defaultdict(OrderedDict)
+
+    def _touch(self, key, value=None):
+        c = self.count[key]
+        old = self.groups[c].pop(key)
+        if not self.groups[c] and self.low == c:
+            self.low += 1
+        self.count[key] = c + 1
+        self.groups[c + 1][key] = old if value is None else value
+        return self.groups[c + 1][key]
+
+    def get(self, key):
+        return self._touch(key) if key in self.count else -1
+
+    def put(self, key, value):
+        if self.cap <= 0:
+            return
+        if key in self.count:
+            self._touch(key, value)
+            return
+        if len(self.count) == self.cap:
+            old, _ = self.groups[self.low].popitem(last=False)
+            del self.count[old]
+        self.low = self.count[key] = 1
+        self.groups[1][key] = value
+--- pytest
+c = LFUCache(2)
+c.put(1, 1)
+c.put(2, 2)
+assert c.get(1) == 1
+c.put(3, 3)
+assert c.get(2) == -1 and c.get(3) == 3
+c.put(4, 4)
+assert [c.get(k) for k in (1, 3, 4)] == [-1, 3, 4]

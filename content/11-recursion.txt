@@ -578,3 +578,266 @@ def solve_sudoku(g):
 g = [list(r) for r in ["1...5678.", "45678.123", "78.123456", "23.567891", "5678.1234", "891234.67", "345.78912", "6789.2345", "91234567."]]
 assert solve_sudoku(g)
 assert all(set(line) == set("123456789") for line in g + [list(c) for c in zip(*g)])
+=== combination-sum-iii | Combination Sum III | Medium | https://leetcode.com/problems/combination-sum-iii/
+--- problem
+List the sets of `k` different digits from 1 to 9 that sum to `n`.
+--- approach
+Choose digits in increasing order so each set appears once, recursing from the next digit. Stop when enough digits are chosen or the next digit is larger than what remains.
+--- complexity
+At most the 512 subsets of nine digits, so effectively constant.
+--- similar
+- Combination Sum (LeetCode 39)
+--- cpp
+void walk(int start, int k, int n, vector<int>& cur, vector<vector<int>>& out) {
+    if (k == 0) {
+        if (n == 0) out.push_back(cur);
+        return;
+    }
+    for (int d = start; d <= min(9, n); d++) {
+        cur.push_back(d);
+        walk(d + 1, k - 1, n - d, cur, out);
+        cur.pop_back();
+    }
+}
+
+vector<vector<int>> combinationSum3(int k, int n) {
+    vector<vector<int>> out;
+    vector<int> cur;
+    walk(1, k, n, cur, out);
+    return out;
+}
+--- cpptest
+assert((combinationSum3(3, 9) == vector<vector<int>>{{1, 2, 6}, {1, 3, 5}, {2, 3, 4}}));
+--- py
+from itertools import combinations
+
+
+def combination_sum3(k, n):
+    return [list(c) for c in combinations(range(1, 10), k) if sum(c) == n]
+--- pytest
+assert combination_sum3(3, 9) == [[1, 2, 6], [1, 3, 5], [2, 3, 4]]
+=== permutation-sequence | Permutation Sequence | Hard | https://leetcode.com/problems/permutation-sequence/
+--- problem
+Return the kth permutation of 1..n in ascending order, counting from 1.
+--- approach
+Each choice of first digit covers `(n - 1)!` permutations. So with a zero-based `k`, the first digit is number `k / (n - 1)!` among those left, and the remainder gives the position in the smaller problem.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Next Permutation (LeetCode 31)
+--- cpp
+string kthPermutation(int n, int k) {
+    string digits, out;
+    int f = 1;
+    for (int i = 1; i <= n; i++) digits += char('0' + i), f *= i;
+    k--;
+    for (int left = n; left > 0; left--) {
+        f /= left;
+        out += digits[k / f];
+        digits.erase(k / f, 1);
+        k %= f;
+    }
+    return out;
+}
+--- cpptest
+assert(kthPermutation(3, 3) == "213" && kthPermutation(4, 9) == "2314" && kthPermutation(1, 1) == "1");
+--- py
+from math import factorial
+
+
+def kth_permutation(n, k):
+    digits, out = [str(i) for i in range(1, n + 1)], []
+    k -= 1
+    while digits:
+        i, k = divmod(k, factorial(len(digits) - 1))
+        out.append(digits.pop(i))
+    return "".join(out)
+--- pytest
+assert [kth_permutation(3, 3), kth_permutation(4, 9), kth_permutation(1, 1)] == ["213", "2314", "1"]
+=== rat-in-a-maze | Rat in a Maze | Medium | https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1
+--- problem
+List all routes from the top-left to the bottom-right of a square grid through cells marked 1, as strings of D, L, R, U in alphabetical order.
+--- approach
+Mark each cell while it is on the current route and unmark it on return, so routes never cross themselves but different routes may share cells. Trying directions alphabetically yields sorted output.
+--- complexity
+Exponential in the number of cells, recursion depth O(cells).
+--- similar
+- Word Search (LeetCode 79)
+- Unique Paths III (LeetCode 980)
+--- cpp
+void roam(vector<vector<int>>& m, int r, int c, string& path, vector<string>& out) {
+    int n = (int)m.size();
+    if (r < 0 || c < 0 || r >= n || c >= n || !m[r][c]) return;
+    if (r == n - 1 && c == n - 1) return out.push_back(path);
+    m[r][c] = 0;
+    const int dr[] = {1, 0, 0, -1}, dc[] = {0, -1, 1, 0};
+    for (int k = 0; k < 4; k++) {
+        path += "DLRU"[k];
+        roam(m, r + dr[k], c + dc[k], path, out);
+        path.pop_back();
+    }
+    m[r][c] = 1;
+}
+--- cpptest
+vector<vector<int>> m{{1, 0, 0, 0}, {1, 1, 0, 1}, {1, 1, 0, 0}, {0, 1, 1, 1}};
+string path;
+vector<string> out;
+roam(m, 0, 0, path, out);
+assert((out == vector<string>{"DDRDRR", "DRDDRR"}));
+--- py
+def maze_paths(m):
+    n, out = len(m), []
+
+    def roam(r, c, path):
+        if not (0 <= r < n and 0 <= c < n and m[r][c]):
+            return
+        if r == c == n - 1:
+            out.append(path)
+            return
+        m[r][c] = 0
+        for d, dr, dc in (("D", 1, 0), ("L", 0, -1), ("R", 0, 1), ("U", -1, 0)):
+            roam(r + dr, c + dc, path + d)
+        m[r][c] = 1
+
+    roam(0, 0, "")
+    return out
+--- pytest
+assert maze_paths([[1, 0, 0, 0], [1, 1, 0, 1], [1, 1, 0, 0], [0, 1, 1, 1]]) == ["DDRDRR", "DRDDRR"]
+=== m-coloring | M-Coloring Problem | Medium | https://www.geeksforgeeks.org/problems/m-coloring-problem-1587115620/1
+--- problem
+Decide whether a graph's nodes can be coloured with `m` colours so that no edge joins equal colours.
+--- approach
+Colour nodes one at a time. For each, try every colour not used by a neighbour already coloured, recurse, and backtrack on failure. For `m = 2` a bipartite check is much faster.
+--- complexity
+Time O(m^n) in the worst case, recursion depth O(n).
+--- similar
+- Is Graph Bipartite? (LeetCode 785)
+--- cpp
+bool colorFrom(int u, const vector<vector<int>>& adj, int m, vector<int>& color) {
+    if (u == (int)adj.size()) return true;
+    for (int c = 1; c <= m; c++) {
+        bool ok = none_of(adj[u].begin(), adj[u].end(), [&](int v) { return color[v] == c; });
+        if (!ok) continue;
+        color[u] = c;
+        if (colorFrom(u + 1, adj, m, color)) return true;
+        color[u] = 0;
+    }
+    return false;
+}
+--- cpptest
+vector<vector<int>> g{{1, 2}, {0, 2}, {0, 1}};
+vector<int> a(3), b(3);
+assert(colorFrom(0, g, 3, a) && !colorFrom(0, g, 2, b));
+--- py
+def colorable(adj, m):
+    color = [0] * len(adj)
+
+    def place(u):
+        if u == len(adj):
+            return True
+        for c in set(range(1, m + 1)) - {color[v] for v in adj[u]}:
+            color[u] = c
+            if place(u + 1):
+                return True
+        color[u] = 0
+        return False
+
+    return place(0)
+--- pytest
+g = [[1, 2], [0, 2], [0, 1]]
+assert colorable(g, 3) and not colorable(g, 2)
+=== word-break | Word Break | Medium | https://leetcode.com/problems/word-break/
+--- problem
+Decide whether a string can be split into words from a dictionary, reusing words freely.
+--- approach
+Plain recursion revisits the same suffixes, so remember results by position. A prefix of length `i` can be split if some shorter splittable prefix `j` is followed by a dictionary word `s[j..i)`.
+--- complexity
+Time O(n^2 L) for word length up to L with a hash set, space O(n).
+--- similar
+- Word Break II (LeetCode 140)
+- Palindrome Partitioning (LeetCode 131)
+--- cpp
+bool wordBreak(const string& s, const vector<string>& words) {
+    unordered_set<string> dict(words.begin(), words.end());
+    vector<char> ok(s.size() + 1);
+    ok[0] = 1;
+    for (size_t i = 1; i <= s.size(); i++)
+        for (size_t j = 0; j < i && !ok[i]; j++) ok[i] = ok[j] && dict.count(s.substr(j, i - j));
+    return ok.back();
+}
+--- cpptest
+assert(wordBreak("applepenapple", {"apple", "pen"}) && !wordBreak("catsandog", {"cats", "dog", "sand", "and", "cat"}));
+--- py
+def word_break(s, words):
+    ok = [True] + [False] * len(s)
+    for i in range(1, len(s) + 1):
+        ok[i] = any(s.endswith(w, 0, i) and len(w) <= i and ok[i - len(w)] for w in words)
+    return ok[-1]
+--- pytest
+assert word_break("applepenapple", ["apple", "pen"])
+assert not word_break("catsandog", ["cats", "dog", "sand", "and", "cat"])
+=== expression-add-operators | Expression Add Operators | Hard | https://leetcode.com/problems/expression-add-operators/
+--- problem
+Insert `+`, `-` or `*` between digits so the expression equals a target, and list all such expressions.
+--- approach
+Carry the running value and the last signed term. Multiplication binds tighter, so undo the last term and add it back multiplied: `value - last + last * x`. A number with several digits may not start with 0.
+--- complexity
+Time O(n 4^n), recursion depth O(n).
+--- similar
+- Target Sum (LeetCode 494)
+--- cpp
+void extend(const string& s, size_t i, long long value, long long last, long long target,
+            const string& expr, vector<string>& out) {
+    if (i == s.size()) {
+        if (value == target) out.push_back(expr);
+        return;
+    }
+    for (size_t j = i + 1; j <= s.size(); j++) {
+        if (j > i + 1 && s[i] == '0') break;
+        string t = s.substr(i, j - i);
+        long long x = stoll(t);
+        if (i == 0) {
+            extend(s, j, x, x, target, t, out);
+        } else {
+            extend(s, j, value + x, x, target, expr + "+" + t, out);
+            extend(s, j, value - x, -x, target, expr + "-" + t, out);
+            extend(s, j, value - last + last * x, last * x, target, expr + "*" + t, out);
+        }
+    }
+}
+
+vector<string> addOperators(const string& s, int target) {
+    vector<string> out;
+    extend(s, 0, 0, 0, target, "", out);
+    sort(out.begin(), out.end());
+    return out;
+}
+--- cpptest
+assert((addOperators("123", 6) == vector<string>{"1*2*3", "1+2+3"}));
+assert((addOperators("105", 5) == vector<string>{"1*0+5", "10-5"}));
+--- py
+def add_operators(s, target):
+    out = []
+
+    def extend(i, value, last, expr):
+        if i == len(s):
+            if value == target:
+                out.append(expr)
+            return
+        for j in range(i + 1, len(s) + 1):
+            if j > i + 1 and s[i] == "0":
+                break
+            t = s[i:j]
+            x = int(t)
+            if i == 0:
+                extend(j, x, x, t)
+            else:
+                extend(j, value + x, x, f"{expr}+{t}")
+                extend(j, value - x, -x, f"{expr}-{t}")
+                extend(j, value - last + last * x, last * x, f"{expr}*{t}")
+
+    extend(0, 0, 0, "")
+    return sorted(out)
+--- pytest
+assert add_operators("123", 6) == ["1*2*3", "1+2+3"]
+assert add_operators("105", 5) == ["1*0+5", "10-5"]

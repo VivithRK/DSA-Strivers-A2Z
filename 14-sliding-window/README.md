@@ -10,3 +10,5 @@
 | 6 | [Substrings Containing All Three Characters](06-substrings-with-all-three/README.md) | 🟡 Medium | [C++](06-substrings-with-all-three/solution.cpp) | [Python](06-substrings-with-all-three/solution.py) |
 | 7 | [Maximum Points from Cards](07-maximum-points-from-cards/README.md) | 🟡 Medium | [C++](07-maximum-points-from-cards/solution.cpp) | [Python](07-maximum-points-from-cards/solution.py) |
 | 8 | [Minimum Window Substring](08-minimum-window-substring/README.md) | 🔴 Hard | [C++](08-minimum-window-substring/solution.cpp) | [Python](08-minimum-window-substring/solution.py) |
+| 9 | [Fruit Into Baskets](09-fruit-into-baskets/README.md) | 🟡 Medium | [C++](09-fruit-into-baskets/solution.cpp) | [Python](09-fruit-into-baskets/solution.py) |
+| 10 | [Count Number of Nice Subarrays](10-nice-subarrays/README.md) | 🟡 Medium | [C++](10-nice-subarrays/solution.cpp) | [Python](10-nice-subarrays/solution.py) |

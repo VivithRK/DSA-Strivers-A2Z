@@ -14,3 +14,9 @@
 | 10 | [Remove K Digits](10-remove-k-digits/README.md) | 🟡 Medium | [C++](10-remove-k-digits/solution.cpp) | [Python](10-remove-k-digits/solution.py) |
 | 11 | [Sliding Window Maximum](11-sliding-window-maximum/README.md) | 🔴 Hard | [C++](11-sliding-window-maximum/solution.cpp) | [Python](11-sliding-window-maximum/solution.py) |
 | 12 | [LRU Cache](12-lru-cache/README.md) | 🟡 Medium | [C++](12-lru-cache/solution.cpp) | [Python](12-lru-cache/solution.py) |
+| 13 | [Evaluate Reverse Polish Notation](13-evaluate-postfix/README.md) | 🟡 Medium | [C++](13-evaluate-postfix/solution.cpp) | [Python](13-evaluate-postfix/solution.py) |
+| 14 | [Next Greater Element II](14-next-greater-element-ii/README.md) | 🟡 Medium | [C++](14-next-greater-element-ii/solution.cpp) | [Python](14-next-greater-element-ii/solution.py) |
+| 15 | [Online Stock Span](15-stock-span/README.md) | 🟡 Medium | [C++](15-stock-span/solution.cpp) | [Python](15-stock-span/solution.py) |
+| 16 | [The Celebrity Problem](16-celebrity-problem/README.md) | 🟡 Medium | [C++](16-celebrity-problem/solution.cpp) | [Python](16-celebrity-problem/solution.py) |
+| 17 | [Maximal Rectangle](17-maximal-rectangle/README.md) | 🔴 Hard | [C++](17-maximal-rectangle/solution.cpp) | [Python](17-maximal-rectangle/solution.py) |
+| 18 | [LFU Cache](18-lfu-cache/README.md) | 🔴 Hard | [C++](18-lfu-cache/solution.cpp) | [Python](18-lfu-cache/solution.py) |

@@ -257,3 +257,138 @@ m.add(1)
 assert m.median() == 3
 m.add(2)
 assert m.median() == 2
+=== kth-largest-in-stream | Kth Largest Element in a Stream | Easy | https://leetcode.com/problems/kth-largest-element-in-a-stream/
+--- problem
+After each new number, report the kth largest so far. At least `k - 1` numbers are given at the start.
+--- approach
+Only the `k` largest values can ever matter. Hold them in a min heap, whose top is the kth largest. Smaller values are discarded for good.
+--- complexity
+O(log k) per number, space O(k).
+--- similar
+- Kth Largest Element (LeetCode 215)
+--- cpp
+class KthLargest {
+    size_t k;
+    priority_queue<int, vector<int>, greater<int>> pq;
+public:
+    KthLargest(int k, const vector<int>& a) : k(k) { for (int x : a) add(x); }
+    int add(int x) {
+        pq.push(x);
+        if (pq.size() > k) pq.pop();
+        return pq.top();
+    }
+};
+--- cpptest
+KthLargest s(3, {4, 5, 8, 2});
+assert(s.add(3) == 4 && s.add(5) == 5 && s.add(10) == 5 && s.add(9) == 8);
+--- py
+import heapq
+
+
+class KthLargest:
+    def __init__(self, k, a):
+        self.k, self.h = k, []
+        for x in a:
+            self.add(x)
+
+    def add(self, x):
+        heapq.heappush(self.h, x)
+        if len(self.h) > self.k:
+            heapq.heappop(self.h)
+        return self.h[0]
+--- pytest
+s = KthLargest(3, [4, 5, 8, 2])
+assert [s.add(x) for x in (3, 5, 10, 9)] == [4, 5, 5, 8]
+=== hand-of-straights | Hand of Straights | Medium | https://leetcode.com/problems/hand-of-straights/
+--- problem
+Decide whether cards can be divided into groups of `k` consecutive values.
+--- approach
+The smallest remaining card has no choice: it must start a group. Go through values in ascending order, and if a value has `c` copies left, remove `c` from each of the next `k` values. Failing to do so means it is impossible.
+--- complexity
+Time O(n log n + n k), space O(n).
+--- similar
+- Split Array into Consecutive Subsequences (LeetCode 659)
+--- cpp
+bool straights(const vector<int>& hand, int k) {
+    map<int, int> cnt;
+    for (int x : hand) cnt[x]++;
+    for (auto [x, c] : map<int, int>(cnt)) {
+        c = cnt[x];
+        if (!c) continue;
+        for (int y = x; y < x + k; y++)
+            if ((cnt[y] -= c) < 0) return false;
+    }
+    return true;
+}
+--- cpptest
+assert(straights({1, 2, 3, 6, 2, 3, 4, 7, 8}, 3) && !straights({1, 2, 3, 4, 5}, 4));
+--- py
+from collections import Counter
+
+
+def straights(hand, k):
+    cnt = Counter(hand)
+    for x in sorted(cnt):
+        c = cnt[x]
+        if c:
+            for y in range(x, x + k):
+                if cnt[y] < c:
+                    return False
+                cnt[y] -= c
+    return True
+--- pytest
+assert straights([1, 2, 3, 6, 2, 3, 4, 7, 8], 3) and not straights([1, 2, 3, 4, 5], 4)
+=== heap-sort | Heap Sort | Medium | https://www.geeksforgeeks.org/problems/heap-sort/1
+--- problem
+Sort an array in place using a heap.
+--- approach
+Turn the array into a max heap by sifting down from the last parent to the root, which takes only linear time. Then repeatedly swap the maximum to the end, shrink the heap and sift the new root down.
+--- complexity
+Time O(n log n), space O(1). Not stable.
+--- similar
+- Implement a Min Heap
+- Selection Sort
+--- cpp
+void siftDown(vector<int>& a, int i, int n) {
+    while (true) {
+        int m = i;
+        for (int c : {2 * i + 1, 2 * i + 2})
+            if (c < n && a[c] > a[m]) m = c;
+        if (m == i) return;
+        swap(a[i], a[m]);
+        i = m;
+    }
+}
+
+void heapSort(vector<int>& a) {
+    int n = (int)a.size();
+    for (int i = n / 2 - 1; i >= 0; i--) siftDown(a, i, n);
+    for (int end = n - 1; end > 0; end--) {
+        swap(a[0], a[end]);
+        siftDown(a, 0, end);
+    }
+}
+--- cpptest
+vector<int> a{5, 2, 9, 2, 1, 7};
+heapSort(a);
+assert((a == vector<int>{1, 2, 2, 5, 7, 9}));
+--- py
+def heap_sort(a):
+    def sift(i, n):
+        while True:
+            m = max((c for c in (i, 2 * i + 1, 2 * i + 2) if c < n), key=a.__getitem__)
+            if m == i:
+                return
+            a[i], a[m] = a[m], a[i]
+            i = m
+
+    n = len(a)
+    for i in range(n // 2 - 1, -1, -1):
+        sift(i, n)
+    for end in range(n - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]
+        sift(0, end)
+--- pytest
+a = [5, 2, 9, 2, 1, 7]
+heap_sort(a)
+assert a == [1, 2, 2, 5, 7, 9]

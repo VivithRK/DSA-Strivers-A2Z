@@ -369,3 +369,226 @@ def recover(root):
 a = Node(3, Node(1), Node(4, Node(2)))
 recover(a)
 assert (a.val, a.right.left.val) == (2, 3)
+=== floor-ceil-bst | Floor and Ceil in a BST | Medium | https://www.geeksforgeeks.org/problems/implementing-ceil-in-bst/1
+--- problem
+Find the largest value not above `x` and the smallest value not below `x`, using -1 when absent. Values are non-negative.
+--- approach
+Search for `x`. Each node passed is a limit: moving right means the node is smaller and is the best floor so far, while moving left makes it the best ceiling. Later nodes are always closer.
+--- complexity
+Time O(h), space O(1).
+--- similar
+- Inorder Successor in a BST
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+pair<int, int> floorCeil(Node* n, int x) {
+    int lo = -1, hi = -1;
+    while (n) {
+        if (n->val == x) return {x, x};
+        if (n->val < x) lo = n->val, n = n->right;
+        else hi = n->val, n = n->left;
+    }
+    return {lo, hi};
+}
+--- cpptest
+Node b{4}, c{12}, a{8, &b, &c};
+assert((floorCeil(&a, 9) == pair<int, int>{8, 12}) && (floorCeil(&a, 2) == pair<int, int>{-1, 4}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def floor_ceil(n, x):
+    lo = hi = -1
+    while n:
+        if n.val == x:
+            return x, x
+        if n.val < x:
+            lo, n = n.val, n.right
+        else:
+            hi, n = n.val, n.left
+    return lo, hi
+--- pytest
+a = Node(8, Node(4), Node(12))
+assert floor_ceil(a, 9) == (8, 12) and floor_ceil(a, 2) == (-1, 4)
+=== bst-iterator | BST Iterator | Medium | https://leetcode.com/problems/binary-search-tree-iterator/
+--- problem
+Return a BST's values in ascending order one at a time, using O(h) memory.
+--- approach
+This is iterative inorder traversal paused between steps. The stack holds nodes whose left side is finished or on the stack. After returning a node, push its right child and that child's whole left edge.
+--- complexity
+Amortized O(1) per step, space O(h).
+--- similar
+- Two Sum IV (LeetCode 653): one ascending and one descending iterator
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+class BSTIterator {
+    vector<Node*> st;
+    void push(Node* n) { for (; n; n = n->left) st.push_back(n); }
+public:
+    explicit BSTIterator(Node* root) { push(root); }
+    bool hasNext() const { return !st.empty(); }
+    int next() {
+        Node* n = st.back();
+        st.pop_back();
+        push(n->right);
+        return n->val;
+    }
+};
+--- cpptest
+Node d{9}, c{15, &d}, b{3}, a{7, &b, &c};
+BSTIterator it(&a);
+for (int x : {3, 7, 9, 15}) assert(it.hasNext() && it.next() == x);
+assert(!it.hasNext());
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+class BSTIterator:
+    def __init__(self, root):
+        self.st = []
+        self._push(root)
+
+    def _push(self, n):
+        while n:
+            self.st.append(n)
+            n = n.left
+
+    def has_next(self):
+        return bool(self.st)
+
+    def next(self):
+        n = self.st.pop()
+        self._push(n.right)
+        return n.val
+--- pytest
+it, out = BSTIterator(Node(7, Node(3), Node(15, Node(9)))), []
+while it.has_next():
+    out.append(it.next())
+assert out == [3, 7, 9, 15]
+=== two-sum-bst | Two Sum in a BST | Easy | https://leetcode.com/problems/two-sum-iv-input-is-a-bst/
+--- problem
+Decide whether two different nodes of a BST add up to `k`.
+--- approach
+Inorder traversal gives a sorted list, to which the usual two-pointer search applies. Two iterators moving in opposite directions reduce the memory to O(h).
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Two Sum (LeetCode 1)
+- BST Iterator (LeetCode 173)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+void collect(Node* n, vector<int>& v) {
+    if (!n) return;
+    collect(n->left, v);
+    v.push_back(n->val);
+    collect(n->right, v);
+}
+
+bool twoSumBST(Node* root, int k) {
+    vector<int> v;
+    collect(root, v);
+    for (int l = 0, r = (int)v.size() - 1; l < r;) {
+        if (v[l] + v[r] == k) return true;
+        if (v[l] + v[r] < k) l++;
+        else r--;
+    }
+    return false;
+}
+--- cpptest
+Node b{3}, c{8}, a{5, &b, &c};
+assert(twoSumBST(&a, 11) && !twoSumBST(&a, 10));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def two_sum_bst(root, k):
+    seen, st = set(), [root]
+    while st:
+        n = st.pop()
+        if n:
+            if k - n.val in seen:
+                return True
+            seen.add(n.val)
+            st += [n.left, n.right]
+    return False
+--- pytest
+a = Node(5, Node(3), Node(8))
+assert two_sum_bst(a, 11) and not two_sum_bst(a, 10)
+=== largest-bst-subtree | Largest BST in a Binary Tree | Hard | https://www.geeksforgeeks.org/problems/largest-bst/1
+--- problem
+Find the number of nodes in the largest subtree that is a valid BST.
+--- approach
+Work bottom-up, returning each subtree's size, minimum and maximum. A node forms a BST if both sides do and `left max < value < right min`. An invalid subtree returns limits no parent can satisfy, so every ancestor fails too.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Validate BST (LeetCode 98)
+- Maximum Sum BST (LeetCode 1373)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+struct Info { int size; long long lo, hi; };
+
+Info scanBST(Node* n, int& best) {
+    if (!n) return {0, LLONG_MAX, LLONG_MIN};
+    Info l = scanBST(n->left, best), r = scanBST(n->right, best);
+    if (l.hi < n->val && n->val < r.lo) {
+        int size = l.size + r.size + 1;
+        best = max(best, size);
+        return {size, min<long long>(l.lo, n->val), max<long long>(r.hi, n->val)};
+    }
+    return {0, LLONG_MIN, LLONG_MAX};
+}
+
+int largestBST(Node* root) {
+    int best = 0;
+    scanBST(root, best);
+    return best;
+}
+--- cpptest
+Node d{1}, e{8}, b{5, &d, &e}, f{7}, c{15, nullptr, &f}, a{10, &b, &c};
+assert(largestBST(&a) == 3);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def largest_bst(root):
+    best, inf = 0, float("inf")
+
+    def scan(n):
+        nonlocal best
+        if not n:
+            return 0, inf, -inf
+        ls, llo, lhi = scan(n.left)
+        rs, rlo, rhi = scan(n.right)
+        if lhi < n.val < rlo:
+            best = max(best, ls + rs + 1)
+            return ls + rs + 1, min(llo, n.val), max(rhi, n.val)
+        return 0, -inf, inf
+
+    scan(root)
+    return best
+--- pytest
+assert largest_bst(Node(10, Node(5, Node(1), Node(8)), Node(15, None, Node(7)))) == 3

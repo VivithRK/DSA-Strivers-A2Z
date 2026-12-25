@@ -315,3 +315,131 @@ def job_sequencing(jobs):  # (profit, deadline)
     return count, total
 --- pytest
 assert job_sequencing([(20, 4), (10, 1), (40, 1), (30, 1)]) == (2, 60)
+=== fractional-knapsack | Fractional Knapsack | Medium | https://www.geeksforgeeks.org/problems/fractional-knapsack-1587115620/1
+--- problem
+Maximise the value carried within a weight limit when items may be split.
+--- approach
+Take items in order of value per unit of weight and split the last one to fill the space. Any other mix could be improved by exchanging some weight for a denser item. This fails for whole items, where 0/1 knapsack needs DP.
+--- complexity
+Time O(n log n), space O(1) besides sorting.
+--- similar
+- 0/1 Knapsack
+- Maximum Units on a Truck (LeetCode 1710)
+--- cpp
+double fractional(vector<pair<int, int>> items, int W) {  // {value, weight}
+    sort(items.begin(), items.end(), [](auto& a, auto& b) {
+        return (long long)a.first * b.second > (long long)b.first * a.second;
+    });
+    double total = 0;
+    for (auto [v, w] : items) {
+        int take = min(w, W);
+        total += (double)v * take / w;
+        W -= take;
+    }
+    return total;
+}
+--- cpptest
+assert(abs(fractional({{60, 10}, {100, 20}, {120, 30}}, 50) - 240) < 1e-9);
+--- py
+def fractional(items, W):  # (value, weight)
+    total = 0
+    for v, w in sorted(items, key=lambda x: -x[0] / x[1]):
+        take = min(w, W)
+        total += v * take / w
+        W -= take
+    return total
+--- pytest
+assert abs(fractional([(60, 10), (100, 20), (120, 30)], 50) - 240) < 1e-9
+=== valid-parenthesis-string | Valid Parenthesis String | Medium | https://leetcode.com/problems/valid-parenthesis-string/
+--- problem
+Each `*` may stand for `(`, `)` or nothing. Decide whether the string can be made balanced.
+--- approach
+Track the lowest and highest possible number of open brackets. A `*` lowers one and raises the other. If the highest falls below zero, there are too many closing brackets. The lowest never needs to go below zero, and must be able to finish at zero.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Valid Parentheses (LeetCode 20)
+--- cpp
+bool checkValid(const string& s) {
+    int lo = 0, hi = 0;
+    for (char c : s) {
+        lo += c == '(' ? 1 : -1;
+        hi += c == ')' ? -1 : 1;
+        if (hi < 0) return false;
+        lo = max(lo, 0);
+    }
+    return lo == 0;
+}
+--- cpptest
+assert(checkValid("(*))") && !checkValid(")(") && !checkValid("(()"));
+--- py
+def check_valid(s):
+    lo = hi = 0
+    for c in s:
+        lo = max(0, lo + (1 if c == "(" else -1))
+        hi += -1 if c == ")" else 1
+        if hi < 0:
+            return False
+    return lo == 0
+--- pytest
+assert check_valid("(*))") and not check_valid(")(") and not check_valid("(()")
+=== gas-station | Gas Station | Medium | https://leetcode.com/problems/gas-station/
+--- problem
+Stations on a circle supply fuel, and driving to the next costs some. Find the start allowing a full lap, or -1.
+--- approach
+If the total supply covers the total cost, a start exists. When the tank first falls below zero at station `i`, no station between the current start and `i` can work, since each was reached with fuel to spare. So restart from `i + 1`.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Maximum Subarray (LeetCode 53)
+--- cpp
+int gasStation(const vector<int>& gas, const vector<int>& cost) {
+    int total = 0, tank = 0, start = 0;
+    for (int i = 0; i < (int)gas.size(); i++) {
+        total += gas[i] - cost[i];
+        tank += gas[i] - cost[i];
+        if (tank < 0) tank = 0, start = i + 1;
+    }
+    return total < 0 ? -1 : start;
+}
+--- cpptest
+assert(gasStation({1, 2, 3, 4, 5}, {3, 4, 5, 1, 2}) == 3 && gasStation({2, 3, 4}, {3, 4, 3}) == -1);
+--- py
+def gas_station(gas, cost):
+    if sum(gas) < sum(cost):
+        return -1
+    tank = start = 0
+    for i, (g, c) in enumerate(zip(gas, cost)):
+        tank += g - c
+        if tank < 0:
+            tank, start = 0, i + 1
+    return start
+--- pytest
+assert gas_station([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]) == 3 and gas_station([2, 3, 4], [3, 4, 3]) == -1
+=== shortest-job-first | Shortest Job First | Easy | https://www.geeksforgeeks.org/problems/shortest-job-first/1
+--- problem
+All jobs are ready at time 0. Find the least possible average waiting time, rounded down.
+--- approach
+A job's length is added to the wait of everyone after it, so long jobs should go last. Sort by length and add up each job's start time.
+--- complexity
+Time O(n log n), space O(1) besides sorting.
+--- similar
+- Minimum Platforms
+--- cpp
+int averageWait(vector<int> jobs) {
+    sort(jobs.begin(), jobs.end());
+    long long clock = 0, wait = 0;
+    for (int t : jobs) wait += clock, clock += t;
+    return (int)(wait / (long long)jobs.size());
+}
+--- cpptest
+assert(averageWait({4, 3, 7, 1, 2}) == 4);
+--- py
+def average_wait(jobs):
+    clock = wait = 0
+    for t in sorted(jobs):
+        wait += clock
+        clock += t
+    return wait // len(jobs)
+--- pytest
+assert average_wait([4, 3, 7, 1, 2]) == 4

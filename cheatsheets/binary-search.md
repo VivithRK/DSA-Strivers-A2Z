@@ -56,13 +56,14 @@ while lo < hi:
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (3)
+### 🟢 Easy (4)
 
 - [Binary Search](../04-binary-search/01-binary-search/README.md)
 - [Search Insert Position](../04-binary-search/06-search-insert-position/README.md)
 - [Integer Square Root](../04-binary-search/10-integer-square-root/README.md)
+- [Kth Missing Positive Number](../04-binary-search/16-kth-missing-positive/README.md)
 
-### 🟡 Medium (9)
+### 🟡 Medium (12)
 
 - [First and Last Position](../04-binary-search/02-first-and-last-position/README.md)
 - [Search in Rotated Sorted Array](../04-binary-search/03-search-in-rotated-sorted-array/README.md)
@@ -73,10 +74,14 @@ while lo < hi:
 - [Capacity to Ship Packages](../04-binary-search/11-ship-packages/README.md)
 - [Search a 2D Matrix](../04-binary-search/13-search-2d-matrix/README.md)
 - [Search a 2D Matrix II](../04-binary-search/14-search-2d-matrix-ii/README.md)
+- [Minimum Days to Make M Bouquets](../04-binary-search/17-minimum-days-bouquets/README.md)
+- [Smallest Divisor Given a Threshold](../04-binary-search/18-smallest-divisor/README.md)
+- [Search in Rotated Sorted Array II](../04-binary-search/19-search-rotated-ii/README.md)
 
-### 🔴 Hard (3)
+### 🔴 Hard (4)
 
 - [Split Array Largest Sum](../04-binary-search/05-split-array-largest-sum/README.md)
 - [Aggressive Cows](../04-binary-search/12-aggressive-cows/README.md)
 - [Median of Two Sorted Arrays](../04-binary-search/15-median-of-two-sorted-arrays/README.md)
+- [Median in a Row-wise Sorted Matrix](../04-binary-search/20-matrix-median/README.md)
 <!-- /progress -->

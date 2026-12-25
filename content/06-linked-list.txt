@@ -503,3 +503,271 @@ b.random = b
 c = copy_list(a)
 assert c is not a and c.next is not b
 assert c.random is c.next and c.next.random is c.next
+=== merge-two-sorted-lists | Merge Two Sorted Lists | Easy | https://leetcode.com/problems/merge-two-sorted-lists/
+--- problem
+Join two sorted linked lists into one sorted list by relinking their nodes.
+--- approach
+Build the result behind a dummy node. Repeatedly attach the smaller front node and advance that list. When one list ends, attach all that remains of the other.
+--- complexity
+Time O(n + m), space O(1).
+--- similar
+- Merge K Sorted Lists (LeetCode 23)
+- Sort List (LeetCode 148)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* mergeLists(Node* a, Node* b) {
+    Node dummy{0, nullptr}, *tail = &dummy;
+    while (a && b) {
+        Node*& small = a->val <= b->val ? a : b;
+        tail = tail->next = small;
+        small = small->next;
+    }
+    tail->next = a ? a : b;
+    return dummy.next;
+}
+--- cpptest
+Node c{4, nullptr}, a{1, &c}, d{5, nullptr}, b{2, &d};
+Node* h = mergeLists(&a, &b);
+assert(h == &a && a.next == &b && b.next == &c && c.next == &d);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def merge_lists(a, b):
+    dummy = tail = Node(0)
+    while a and b:
+        if a.val <= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+--- pytest
+h, out = merge_lists(Node(1, Node(4)), Node(2, Node(5))), []
+while h:
+    out.append(h.val)
+    h = h.next
+assert out == [1, 2, 4, 5]
+=== sort-list | Sort List | Medium | https://leetcode.com/problems/sort-list/
+--- problem
+Sort a linked list in O(n log n) time.
+--- approach
+Merge sort suits lists because merging needs no random access. Find the middle with slow and fast pointers, cut there, sort both halves and merge. Start `fast` one node ahead so that a two-node list splits evenly.
+--- complexity
+Time O(n log n), space O(log n) for recursion.
+--- similar
+- Merge Two Sorted Lists (LeetCode 21)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* sortList(Node* head) {
+    if (!head || !head->next) return head;
+    Node *slow = head, *fast = head->next;
+    while (fast && fast->next) slow = slow->next, fast = fast->next->next;
+    Node* b = sortList(slow->next);
+    slow->next = nullptr;
+    Node* a = sortList(head);
+    Node dummy{0, nullptr}, *tail = &dummy;
+    while (a && b) {
+        Node*& small = a->val <= b->val ? a : b;
+        tail = tail->next = small;
+        small = small->next;
+    }
+    tail->next = a ? a : b;
+    return dummy.next;
+}
+--- cpptest
+Node d{3, nullptr}, c{1, &d}, b{2, &c}, a{4, &b};
+Node* h = sortList(&a);
+assert(h == &c && c.next == &b && b.next == &d && d.next == &a && !a.next);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def sort_list(head):
+    if not head or not head.next:
+        return head
+    slow, fast = head, head.next
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+    b, slow.next = slow.next, None
+    a, b = sort_list(head), sort_list(b)
+    dummy = tail = Node(0)
+    while a and b:
+        if a.val <= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return dummy.next
+--- pytest
+h, out = sort_list(Node(4, Node(2, Node(1, Node(3))))), []
+while h:
+    out.append(h.val)
+    h = h.next
+assert out == [1, 2, 3, 4]
+=== rotate-list | Rotate List | Medium | https://leetcode.com/problems/rotate-list/
+--- problem
+Move the last node to the front `k` times.
+--- approach
+Join the tail to the head to form a ring. The new tail is `n - k % n` steps after the old tail, so walk there and cut. Reducing `k` first avoids pointless full turns.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Rotate Array (LeetCode 189)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+Node* rotateList(Node* head, int k) {
+    if (!head) return head;
+    int n = 1;
+    Node* tail = head;
+    for (; tail->next; tail = tail->next) n++;
+    tail->next = head;
+    for (int i = n - k % n; i > 0; i--) tail = tail->next;
+    head = tail->next;
+    tail->next = nullptr;
+    return head;
+}
+--- cpptest
+Node c{3, nullptr}, b{2, &c}, a{1, &b};
+assert(rotateList(&a, 4) == &c && c.next == &a && !b.next);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def rotate_list(head, k):
+    if not head:
+        return head
+    n, tail = 1, head
+    while tail.next:
+        n, tail = n + 1, tail.next
+    tail.next = head
+    for _ in range(n - k % n):
+        tail = tail.next
+    head, tail.next = tail.next, None
+    return head
+--- pytest
+h, out = rotate_list(Node(1, Node(2, Node(3))), 4), []
+while h:
+    out.append(h.val)
+    h = h.next
+assert out == [3, 1, 2]
+=== loop-length | Length of a Loop | Medium | https://www.geeksforgeeks.org/problems/find-length-of-loop/1
+--- problem
+Return the number of nodes in a linked list's cycle, or 0 if it has none.
+--- approach
+Slow and fast pointers meet somewhere inside any cycle. From there, walk around once until returning to the same node and count the steps.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Find the Start of a Cycle (LeetCode 142)
+--- cpp
+struct Node {
+    int val;
+    Node* next;
+};
+
+int loopLength(Node* head) {
+    Node *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow != fast) continue;
+        int n = 1;
+        for (fast = slow->next; fast != slow; fast = fast->next) n++;
+        return n;
+    }
+    return 0;
+}
+--- cpptest
+Node c{3, nullptr}, b{2, &c}, a{1, &b};
+assert(loopLength(&a) == 0);
+c.next = &b;
+assert(loopLength(&a) == 2);
+--- py
+class Node:
+    def __init__(self, val, next=None):
+        self.val, self.next = val, next
+
+
+def loop_length(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:
+            n, fast = 1, slow.next
+            while fast is not slow:
+                n, fast = n + 1, fast.next
+            return n
+    return 0
+--- pytest
+c = Node(3)
+b = Node(2, c)
+a = Node(1, b)
+assert loop_length(a) == 0
+c.next = b
+assert loop_length(a) == 2
+=== reverse-doubly-linked-list | Reverse a Doubly Linked List | Easy | https://www.geeksforgeeks.org/problems/reverse-a-doubly-linked-list/1
+--- problem
+Reverse a doubly linked list in place and return the new head.
+--- approach
+Exchange `prev` and `next` in every node. The next node to handle is then found through `prev`, and the last node handled becomes the head.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Reverse a Linked List (LeetCode 206)
+--- cpp
+struct DNode {
+    int val;
+    DNode *prev = nullptr, *next = nullptr;
+};
+
+DNode* reverseDoubly(DNode* n) {
+    DNode* head = n;
+    while (n) {
+        head = n;
+        swap(n->prev, n->next);
+        n = n->prev;
+    }
+    return head;
+}
+--- cpptest
+DNode a{1}, b{2};
+a.next = &b, b.prev = &a;
+assert(reverseDoubly(&a) == &b && b.next == &a && a.prev == &b && !b.prev && !a.next);
+--- py
+class DNode:
+    def __init__(self, val):
+        self.val, self.prev, self.next = val, None, None
+
+
+def reverse_doubly(n):
+    head = n
+    while n:
+        head = n
+        n.prev, n.next = n.next, n.prev
+        n = n.prev
+    return head
+--- pytest
+a, b = DNode(1), DNode(2)
+a.next, b.prev = b, a
+assert reverse_doubly(a) is b and b.next is a and a.prev is b and a.next is None

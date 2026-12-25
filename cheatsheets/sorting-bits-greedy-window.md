@@ -48,7 +48,7 @@ A sum-based window needs non-negative values. Otherwise use prefix sums with a m
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟢 Easy (10)
+### 🟢 Easy (11)
 
 - [Selection Sort](../02-sorting/01-selection-sort/README.md)
 - [Bubble Sort](../02-sorting/02-bubble-sort/README.md)
@@ -60,8 +60,9 @@ A sum-based window needs non-negative values. Otherwise use prefix sums with a m
 - [XOR of Numbers in a Range](../12-bit-manipulation/08-xor-of-range/README.md)
 - [Assign Cookies](../13-greedy/01-assign-cookies/README.md)
 - [Lemonade Change](../13-greedy/02-lemonade-change/README.md)
+- [Shortest Job First](../13-greedy/13-shortest-job-first/README.md)
 
-### 🟡 Medium (17)
+### 🟡 Medium (22)
 
 - [Merge Sort](../02-sorting/04-merge-sort/README.md)
 - [Quick Sort](../02-sorting/05-quick-sort/README.md)
@@ -74,12 +75,17 @@ A sum-based window needs non-negative values. Otherwise use prefix sums with a m
 - [Minimum Platforms](../13-greedy/06-minimum-platforms/README.md)
 - [Insert Interval](../13-greedy/07-insert-interval/README.md)
 - [Job Sequencing](../13-greedy/09-job-sequencing/README.md)
+- [Fractional Knapsack](../13-greedy/10-fractional-knapsack/README.md)
+- [Valid Parenthesis String](../13-greedy/11-valid-parenthesis-string/README.md)
+- [Gas Station](../13-greedy/12-gas-station/README.md)
 - [Longest Substring Without Repeating Characters](../14-sliding-window/01-longest-substring-without-repeating/README.md)
 - [Max Consecutive Ones III](../14-sliding-window/02-max-consecutive-ones-iii/README.md)
 - [Longest Repeating Character Replacement](../14-sliding-window/03-character-replacement/README.md)
 - [Binary Subarrays With Sum](../14-sliding-window/05-binary-subarrays-with-sum/README.md)
 - [Substrings Containing All Three Characters](../14-sliding-window/06-substrings-with-all-three/README.md)
 - [Maximum Points from Cards](../14-sliding-window/07-maximum-points-from-cards/README.md)
+- [Fruit Into Baskets](../14-sliding-window/09-fruit-into-baskets/README.md)
+- [Count Number of Nice Subarrays](../14-sliding-window/10-nice-subarrays/README.md)
 
 ### 🔴 Hard (3)
 

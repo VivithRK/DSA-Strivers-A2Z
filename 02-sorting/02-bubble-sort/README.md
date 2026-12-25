@@ -1,6 +1,6 @@
 # Bubble Sort
 
-**Difficulty:** Easy | [Practice](https://www.geeksforgeeks.org/problems/bubble-sort/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://www.geeksforgeeks.org/problems/bubble-sort/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

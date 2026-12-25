@@ -1,6 +1,6 @@
 # Merge Sort
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/sort-an-array/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/sort-an-array/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Sum of Subarray Minimums
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/sum-of-subarray-minimums/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/sum-of-subarray-minimums/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

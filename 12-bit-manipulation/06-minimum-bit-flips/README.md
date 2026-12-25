@@ -1,6 +1,6 @@
 # Minimum Bit Flips to Convert a Number
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/minimum-bit-flips-to-convert-number/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -31,6 +31,39 @@ using namespace std;
 
 """
 
+MARK = {"Easy": "🟢 Easy", "Medium": "🟡 Medium", "Hard": "🔴 Hard"}
+SHEETS = {
+    "arrays-and-hashing": ["03-arrays"],
+    "binary-search": ["04-binary-search"],
+    "strings": ["05-strings", "18-advanced-strings"],
+    "linked-list-stack-queue": ["06-linked-list", "07-stack-and-queue"],
+    "trees": ["08-binary-trees", "15-binary-search-trees"],
+    "graphs": ["09-graphs"],
+    "dynamic-programming": ["10-dynamic-programming"],
+    "sorting-bits-greedy-window": ["02-sorting", "12-bit-manipulation", "13-greedy", "14-sliding-window"],
+    "recursion-heaps-tries": ["11-recursion", "16-heaps", "17-tries"],
+}
+
+def fill(path, block):
+    """Replace the generated section of a hand-written page, adding it if absent."""
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    if "<!-- progress -->" not in text:
+        text = text.rstrip() + "\n\n<!-- progress -->\n<!-- /progress -->\n"
+    block = f"<!-- progress -->\n{block}\n<!-- /progress -->"
+    path.write_text(re.sub(r"<!-- progress -->.*<!-- /progress -->", lambda m: block, text, flags=re.S),
+                    encoding="utf-8", newline="\n")
+
+def by_level(problems, prefix):
+    """Markdown lists of (topic, folder, title, level) entries, grouped by difficulty."""
+    out = []
+    for level, mark in MARK.items():
+        hits = [f"- [{t}]({prefix}{topic}/{d}/README.md)" for topic, d, t, l in problems if l == level]
+        if hits:
+            out.append(f"### {mark} ({len(hits)})\n\n" + "\n".join(hits))
+    return "\n\n".join(out)
+
 def parse(path):
     for chunk in re.split(r"^=== ", path.read_text(encoding="utf-8"), flags=re.M)[1:]:
         head, body = chunk.split("\n", 1)
@@ -40,20 +73,22 @@ def parse(path):
         missing = {"problem", "approach", "complexity", "similar", "cpp", "cpptest", "py", "pytest"} - set(sec)
         if missing:
             sys.exit(f"{path.name}: {slug} is missing {sorted(missing)}")
+        if level not in MARK:
+            sys.exit(f"{path.name}: {slug} has unknown difficulty {level!r}")
         yield dict(slug=slug, title=title, level=level, link=link, **sec)
 
 def indent(text):
     return "\n".join("    " + l if l else l for l in text.splitlines())
 
 def generate():
-    dirs, table = [], []
+    dirs, table, every = [], [], []
     for path in sorted((ROOT / "content").glob("*.txt")):
         rows = []
         for i, p in enumerate(parse(path), 1):
             d = ROOT / path.stem / f"{i:02d}-{p['slug']}"
             d.mkdir(parents=True, exist_ok=True)
             (d / "README.md").write_text(
-                f"# {p['title']}\n\n**Difficulty:** {p['level']} | [Practice]({p['link']}) | "
+                f"# {p['title']}\n\n**Difficulty:** {MARK[p['level']]} | [Practice]({p['link']}) | "
                 f"[C++](solution.cpp) | [Python](solution.py)\n\n## Problem\n\n{p['problem']}\n\n"
                 f"## How to solve it\n\n{p['approach']}\n\n## Complexity\n\n{p['complexity']}\n\n"
                 f"## Similar problems\n\n{p['similar']}\n", encoding="utf-8", newline="\n")
@@ -63,20 +98,26 @@ def generate():
             (d / "solution.py").write_text(
                 p["py"] + '\n\n\nif __name__ == "__main__":\n' + indent(p["pytest"]) +
                 '\n    print("ok")\n', encoding="utf-8", newline="\n")
-            rows.append(f"| {i} | [{p['title']}]({d.name}/README.md) | {p['level']} | "
+            rows.append(f"| {i} | [{p['title']}]({d.name}/README.md) | {MARK[p['level']]} | "
                         f"[C++]({d.name}/solution.cpp) | [Python]({d.name}/solution.py) |")
             dirs.append(d)
+            every.append((path.stem, d.name, p['title'], p['level']))
         name = path.stem.split("-", 1)[1].replace("-", " ").title()
         (ROOT / path.stem / "README.md").write_text(
             f"# {name}\n\n| # | Problem | Difficulty | C++ | Python |\n|---|---|---|---|---|\n"
             + "\n".join(rows) + "\n", encoding="utf-8", newline="\n")
-        table.append(f"| [{name}]({path.stem}/README.md) | {len(rows)} |")
-    readme = ROOT / "README.md"
-    block = (f"<!-- progress -->\n**{len(dirs)} problems so far.**\n\n| Topic | Problems |\n|---|---|\n"
-             + "\n".join(table) + "\n<!-- /progress -->")
-    text = readme.read_text(encoding="utf-8")
-    readme.write_text(re.sub(r"<!-- progress -->.*<!-- /progress -->", lambda m: block, text, flags=re.S),
-                      encoding="utf-8", newline="\n")
+        n = [sum(t == path.stem and l == lv for t, _, _, l in every) for lv in MARK]
+        table.append(f"| [{name}]({path.stem}/README.md) | {n[0]} | {n[1]} | {n[2]} | {sum(n)} |")
+    n = [sum(l == lv for *_, l in every) for lv in MARK]
+    fill(ROOT / "README.md",
+         f"**{len(dirs)} problems so far.** See them all [by difficulty](DIFFICULTY.md).\n\n"
+         "| Topic | 🟢 Easy | 🟡 Medium | 🔴 Hard | Total |\n|---|---|---|---|---|\n" + "\n".join(table)
+         + f"\n| **Total** | **{n[0]}** | **{n[1]}** | **{n[2]}** | **{len(dirs)}** |")
+    (ROOT / "DIFFICULTY.md").write_text(
+        "# Problems by Difficulty\n\n" + by_level(every, "") + "\n", encoding="utf-8", newline="\n")
+    for sheet, topics in SHEETS.items():
+        fill(ROOT / "cheatsheets" / f"{sheet}.md",
+             "## Practice by difficulty\n\n" + by_level([e for e in every if e[0] in topics], "../"))
     return dirs
 
 def run(cmd, label, expect=None):

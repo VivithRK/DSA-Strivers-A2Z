@@ -1,6 +1,6 @@
 # Dijkstra's Shortest Path
 
-**Difficulty:** Medium | [Practice](https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

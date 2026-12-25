@@ -1,6 +1,6 @@
 # Remove Nth Node From End
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/remove-nth-node-from-end-of-list/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/remove-nth-node-from-end-of-list/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

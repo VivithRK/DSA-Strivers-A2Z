@@ -1,6 +1,6 @@
 # Permutations
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/permutations/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/permutations/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

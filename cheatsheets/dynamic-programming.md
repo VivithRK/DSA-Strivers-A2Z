@@ -31,3 +31,13 @@
 - Using greedy where it fails, as in Coin Change with coins 1, 3, 4.
 - Using `INT_MAX` for infinity and then adding 1 to it.
 - In Python, `[[0] * m] * n` repeats the **same** row; use a comprehension.
+
+<!-- progress -->
+## Practice by difficulty
+
+### 🟡 Medium (3)
+
+- [House Robber](../10-dynamic-programming/01-house-robber/README.md)
+- [Coin Change](../10-dynamic-programming/02-coin-change/README.md)
+- [Longest Common Subsequence](../10-dynamic-programming/03-longest-common-subsequence/README.md)
+<!-- /progress -->

@@ -56,3 +56,28 @@ while (l < r) {
 - Sums can overflow `int`; use `long long`.
 - Kadane must start from the first element, not 0, if all values can be negative.
 - Forgetting `{0: 1}` misses subarrays that start at index 0.
+
+<!-- progress -->
+## Practice by difficulty
+
+### 🟢 Easy (7)
+
+- [Largest Element in an Array](../03-arrays/01-largest-element/README.md)
+- [Second Largest Element](../03-arrays/02-second-largest/README.md)
+- [Two Sum](../03-arrays/04-two-sum/README.md)
+- [Move Zeroes to the End](../03-arrays/06-move-zeroes/README.md)
+- [Missing Number](../03-arrays/07-missing-number/README.md)
+- [Majority Element](../03-arrays/09-majority-element/README.md)
+- [Best Time to Buy and Sell Stock](../03-arrays/10-best-time-to-buy-and-sell-stock/README.md)
+
+### 🟡 Medium (8)
+
+- [Rotate Array by K Places](../03-arrays/03-rotate-array/README.md)
+- [Maximum Subarray Sum (Kadane)](../03-arrays/05-maximum-subarray/README.md)
+- [Sort an Array of 0s, 1s and 2s](../03-arrays/08-sort-colors/README.md)
+- [Next Permutation](../03-arrays/11-next-permutation/README.md)
+- [Longest Consecutive Sequence](../03-arrays/12-longest-consecutive-sequence/README.md)
+- [Subarray Sum Equals K](../03-arrays/13-subarray-sum-equals-k/README.md)
+- [3Sum](../03-arrays/14-three-sum/README.md)
+- [Merge Overlapping Intervals](../03-arrays/15-merge-intervals/README.md)
+<!-- /progress -->

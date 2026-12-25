@@ -1,6 +1,6 @@
 # Reverse Words in a String
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/reverse-words-in-a-string/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/reverse-words-in-a-string/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

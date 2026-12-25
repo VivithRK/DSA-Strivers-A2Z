@@ -5,23 +5,27 @@ Data structures and algorithms problems, each with an explanation and tested sol
 ## Topics
 
 <!-- progress -->
-**96 problems so far.**
+**129 problems so far.** See them all [by difficulty](DIFFICULTY.md).
 
-| Topic | Problems |
-|---|---|
-| [Sorting](02-sorting/README.md) | 5 |
-| [Arrays](03-arrays/README.md) | 15 |
-| [Binary Search](04-binary-search/README.md) | 5 |
-| [Strings](05-strings/README.md) | 4 |
-| [Linked List](06-linked-list/README.md) | 10 |
-| [Stack And Queue](07-stack-and-queue/README.md) | 12 |
-| [Binary Trees](08-binary-trees/README.md) | 2 |
-| [Graphs](09-graphs/README.md) | 3 |
-| [Dynamic Programming](10-dynamic-programming/README.md) | 3 |
-| [Recursion](11-recursion/README.md) | 12 |
-| [Bit Manipulation](12-bit-manipulation/README.md) | 8 |
-| [Greedy](13-greedy/README.md) | 9 |
-| [Sliding Window](14-sliding-window/README.md) | 8 |
+| Topic | 🟢 Easy | 🟡 Medium | 🔴 Hard | Total |
+|---|---|---|---|---|
+| [Sorting](02-sorting/README.md) | 3 | 2 | 0 | 5 |
+| [Arrays](03-arrays/README.md) | 7 | 8 | 0 | 15 |
+| [Binary Search](04-binary-search/README.md) | 1 | 3 | 1 | 5 |
+| [Strings](05-strings/README.md) | 2 | 2 | 0 | 4 |
+| [Linked List](06-linked-list/README.md) | 4 | 5 | 1 | 10 |
+| [Stack And Queue](07-stack-and-queue/README.md) | 2 | 7 | 3 | 12 |
+| [Binary Trees](08-binary-trees/README.md) | 8 | 7 | 3 | 18 |
+| [Graphs](09-graphs/README.md) | 0 | 3 | 0 | 3 |
+| [Dynamic Programming](10-dynamic-programming/README.md) | 0 | 3 | 0 | 3 |
+| [Recursion](11-recursion/README.md) | 0 | 10 | 2 | 12 |
+| [Bit Manipulation](12-bit-manipulation/README.md) | 5 | 3 | 0 | 8 |
+| [Greedy](13-greedy/README.md) | 2 | 6 | 1 | 9 |
+| [Sliding Window](14-sliding-window/README.md) | 0 | 6 | 2 | 8 |
+| [Binary Search Trees](15-binary-search-trees/README.md) | 1 | 7 | 0 | 8 |
+| [Heaps](16-heaps/README.md) | 0 | 4 | 2 | 6 |
+| [Tries](17-tries/README.md) | 0 | 3 | 0 | 3 |
+| **Total** | **35** | **79** | **15** | **129** |
 <!-- /progress -->
 
 ## Cheatsheets
@@ -34,6 +38,7 @@ Data structures and algorithms problems, each with an explanation and tested sol
 - [Graphs](cheatsheets/graphs.md)
 - [Dynamic programming](cheatsheets/dynamic-programming.md)
 - [Sorting, bits, greedy and sliding window](cheatsheets/sorting-bits-greedy-window.md)
+- [Recursion, heaps and tries](cheatsheets/recursion-heaps-tries.md)
 
 ## Layout
 

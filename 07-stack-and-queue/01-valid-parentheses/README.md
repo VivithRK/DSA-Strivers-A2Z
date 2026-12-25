@@ -1,6 +1,6 @@
 # Valid Parentheses
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/valid-parentheses/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/valid-parentheses/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

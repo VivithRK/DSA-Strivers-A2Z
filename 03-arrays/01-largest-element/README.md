@@ -1,6 +1,6 @@
 # Largest Element in an Array
 
-**Difficulty:** Easy | [Practice](https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

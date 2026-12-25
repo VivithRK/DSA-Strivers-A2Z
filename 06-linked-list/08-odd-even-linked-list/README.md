@@ -1,6 +1,6 @@
 # Odd Even Linked List
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/odd-even-linked-list/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/odd-even-linked-list/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

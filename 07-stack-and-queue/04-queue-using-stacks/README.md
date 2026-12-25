@@ -1,6 +1,6 @@
 # Implement Queue using Stacks
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/implement-queue-using-stacks/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/implement-queue-using-stacks/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

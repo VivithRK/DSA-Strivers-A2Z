@@ -1,0 +1,371 @@
+=== search-in-bst | Search in a BST | Easy | https://leetcode.com/problems/search-in-a-binary-search-tree/
+--- problem
+Return the node holding a given value in a binary search tree, or null.
+--- approach
+At each node one comparison rules out an entire side: go left for smaller values and right for larger ones.
+--- complexity
+Time O(h), space O(1).
+--- similar
+- Floor and Ceil in a BST
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* search(Node* n, int x) {
+    while (n && n->val != x) n = x < n->val ? n->left : n->right;
+    return n;
+}
+--- cpptest
+Node b{2}, c{7}, a{4, &b, &c};
+assert(search(&a, 7) == &c && !search(&a, 5));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def search(n, x):
+    while n and n.val != x:
+        n = n.left if x < n.val else n.right
+    return n
+--- pytest
+a = Node(4, Node(2), Node(7))
+assert search(a, 7) is a.right and search(a, 5) is None
+=== insert-into-bst | Insert into a BST | Medium | https://leetcode.com/problems/insert-into-a-binary-search-tree/
+--- problem
+Insert a value not already present and return the root.
+--- approach
+Search for the value. The search ends at an empty spot, which is the one place it can go as a leaf without disturbing the order.
+--- complexity
+Time O(h), space O(h) for recursion.
+--- similar
+- Delete Node in a BST (LeetCode 450)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* insert(Node* n, int x) {
+    if (!n) return new Node{x};
+    Node*& side = x < n->val ? n->left : n->right;
+    side = insert(side, x);
+    return n;
+}
+--- cpptest
+Node* r = nullptr;
+for (int x : {4, 2, 7, 5}) r = insert(r, x);
+assert(r->left->val == 2 && r->right->left->val == 5);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def insert(n, x):
+    if not n:
+        return Node(x)
+    if x < n.val:
+        n.left = insert(n.left, x)
+    else:
+        n.right = insert(n.right, x)
+    return n
+--- pytest
+r = None
+for x in (4, 2, 7, 5):
+    r = insert(r, x)
+assert r.left.val == 2 and r.right.left.val == 5
+=== delete-from-bst | Delete Node in a BST | Medium | https://leetcode.com/problems/delete-node-in-a-bst/
+--- problem
+Remove a value from a BST if present and return the root.
+--- approach
+Find the node. With at most one child, replace it by that child. With two, copy in the smallest value of the right subtree, the next value in order, then delete that value from the right subtree, where it has no left child.
+--- complexity
+Time O(h), space O(h) for recursion.
+--- similar
+- Insert into a BST (LeetCode 701)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* erase(Node* n, int x) {
+    if (!n) return n;
+    if (x < n->val) n->left = erase(n->left, x);
+    else if (x > n->val) n->right = erase(n->right, x);
+    else if (!n->left) return n->right;
+    else if (!n->right) return n->left;
+    else {
+        Node* s = n->right;
+        while (s->left) s = s->left;
+        n->val = s->val;
+        n->right = erase(n->right, s->val);
+    }
+    return n;
+}
+--- cpptest
+Node d{6}, c{7, &d}, b{2}, a{4, &b, &c};
+Node* r = erase(&a, 4);
+assert(r->val == 6 && r->left == &b && r->right == &c && !c.left);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def erase(n, x):
+    if not n:
+        return n
+    if x < n.val:
+        n.left = erase(n.left, x)
+    elif x > n.val:
+        n.right = erase(n.right, x)
+    elif not n.left:
+        return n.right
+    elif not n.right:
+        return n.left
+    else:
+        s = n.right
+        while s.left:
+            s = s.left
+        n.val = s.val
+        n.right = erase(n.right, s.val)
+    return n
+--- pytest
+r = erase(Node(4, Node(2), Node(7, Node(6))), 4)
+assert (r.val, r.left.val, r.right.val, r.right.left) == (6, 2, 7, None)
+=== kth-smallest-in-bst | Kth Smallest Element in a BST | Medium | https://leetcode.com/problems/kth-smallest-element-in-a-bst/
+--- problem
+Return the kth smallest value of a BST, counting from 1.
+--- approach
+Inorder traversal of a BST visits values in ascending order. Run it iteratively and stop at the kth visit.
+--- complexity
+Time O(h + k), space O(h).
+--- similar
+- Binary Tree Inorder Traversal (LeetCode 94)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+int kthSmallest(Node* n, int k) {
+    stack<Node*> st;
+    while (true) {
+        for (; n; n = n->left) st.push(n);
+        n = st.top();
+        st.pop();
+        if (--k == 0) return n->val;
+        n = n->right;
+    }
+}
+--- cpptest
+Node d{2}, b{1, nullptr, &d}, c{4}, a{3, &b, &c};
+for (int k = 1; k <= 4; k++) assert(kthSmallest(&a, k) == k);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def kth_smallest(n, k):
+    st = []
+    while True:
+        while n:
+            st.append(n)
+            n = n.left
+        n = st.pop()
+        k -= 1
+        if k == 0:
+            return n.val
+        n = n.right
+--- pytest
+a = Node(3, Node(1, None, Node(2)), Node(4))
+assert [kth_smallest(a, k) for k in range(1, 5)] == [1, 2, 3, 4]
+=== validate-bst | Validate Binary Search Tree | Medium | https://leetcode.com/problems/validate-binary-search-tree/
+--- problem
+Decide whether a tree is a valid BST with strictly ordered values.
+--- approach
+Comparing a node only with its children is not enough, because every ancestor restricts it. Pass down the open range of permitted values: going left lowers the upper limit, going right raises the lower one.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Recover BST (LeetCode 99)
+- Largest BST Subtree (LeetCode 333)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+bool isBST(Node* n, long long lo = LLONG_MIN, long long hi = LLONG_MAX) {
+    return !n || (lo < n->val && n->val < hi && isBST(n->left, lo, n->val) && isBST(n->right, n->val, hi));
+}
+--- cpptest
+Node x{6}, y{20}, r{15, &x, &y}, l{5}, a{10, &l, &r}, b{10, &l, &y};
+assert(!isBST(&a) && isBST(&b));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def is_bst(n, lo=float("-inf"), hi=float("inf")):
+    return n is None or (lo < n.val < hi and is_bst(n.left, lo, n.val) and is_bst(n.right, n.val, hi))
+--- pytest
+assert not is_bst(Node(10, Node(5), Node(15, Node(6), Node(20))))
+assert is_bst(Node(10, Node(5), Node(20)))
+=== lca-of-bst | Lowest Common Ancestor of a BST | Medium | https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/
+--- problem
+Find the deepest node of a BST having both given values in its subtree.
+--- approach
+While both values lie on the same side, move to that side. The first node where they split, or that equals one of them, is the answer.
+--- complexity
+Time O(h), space O(1).
+--- similar
+- Lowest Common Ancestor of a Binary Tree (LeetCode 236)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* lcaBST(Node* n, int p, int q) {
+    while (true) {
+        if (max(p, q) < n->val) n = n->left;
+        else if (min(p, q) > n->val) n = n->right;
+        else return n;
+    }
+}
+--- cpptest
+Node d{0}, e{4}, b{2, &d, &e}, c{8}, a{6, &b, &c};
+assert(lcaBST(&a, 0, 4) == &b && lcaBST(&a, 2, 8) == &a && lcaBST(&a, 2, 4) == &b);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def lca_bst(n, p, q):
+    while True:
+        if max(p, q) < n.val:
+            n = n.left
+        elif min(p, q) > n.val:
+            n = n.right
+        else:
+            return n
+--- pytest
+a = Node(6, Node(2, Node(0), Node(4)), Node(8))
+assert lca_bst(a, 0, 4) is a.left and lca_bst(a, 2, 8) is a
+=== bst-from-preorder | Construct BST from Preorder | Medium | https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/
+--- problem
+Build the BST that has a given preorder sequence.
+--- approach
+Consume values in order, passing down an upper limit. If the next value exceeds the limit it belongs higher up, so this spot is empty. Otherwise create the node, build the left side limited by its value, then the right side with the inherited limit. No sorting is needed.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Construct Tree from Preorder and Inorder (LeetCode 105)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* build(const vector<int>& pre, size_t& i, long long limit = LLONG_MAX) {
+    if (i == pre.size() || pre[i] > limit) return nullptr;
+    Node* n = new Node{pre[i++]};
+    n->left = build(pre, i, n->val);
+    n->right = build(pre, i, limit);
+    return n;
+}
+--- cpptest
+size_t i = 0;
+Node* r = build({8, 5, 1, 7, 10, 12}, i);
+assert(r->left->right->val == 7 && r->right->right->val == 12 && !r->right->left);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def bst_from_preorder(pre):
+    i = 0
+
+    def build(limit):
+        nonlocal i
+        if i == len(pre) or pre[i] > limit:
+            return None
+        n = Node(pre[i])
+        i += 1
+        n.left = build(n.val)
+        n.right = build(limit)
+        return n
+
+    return build(float("inf"))
+--- pytest
+r = bst_from_preorder([8, 5, 1, 7, 10, 12])
+assert r.left.right.val == 7 and r.right.right.val == 12 and r.right.left is None
+=== recover-bst | Recover Binary Search Tree | Medium | https://leetcode.com/problems/recover-binary-search-tree/
+--- problem
+Two nodes of a BST had their values swapped. Restore them.
+--- approach
+Inorder should be ascending, and the swap creates one or two places where a value is less than its predecessor. The first wrong node is the **larger** one at the first drop; the second is the **smaller** one at the last drop. Swap their values.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Validate BST (LeetCode 98)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+void scan(Node* n, Node*& prev, Node*& first, Node*& second) {
+    if (!n) return;
+    scan(n->left, prev, first, second);
+    if (prev && prev->val > n->val) {
+        if (!first) first = prev;
+        second = n;
+    }
+    prev = n;
+    scan(n->right, prev, first, second);
+}
+
+void recover(Node* root) {
+    Node *prev = nullptr, *first = nullptr, *second = nullptr;
+    scan(root, prev, first, second);
+    if (first) swap(first->val, second->val);
+}
+--- cpptest
+Node b{1}, d{2}, c{4, &d}, a{3, &b, &c};
+recover(&a);
+assert(a.val == 2 && d.val == 3 && b.val == 1 && c.val == 4);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def recover(root):
+    prev = first = second = None
+
+    def scan(n):
+        nonlocal prev, first, second
+        if n:
+            scan(n.left)
+            if prev and prev.val > n.val:
+                first, second = first or prev, n
+            prev = n
+            scan(n.right)
+
+    scan(root)
+    if first:
+        first.val, second.val = second.val, first.val
+--- pytest
+a = Node(3, Node(1), Node(4, Node(2)))
+recover(a)
+assert (a.val, a.right.left.val) == (2, 3)

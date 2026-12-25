@@ -1,6 +1,6 @@
 # Max Consecutive Ones III
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/max-consecutive-ones-iii/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/max-consecutive-ones-iii/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

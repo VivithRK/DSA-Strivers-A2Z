@@ -1,6 +1,6 @@
 # Largest Rectangle in Histogram
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/largest-rectangle-in-histogram/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/largest-rectangle-in-histogram/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

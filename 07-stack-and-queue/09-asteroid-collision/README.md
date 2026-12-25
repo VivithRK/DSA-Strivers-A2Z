@@ -1,6 +1,6 @@
 # Asteroid Collision
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/asteroid-collision/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/asteroid-collision/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

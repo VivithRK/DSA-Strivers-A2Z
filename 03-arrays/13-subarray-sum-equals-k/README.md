@@ -1,6 +1,6 @@
 # Subarray Sum Equals K
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/subarray-sum-equals-k/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/subarray-sum-equals-k/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

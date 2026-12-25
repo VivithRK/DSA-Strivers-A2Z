@@ -1,6 +1,6 @@
 # Jump Game
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/jump-game/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/jump-game/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

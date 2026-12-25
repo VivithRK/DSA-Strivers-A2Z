@@ -1,0 +1,172 @@
+=== implement-trie | Implement Trie | Medium | https://leetcode.com/problems/implement-trie-prefix-tree/
+--- problem
+Support inserting words, checking for a whole word, and checking whether any word has a given prefix.
+--- approach
+Each node has one link per letter, and words sharing a prefix share the path. All three operations walk letter by letter. A flag marks where a word ends, which is the only difference between finding a word and finding a prefix.
+--- complexity
+O(length) per operation, space O(total letters).
+--- similar
+- Design Add and Search Words (LeetCode 211)
+- Longest Word with All Prefixes
+--- cpp
+class Trie {
+    struct Node {
+        array<int, 26> next{};
+        bool end = false;
+    };
+    vector<Node> t{Node{}};
+
+    int walk(const string& s) const {
+        int n = 0;
+        for (char c : s)
+            if (!(n = t[n].next[c - 'a'])) return -1;
+        return n;
+    }
+public:
+    void insert(const string& s) {
+        int n = 0;
+        for (char c : s) {
+            if (!t[n].next[c - 'a']) {
+                t[n].next[c - 'a'] = (int)t.size();
+                t.push_back(Node{});
+            }
+            n = t[n].next[c - 'a'];
+        }
+        t[n].end = true;
+    }
+    bool search(const string& s) const { int n = walk(s); return n >= 0 && t[n].end; }
+    bool startsWith(const string& s) const { return walk(s) >= 0; }
+};
+--- cpptest
+Trie t;
+t.insert("apple");
+assert(t.search("apple") && !t.search("app") && t.startsWith("app") && !t.startsWith("b"));
+--- py
+class Trie:
+    def __init__(self):
+        self.root = {}
+
+    def insert(self, s):
+        n = self.root
+        for c in s:
+            n = n.setdefault(c, {})
+        n["$"] = True
+
+    def _walk(self, s):
+        n = self.root
+        for c in s:
+            n = n.get(c)
+            if n is None:
+                return None
+        return n
+
+    def search(self, s):
+        n = self._walk(s)
+        return n is not None and "$" in n
+
+    def starts_with(self, s):
+        return self._walk(s) is not None
+--- pytest
+t = Trie()
+t.insert("apple")
+assert t.search("apple") and not t.search("app")
+assert t.starts_with("app") and not t.starts_with("b")
+=== maximum-xor | Maximum XOR of Two Numbers | Medium | https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/
+--- problem
+Find the largest XOR of any two values in an array of non-negative 31-bit integers.
+--- approach
+Store numbers in a binary trie from the highest bit down. For each number, follow the **opposite** bit whenever that branch exists, because a 1 in a higher position outweighs everything below it.
+--- complexity
+Time O(31 n), space O(31 n).
+--- similar
+- Maximum XOR With an Element From Array (LeetCode 1707)
+--- cpp
+int maxXor(const vector<int>& a) {
+    vector<array<int, 2>> t(1);
+    for (int x : a) {
+        int n = 0;
+        for (int i = 30; i >= 0; i--) {
+            int b = x >> i & 1;
+            if (!t[n][b]) {
+                t[n][b] = (int)t.size();
+                t.push_back({});
+            }
+            n = t[n][b];
+        }
+    }
+    int best = 0;
+    for (int x : a) {
+        int n = 0, cur = 0;
+        for (int i = 30; i >= 0; i--) {
+            int want = !(x >> i & 1);
+            if (t[n][want]) cur |= 1 << i;
+            else want = !want;
+            n = t[n][want];
+        }
+        best = max(best, cur);
+    }
+    return best;
+}
+--- cpptest
+assert(maxXor({3, 10, 5, 25, 2, 8}) == 28 && maxXor({7}) == 0);
+--- py
+def max_xor(a):
+    root = {}
+    for x in a:
+        n = root
+        for i in range(30, -1, -1):
+            n = n.setdefault(x >> i & 1, {})
+    best = 0
+    for x in a:
+        n, cur = root, 0
+        for i in range(30, -1, -1):
+            b = x >> i & 1
+            if 1 - b in n:
+                cur |= 1 << i
+                n = n[1 - b]
+            else:
+                n = n[b]
+        best = max(best, cur)
+    return best
+--- pytest
+assert max_xor([3, 10, 5, 25, 2, 8]) == 28 and max_xor([7]) == 0
+=== count-distinct-substrings | Count Distinct Substrings | Medium | https://www.geeksforgeeks.org/problems/count-of-distinct-substrings/1
+--- problem
+Count the different non-empty substrings of a string of lowercase letters.
+--- approach
+Insert every suffix into a trie. Each substring is a prefix of some suffix, so it matches exactly one trie node, and repeated substrings share theirs. The answer is the number of nodes apart from the root.
+--- complexity
+Time O(n^2), space O(n^2). A suffix array or automaton scales better.
+--- similar
+- Longest Duplicate Substring (LeetCode 1044)
+--- cpp
+int distinctSubstrings(const string& s) {
+    vector<array<int, 26>> t(1);
+    for (size_t i = 0; i < s.size(); i++) {
+        int n = 0;
+        for (size_t j = i; j < s.size(); j++) {
+            int c = s[j] - 'a';
+            if (!t[n][c]) {
+                t[n][c] = (int)t.size();
+                t.push_back({});
+            }
+            n = t[n][c];
+        }
+    }
+    return (int)t.size() - 1;
+}
+--- cpptest
+assert(distinctSubstrings("abab") == 7 && distinctSubstrings("aaa") == 3);
+--- py
+def distinct_substrings(s):
+    root, count = {}, 0
+    for i in range(len(s)):
+        n = root
+        for c in s[i:]:
+            if c not in n:
+                n[c] = {}
+                count += 1
+            n = n[c]
+    return count
+--- pytest
+assert distinct_substrings("abab") == 7 and distinct_substrings("aaa") == 3

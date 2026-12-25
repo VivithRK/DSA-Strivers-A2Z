@@ -1,6 +1,6 @@
 # Middle of the Linked List
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/middle-of-the-linked-list/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/middle-of-the-linked-list/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Search in Rotated Sorted Array
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/search-in-rotated-sorted-array/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/search-in-rotated-sorted-array/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

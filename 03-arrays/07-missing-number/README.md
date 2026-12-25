@@ -1,6 +1,6 @@
 # Missing Number
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/missing-number/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/missing-number/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

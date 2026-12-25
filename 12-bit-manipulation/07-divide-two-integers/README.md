@@ -1,6 +1,6 @@
 # Divide Two Integers
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/divide-two-integers/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/divide-two-integers/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

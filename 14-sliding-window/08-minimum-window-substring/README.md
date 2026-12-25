@@ -1,6 +1,6 @@
 # Minimum Window Substring
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/minimum-window-substring/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/minimum-window-substring/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

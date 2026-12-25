@@ -1,6 +1,6 @@
 # Diameter of a Binary Tree
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/diameter-of-binary-tree/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/diameter-of-binary-tree/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

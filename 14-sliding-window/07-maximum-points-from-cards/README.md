@@ -1,6 +1,6 @@
 # Maximum Points from Cards
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

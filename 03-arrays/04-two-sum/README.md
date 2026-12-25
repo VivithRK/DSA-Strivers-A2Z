@@ -1,6 +1,6 @@
 # Two Sum
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/two-sum/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/two-sum/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

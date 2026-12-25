@@ -1,6 +1,6 @@
 # Level Order Traversal
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/binary-tree-level-order-traversal/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/binary-tree-level-order-traversal/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

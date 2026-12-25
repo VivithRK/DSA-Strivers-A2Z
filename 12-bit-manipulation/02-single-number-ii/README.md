@@ -1,6 +1,6 @@
 # Single Number II
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/single-number-ii/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/single-number-ii/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

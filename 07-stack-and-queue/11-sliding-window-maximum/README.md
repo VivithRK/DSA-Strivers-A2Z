@@ -1,6 +1,6 @@
 # Sliding Window Maximum
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/sliding-window-maximum/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/sliding-window-maximum/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

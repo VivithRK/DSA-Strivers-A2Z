@@ -1,6 +1,6 @@
 # Number of Islands
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/number-of-islands/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/number-of-islands/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

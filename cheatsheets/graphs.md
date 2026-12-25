@@ -49,3 +49,13 @@ def union(a, b):
 - Loop over every node as a start: the graph may be disconnected.
 - Dijkstra is wrong with negative edges.
 - Add undirected edges in both directions.
+
+<!-- progress -->
+## Practice by difficulty
+
+### 🟡 Medium (3)
+
+- [Number of Islands](../09-graphs/01-number-of-islands/README.md)
+- [Course Schedule (Topological Sort)](../09-graphs/02-course-schedule/README.md)
+- [Dijkstra's Shortest Path](../09-graphs/03-dijkstra/README.md)
+<!-- /progress -->

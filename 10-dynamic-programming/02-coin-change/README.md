@@ -1,6 +1,6 @@
 # Coin Change
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/coin-change/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/coin-change/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

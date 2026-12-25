@@ -1,6 +1,6 @@
 # Next Greater Element
 
-**Difficulty:** Medium | [Practice](https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Isomorphic Strings
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/isomorphic-strings/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/isomorphic-strings/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

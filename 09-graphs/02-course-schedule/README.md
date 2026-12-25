@@ -1,6 +1,6 @@
 # Course Schedule (Topological Sort)
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/course-schedule-ii/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/course-schedule-ii/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

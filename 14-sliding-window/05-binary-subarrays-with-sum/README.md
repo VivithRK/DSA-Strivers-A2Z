@@ -1,6 +1,6 @@
 # Binary Subarrays With Sum
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/binary-subarrays-with-sum/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/binary-subarrays-with-sum/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

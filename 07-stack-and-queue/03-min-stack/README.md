@@ -1,6 +1,6 @@
 # Min Stack
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/min-stack/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/min-stack/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

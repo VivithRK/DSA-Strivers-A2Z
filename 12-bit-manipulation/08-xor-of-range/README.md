@@ -1,6 +1,6 @@
 # XOR of Numbers in a Range
 
-**Difficulty:** Easy | [Practice](https://www.geeksforgeeks.org/problems/find-xor-of-numbers-from-l-to-r/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://www.geeksforgeeks.org/problems/find-xor-of-numbers-from-l-to-r/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

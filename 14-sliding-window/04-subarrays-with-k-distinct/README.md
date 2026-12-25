@@ -1,6 +1,6 @@
 # Subarrays with K Different Integers
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/subarrays-with-k-different-integers/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/subarrays-with-k-different-integers/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

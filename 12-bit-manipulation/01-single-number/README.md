@@ -1,6 +1,6 @@
 # Single Number
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/single-number/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/single-number/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Longest Substring Without Repeating Characters
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

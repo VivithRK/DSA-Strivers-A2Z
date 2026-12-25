@@ -1,6 +1,6 @@
 # Sort an Array of 0s, 1s and 2s
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/sort-colors/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/sort-colors/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

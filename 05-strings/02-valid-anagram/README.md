@@ -1,6 +1,6 @@
 # Valid Anagram
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/valid-anagram/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/valid-anagram/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

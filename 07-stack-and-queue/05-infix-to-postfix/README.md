@@ -1,6 +1,6 @@
 # Infix to Postfix
 
-**Difficulty:** Medium | [Practice](https://www.geeksforgeeks.org/problems/infix-to-postfix-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://www.geeksforgeeks.org/problems/infix-to-postfix-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

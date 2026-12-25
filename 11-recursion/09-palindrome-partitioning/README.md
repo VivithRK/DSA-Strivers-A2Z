@@ -1,6 +1,6 @@
 # Palindrome Partitioning
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/palindrome-partitioning/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/palindrome-partitioning/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

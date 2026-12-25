@@ -25,3 +25,42 @@
 - Validating a BST by checking only direct children. The whole subtree must be in range.
 - Deep, skewed trees can exceed Python's recursion limit.
 - Confusing height in nodes with height in edges.
+
+<!-- progress -->
+## Practice by difficulty
+
+### 🟢 Easy (9)
+
+- [Diameter of a Binary Tree](../08-binary-trees/02-diameter-of-binary-tree/README.md)
+- [Inorder Traversal (Iterative)](../08-binary-trees/03-inorder-traversal/README.md)
+- [Preorder Traversal (Iterative)](../08-binary-trees/04-preorder-traversal/README.md)
+- [Postorder Traversal (Iterative)](../08-binary-trees/05-postorder-traversal/README.md)
+- [Maximum Depth of a Binary Tree](../08-binary-trees/06-maximum-depth/README.md)
+- [Balanced Binary Tree](../08-binary-trees/07-balanced-binary-tree/README.md)
+- [Same Tree](../08-binary-trees/09-same-tree/README.md)
+- [Symmetric Tree](../08-binary-trees/10-symmetric-tree/README.md)
+- [Search in a BST](../15-binary-search-trees/01-search-in-bst/README.md)
+
+### 🟡 Medium (14)
+
+- [Level Order Traversal](../08-binary-trees/01-level-order-traversal/README.md)
+- [Zigzag Level Order Traversal](../08-binary-trees/11-zigzag-level-order/README.md)
+- [Binary Tree Right Side View](../08-binary-trees/13-right-side-view/README.md)
+- [Lowest Common Ancestor](../08-binary-trees/14-lowest-common-ancestor/README.md)
+- [Maximum Width of a Binary Tree](../08-binary-trees/15-maximum-width/README.md)
+- [Construct Tree from Preorder and Inorder](../08-binary-trees/16-build-tree-pre-in/README.md)
+- [Flatten Binary Tree to Linked List](../08-binary-trees/18-flatten-to-linked-list/README.md)
+- [Insert into a BST](../15-binary-search-trees/02-insert-into-bst/README.md)
+- [Delete Node in a BST](../15-binary-search-trees/03-delete-from-bst/README.md)
+- [Kth Smallest Element in a BST](../15-binary-search-trees/04-kth-smallest-in-bst/README.md)
+- [Validate Binary Search Tree](../15-binary-search-trees/05-validate-bst/README.md)
+- [Lowest Common Ancestor of a BST](../15-binary-search-trees/06-lca-of-bst/README.md)
+- [Construct BST from Preorder](../15-binary-search-trees/07-bst-from-preorder/README.md)
+- [Recover Binary Search Tree](../15-binary-search-trees/08-recover-bst/README.md)
+
+### 🔴 Hard (3)
+
+- [Binary Tree Maximum Path Sum](../08-binary-trees/08-maximum-path-sum/README.md)
+- [Vertical Order Traversal](../08-binary-trees/12-vertical-order/README.md)
+- [Serialize and Deserialize a Binary Tree](../08-binary-trees/17-serialize-deserialize/README.md)
+<!-- /progress -->

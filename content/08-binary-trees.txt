@@ -103,3 +103,776 @@ def diameter(root):
 --- pytest
 assert diameter(Node(1, Node(2, Node(4), Node(5)), Node(3))) == 3
 assert diameter(None) == 0
+=== inorder-traversal | Inorder Traversal (Iterative) | Easy | https://leetcode.com/problems/binary-tree-inorder-traversal/
+--- problem
+Visit a binary tree in left, node, right order without recursion.
+--- approach
+The stack holds nodes whose left side is being explored. Go left as far as possible, pushing each node. Then pop one, visit it, and repeat the process on its right child. Moving the visit to push time gives preorder.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Preorder Traversal (LeetCode 144)
+- Kth Smallest in a BST (LeetCode 230)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+vector<int> inorder(Node* n) {
+    vector<int> out;
+    stack<Node*> st;
+    while (n || !st.empty()) {
+        for (; n; n = n->left) st.push(n);
+        n = st.top();
+        st.pop();
+        out.push_back(n->val);
+        n = n->right;
+    }
+    return out;
+}
+--- cpptest
+Node c{3}, b{2, &c}, a{1, nullptr, &b};
+assert((inorder(&a) == vector<int>{1, 3, 2}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def inorder(n):
+    out, st = [], []
+    while n or st:
+        while n:
+            st.append(n)
+            n = n.left
+        n = st.pop()
+        out.append(n.val)
+        n = n.right
+    return out
+--- pytest
+assert inorder(Node(1, None, Node(2, Node(3)))) == [1, 3, 2]
+=== preorder-traversal | Preorder Traversal (Iterative) | Easy | https://leetcode.com/problems/binary-tree-preorder-traversal/
+--- problem
+Visit a binary tree in node, left, right order without recursion.
+--- approach
+Pop a node, visit it, then push its children, **right first** so that the left is popped next.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Postorder Traversal (LeetCode 145)
+- Flatten Binary Tree to Linked List (LeetCode 114)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+vector<int> preorder(Node* root) {
+    vector<int> out;
+    stack<Node*> st;
+    st.push(root);
+    while (!st.empty()) {
+        Node* n = st.top();
+        st.pop();
+        if (!n) continue;
+        out.push_back(n->val);
+        st.push(n->right);
+        st.push(n->left);
+    }
+    return out;
+}
+--- cpptest
+Node c{3}, b{2}, a{1, &b, &c};
+assert((preorder(&a) == vector<int>{1, 2, 3}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def preorder(root):
+    out, st = [], [root]
+    while st:
+        n = st.pop()
+        if n:
+            out.append(n.val)
+            st += [n.right, n.left]
+    return out
+--- pytest
+assert preorder(Node(1, Node(2), Node(3))) == [1, 2, 3]
+=== postorder-traversal | Postorder Traversal (Iterative) | Easy | https://leetcode.com/problems/binary-tree-postorder-traversal/
+--- problem
+Visit a binary tree in left, right, node order without recursion.
+--- approach
+Postorder reversed is node, right, left, which is preorder with the children exchanged. Produce that order with a stack and reverse the result.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Preorder Traversal (LeetCode 144)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+vector<int> postorder(Node* root) {
+    vector<int> out;
+    stack<Node*> st;
+    st.push(root);
+    while (!st.empty()) {
+        Node* n = st.top();
+        st.pop();
+        if (!n) continue;
+        out.push_back(n->val);
+        st.push(n->left);
+        st.push(n->right);
+    }
+    reverse(out.begin(), out.end());
+    return out;
+}
+--- cpptest
+Node c{3}, b{2}, a{1, &b, &c};
+assert((postorder(&a) == vector<int>{2, 3, 1}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def postorder(root):
+    out, st = [], [root]
+    while st:
+        n = st.pop()
+        if n:
+            out.append(n.val)
+            st += [n.left, n.right]
+    return out[::-1]
+--- pytest
+assert postorder(Node(1, Node(2), Node(3))) == [2, 3, 1]
+=== maximum-depth | Maximum Depth of a Binary Tree | Easy | https://leetcode.com/problems/maximum-depth-of-binary-tree/
+--- problem
+Count the nodes on the longest path from the root down to a leaf.
+--- approach
+An empty tree has depth 0. Otherwise the depth is one more than that of the deeper child.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Minimum Depth (LeetCode 111)
+- Balanced Binary Tree (LeetCode 110)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+int maxDepth(Node* n) {
+    return n ? 1 + max(maxDepth(n->left), maxDepth(n->right)) : 0;
+}
+--- cpptest
+Node c{3}, b{2, &c}, a{1, &b};
+assert(maxDepth(&a) == 3 && maxDepth(nullptr) == 0);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def max_depth(n):
+    return 1 + max(max_depth(n.left), max_depth(n.right)) if n else 0
+--- pytest
+assert max_depth(Node(1, Node(2, Node(3)))) == 3 and max_depth(None) == 0
+=== balanced-binary-tree | Balanced Binary Tree | Easy | https://leetcode.com/problems/balanced-binary-tree/
+--- problem
+Decide whether, at every node, the heights of the two subtrees differ by at most one.
+--- approach
+Recomputing heights at each node repeats work. Instead return the height bottom-up and use -1 to mean "already unbalanced", which passes straight up to the root.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Diameter of a Binary Tree (LeetCode 543)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+int check(Node* n) {
+    if (!n) return 0;
+    int l = check(n->left), r = check(n->right);
+    return l < 0 || r < 0 || abs(l - r) > 1 ? -1 : 1 + max(l, r);
+}
+
+bool isBalanced(Node* root) {
+    return check(root) >= 0;
+}
+--- cpptest
+Node c{3}, b{2, &c}, a{1, &b}, d{4, &c, &a};
+assert(isBalanced(&b) && !isBalanced(&a) && !isBalanced(&d));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def is_balanced(root):
+    def check(n):
+        if not n:
+            return 0
+        l, r = check(n.left), check(n.right)
+        return -1 if min(l, r) < 0 or abs(l - r) > 1 else 1 + max(l, r)
+
+    return check(root) >= 0
+--- pytest
+assert is_balanced(Node(1, Node(2)))
+assert not is_balanced(Node(1, Node(2, Node(3))))
+=== maximum-path-sum | Binary Tree Maximum Path Sum | Hard | https://leetcode.com/problems/binary-tree-maximum-path-sum/
+--- problem
+Find the largest sum of values along any connected path. It need not pass through the root.
+--- approach
+At its highest node a path may use both sides, but a parent can extend only one side. So record `value + left + right` as a candidate, and return `value + max(left, right)`. A side with a negative sum is dropped by treating it as 0.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Diameter of a Binary Tree (LeetCode 543)
+- Maximum Subarray (LeetCode 53): the same idea on a line
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+int gain(Node* n, int& best) {
+    if (!n) return 0;
+    int l = max(0, gain(n->left, best)), r = max(0, gain(n->right, best));
+    best = max(best, n->val + l + r);
+    return n->val + max(l, r);
+}
+
+int maxPathSum(Node* root) {
+    int best = INT_MIN;
+    gain(root, best);
+    return best;
+}
+--- cpptest
+Node e{7}, d{15}, c{20, &d, &e}, b{9}, a{-10, &b, &c}, z{-3};
+assert(maxPathSum(&a) == 42 && maxPathSum(&z) == -3);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def max_path_sum(root):
+    best = float("-inf")
+
+    def gain(n):
+        nonlocal best
+        if not n:
+            return 0
+        l, r = max(0, gain(n.left)), max(0, gain(n.right))
+        best = max(best, n.val + l + r)
+        return n.val + max(l, r)
+
+    gain(root)
+    return best
+--- pytest
+assert max_path_sum(Node(-10, Node(9), Node(20, Node(15), Node(7)))) == 42
+assert max_path_sum(Node(-3)) == -3
+=== same-tree | Same Tree | Easy | https://leetcode.com/problems/same-tree/
+--- problem
+Decide whether two binary trees have identical shape and values.
+--- approach
+Two empty trees match. If only one is empty they differ. Otherwise the values must match, and so must both pairs of subtrees.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Symmetric Tree (LeetCode 101)
+- Subtree of Another Tree (LeetCode 572)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+bool same(Node* a, Node* b) {
+    if (!a || !b) return a == b;
+    return a->val == b->val && same(a->left, b->left) && same(a->right, b->right);
+}
+--- cpptest
+Node b{2}, a{1, &b}, d{2}, c{1, &d}, e{1, nullptr, &d};
+assert(same(&a, &c) && !same(&a, &e));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def same(a, b):
+    if not a or not b:
+        return a is b
+    return a.val == b.val and same(a.left, b.left) and same(a.right, b.right)
+--- pytest
+assert same(Node(1, Node(2)), Node(1, Node(2)))
+assert not same(Node(1, Node(2)), Node(1, None, Node(2)))
+=== symmetric-tree | Symmetric Tree | Easy | https://leetcode.com/problems/symmetric-tree/
+--- problem
+Decide whether a binary tree is its own mirror image.
+--- approach
+Compare the two sides as mirrors: values must match, the left child of one must mirror the right child of the other, and vice versa.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Same Tree (LeetCode 100)
+- Invert Binary Tree (LeetCode 226)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+bool mirror(Node* a, Node* b) {
+    if (!a || !b) return a == b;
+    return a->val == b->val && mirror(a->left, b->right) && mirror(a->right, b->left);
+}
+
+bool isSymmetric(Node* root) {
+    return mirror(root, root);
+}
+--- cpptest
+Node x{3}, l{2, &x}, r{2, nullptr, &x}, a{1, &l, &r}, b{1, &l, &l};
+assert(isSymmetric(&a) && !isSymmetric(&b));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def is_symmetric(root):
+    def mirror(a, b):
+        if not a or not b:
+            return a is b
+        return a.val == b.val and mirror(a.left, b.right) and mirror(a.right, b.left)
+
+    return mirror(root, root)
+--- pytest
+assert is_symmetric(Node(1, Node(2, Node(3)), Node(2, None, Node(3))))
+assert not is_symmetric(Node(1, Node(2, Node(3)), Node(2, Node(3))))
+=== zigzag-level-order | Zigzag Level Order Traversal | Medium | https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/
+--- problem
+Return the values level by level, alternating left-to-right and right-to-left.
+--- approach
+Run an ordinary level-order traversal and reverse every second level before storing it. The order in which children are queued never changes.
+--- complexity
+Time O(n), space O(w) for the widest level.
+--- similar
+- Level Order Traversal (LeetCode 102)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+vector<vector<int>> zigzag(Node* root) {
+    vector<vector<int>> out;
+    vector<Node*> level;
+    if (root) level.push_back(root);
+    while (!level.empty()) {
+        vector<int> vals;
+        vector<Node*> next;
+        for (Node* n : level) {
+            vals.push_back(n->val);
+            if (n->left) next.push_back(n->left);
+            if (n->right) next.push_back(n->right);
+        }
+        if (out.size() % 2) reverse(vals.begin(), vals.end());
+        out.push_back(vals);
+        level = next;
+    }
+    return out;
+}
+--- cpptest
+Node d{7}, b{9}, c{20, &d}, a{3, &b, &c};
+assert((zigzag(&a) == vector<vector<int>>{{3}, {20, 9}, {7}}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def zigzag(root):
+    out, level = [], [root] if root else []
+    while level:
+        vals = [n.val for n in level]
+        out.append(vals[::-1] if len(out) % 2 else vals)
+        level = [c for n in level for c in (n.left, n.right) if c]
+    return out
+--- pytest
+assert zigzag(Node(3, Node(9), Node(20, Node(7)))) == [[3], [20, 9], [7]]
+=== vertical-order | Vertical Order Traversal | Hard | https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/
+--- problem
+Group nodes by column, left to right. Within a column, order by row, then by value.
+--- approach
+Give the root row 0, column 0; a left child is at column - 1, a right child at column + 1. The required order is exactly sorting by (column, row, value), so collect those triples, sort them, and split by column.
+--- complexity
+Time O(n log n), space O(n).
+--- similar
+- Top View and Bottom View
+- Right Side View (LeetCode 199)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+void collect(Node* n, int row, int col, vector<array<int, 3>>& v) {
+    if (!n) return;
+    v.push_back({col, row, n->val});
+    collect(n->left, row + 1, col - 1, v);
+    collect(n->right, row + 1, col + 1, v);
+}
+
+vector<vector<int>> verticalOrder(Node* root) {
+    vector<array<int, 3>> v;
+    collect(root, 0, 0, v);
+    sort(v.begin(), v.end());
+    vector<vector<int>> out;
+    for (size_t i = 0; i < v.size(); i++) {
+        if (i == 0 || v[i][0] != v[i - 1][0]) out.emplace_back();
+        out.back().push_back(v[i][2]);
+    }
+    return out;
+}
+--- cpptest
+Node e{7}, d{15}, c{20, &d, &e}, b{9}, a{3, &b, &c};
+assert((verticalOrder(&a) == vector<vector<int>>{{9}, {3, 15}, {20}, {7}}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+from collections import defaultdict
+
+
+def vertical_order(root):
+    cols = defaultdict(list)
+
+    def collect(n, row, col):
+        if n:
+            cols[col].append((row, n.val))
+            collect(n.left, row + 1, col - 1)
+            collect(n.right, row + 1, col + 1)
+
+    collect(root, 0, 0)
+    return [[v for _, v in sorted(cols[c])] for c in sorted(cols)]
+--- pytest
+assert vertical_order(Node(3, Node(9), Node(20, Node(15), Node(7)))) == [[9], [3, 15], [20], [7]]
+=== right-side-view | Binary Tree Right Side View | Medium | https://leetcode.com/problems/binary-tree-right-side-view/
+--- problem
+Return the values visible from the right, one per level from the top.
+--- approach
+Explore depth-first, right child before left. The first node reached at each depth is then the rightmost one, and it is recognised because the output has exactly `depth` entries so far.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- Top View and Bottom View
+- Level Order Traversal (LeetCode 102)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+void view(Node* n, size_t depth, vector<int>& out) {
+    if (!n) return;
+    if (depth == out.size()) out.push_back(n->val);
+    view(n->right, depth + 1, out);
+    view(n->left, depth + 1, out);
+}
+
+vector<int> rightView(Node* root) {
+    vector<int> out;
+    view(root, 0, out);
+    return out;
+}
+--- cpptest
+Node d{4}, b{2, &d}, c{3}, a{1, &b, &c};
+assert((rightView(&a) == vector<int>{1, 3, 4}));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def right_view(root):
+    out = []
+
+    def view(n, depth):
+        if n:
+            if depth == len(out):
+                out.append(n.val)
+            view(n.right, depth + 1)
+            view(n.left, depth + 1)
+
+    view(root, 0)
+    return out
+--- pytest
+assert right_view(Node(1, Node(2, Node(4)), Node(3))) == [1, 3, 4]
+=== lowest-common-ancestor | Lowest Common Ancestor | Medium | https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/
+--- problem
+Find the deepest node having both given nodes in its subtree. A node counts as its own descendant. Both exist in the tree.
+--- approach
+Search both subtrees and return a target when found. If both sides report something, the targets are on different sides and this node is the answer. If only one does, pass that result up.
+--- complexity
+Time O(n), space O(h).
+--- similar
+- LCA of a BST (LeetCode 235)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* lca(Node* n, Node* p, Node* q) {
+    if (!n || n == p || n == q) return n;
+    Node *l = lca(n->left, p, q), *r = lca(n->right, p, q);
+    return l && r ? n : l ? l : r;
+}
+--- cpptest
+Node d{4}, e{5}, b{2, &d, &e}, c{3}, a{1, &b, &c};
+assert(lca(&a, &d, &e) == &b && lca(&a, &d, &c) == &a && lca(&a, &b, &e) == &b);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def lca(n, p, q):
+    if n is None or n is p or n is q:
+        return n
+    l, r = lca(n.left, p, q), lca(n.right, p, q)
+    return n if l and r else l or r
+--- pytest
+d, e = Node(4), Node(5)
+b, c = Node(2, d, e), Node(3)
+a = Node(1, b, c)
+assert lca(a, d, e) is b and lca(a, d, c) is a and lca(a, b, e) is b
+=== maximum-width | Maximum Width of a Binary Tree | Medium | https://leetcode.com/problems/maximum-width-of-binary-tree/
+--- problem
+Find the greatest width of any level, counting the gaps between its first and last nodes.
+--- approach
+Number positions as in a heap: the children of `i` are `2i` and `2i + 1`. A level's width is last - first + 1. Subtract the level's first position before computing children, or the numbers double each level and overflow.
+--- complexity
+Time O(n), space O(w).
+--- similar
+- Level Order Traversal (LeetCode 102)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+int maxWidth(Node* root) {
+    vector<pair<Node*, unsigned long long>> level;
+    if (root) level.push_back({root, 0});
+    unsigned long long best = 0;
+    while (!level.empty()) {
+        auto first = level[0].second;
+        best = max(best, level.back().second - first + 1);
+        vector<pair<Node*, unsigned long long>> next;
+        for (auto [n, i] : level) {
+            if (n->left) next.push_back({n->left, 2 * (i - first)});
+            if (n->right) next.push_back({n->right, 2 * (i - first) + 1});
+        }
+        level = next;
+    }
+    return (int)best;
+}
+--- cpptest
+Node d{5}, e{9}, b{3, &d}, c{2, nullptr, &e}, a{1, &b, &c};
+assert(maxWidth(&a) == 4);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def max_width(root):
+    level, best = [(root, 0)] if root else [], 0
+    while level:
+        first = level[0][1]
+        best = max(best, level[-1][1] - first + 1)
+        level = [(c, 2 * (i - first) + k) for n, i in level
+                 for k, c in enumerate((n.left, n.right)) if c]
+    return best
+--- pytest
+assert max_width(Node(1, Node(3, Node(5)), Node(2, None, Node(9)))) == 4
+=== build-tree-pre-in | Construct Tree from Preorder and Inorder | Medium | https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/
+--- problem
+Rebuild a binary tree with distinct values from its preorder and inorder sequences.
+--- approach
+The next preorder value is always the current root. Its position in the inorder sequence separates the left subtree's values from the right's. A map gives that position at once. Build the left subtree first, because its values come next in preorder.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- From Inorder and Postorder (LeetCode 106): read postorder backwards, right subtree first
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+Node* build(const vector<int>& pre, unordered_map<int, int>& pos, size_t& i, int lo, int hi) {
+    if (lo > hi) return nullptr;
+    Node* n = new Node{pre[i++]};
+    int m = pos[n->val];
+    n->left = build(pre, pos, i, lo, m - 1);
+    n->right = build(pre, pos, i, m + 1, hi);
+    return n;
+}
+
+Node* buildTree(const vector<int>& pre, const vector<int>& in) {
+    unordered_map<int, int> pos;
+    for (int i = 0; i < (int)in.size(); i++) pos[in[i]] = i;
+    size_t i = 0;
+    return build(pre, pos, i, 0, (int)in.size() - 1);
+}
+--- cpptest
+Node* r = buildTree({3, 9, 20, 15, 7}, {9, 3, 15, 20, 7});
+assert(r->val == 3 && r->left->val == 9 && !r->left->right);
+assert(r->right->left->val == 15 && r->right->right->val == 7);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def build_tree(pre, ino):
+    pos, it = {v: i for i, v in enumerate(ino)}, iter(pre)
+
+    def build(lo, hi):
+        if lo > hi:
+            return None
+        n = Node(next(it))
+        m = pos[n.val]
+        n.left = build(lo, m - 1)
+        n.right = build(m + 1, hi)
+        return n
+
+    return build(0, len(ino) - 1)
+--- pytest
+r = build_tree([3, 9, 20, 15, 7], [9, 3, 15, 20, 7])
+assert r.val == 3 and r.left.val == 9 and r.left.right is None
+assert r.right.left.val == 15 and r.right.right.val == 7
+=== serialize-deserialize | Serialize and Deserialize a Binary Tree | Hard | https://leetcode.com/problems/serialize-and-deserialize-binary-tree/
+--- problem
+Convert a binary tree to a string and back again.
+--- approach
+Preorder alone is ambiguous, but recording a marker for each empty child makes the shape unique. Reading back follows the same recursion: take a token, stop on a marker, otherwise build the node and then its left and right subtrees.
+--- complexity
+Time O(n), space O(n).
+--- similar
+- Construct Tree from Preorder and Inorder (LeetCode 105)
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+string serialize(Node* n) {
+    return n ? to_string(n->val) + " " + serialize(n->left) + serialize(n->right) : "# ";
+}
+
+Node* read(istringstream& in) {
+    string t;
+    in >> t;
+    if (t == "#") return nullptr;
+    Node* n = new Node{stoi(t)};
+    n->left = read(in);
+    n->right = read(in);
+    return n;
+}
+
+Node* deserialize(const string& s) {
+    istringstream in(s);
+    return read(in);
+}
+--- cpptest
+Node c{-3}, b{2, nullptr, &c}, a{1, &b};
+assert(serialize(&a) == "1 2 # -3 # # # ");
+assert(serialize(deserialize(serialize(&a))) == serialize(&a));
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def serialize(n):
+    return f"{n.val} {serialize(n.left)} {serialize(n.right)}" if n else "#"
+
+
+def deserialize(s):
+    it = iter(s.split())
+
+    def read():
+        t = next(it)
+        return None if t == "#" else Node(int(t), read(), read())
+
+    return read()
+--- pytest
+s = serialize(Node(1, Node(2, None, Node(-3))))
+assert s == "1 2 # -3 # # #" and serialize(deserialize(s)) == s
+=== flatten-to-linked-list | Flatten Binary Tree to Linked List | Medium | https://leetcode.com/problems/flatten-binary-tree-to-linked-list/
+--- problem
+Rearrange a tree in place into a right-only chain in preorder.
+--- approach
+In preorder, a node's right subtree comes straight after the last node of its left subtree, which is that subtree's rightmost node. So hang the right subtree there, move the left subtree to the right, and step along the chain.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Morris Traversal: uses the same rightmost-node link
+--- cpp
+struct Node {
+    int val;
+    Node *left = nullptr, *right = nullptr;
+};
+
+void flatten(Node* n) {
+    for (; n; n = n->right) {
+        if (!n->left) continue;
+        Node* p = n->left;
+        while (p->right) p = p->right;
+        p->right = n->right;
+        n->right = n->left;
+        n->left = nullptr;
+    }
+}
+--- cpptest
+Node c{3}, d{4}, b{2, &c, &d}, e{5}, a{1, &b, &e};
+flatten(&a);
+int want = 1;
+for (Node* n = &a; n; n = n->right) assert(n->val == want++ && !n->left);
+assert(want == 6);
+--- py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+
+def flatten(n):
+    while n:
+        if n.left:
+            p = n.left
+            while p.right:
+                p = p.right
+            p.right, n.right, n.left = n.right, n.left, None
+        n = n.right
+--- pytest
+n, out = Node(1, Node(2, Node(3), Node(4)), Node(5)), []
+flatten(n)
+while n:
+    assert n.left is None
+    out.append(n.val)
+    n = n.right
+assert out == [1, 2, 3, 4, 5]

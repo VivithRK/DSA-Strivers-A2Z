@@ -1,6 +1,6 @@
 # Job Sequencing
 
-**Difficulty:** Medium | [Practice](https://www.geeksforgeeks.org/problems/job-sequencing-problem-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://www.geeksforgeeks.org/problems/job-sequencing-problem-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

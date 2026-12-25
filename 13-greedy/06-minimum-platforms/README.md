@@ -1,6 +1,6 @@
 # Minimum Platforms
 
-**Difficulty:** Medium | [Practice](https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

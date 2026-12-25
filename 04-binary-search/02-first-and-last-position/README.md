@@ -1,6 +1,6 @@
 # First and Last Position
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

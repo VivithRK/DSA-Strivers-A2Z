@@ -1,6 +1,6 @@
 # Substrings Containing All Three Characters
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

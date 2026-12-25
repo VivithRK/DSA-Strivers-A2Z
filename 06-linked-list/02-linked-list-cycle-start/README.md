@@ -1,6 +1,6 @@
 # Find the Start of a Cycle
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/linked-list-cycle-ii/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/linked-list-cycle-ii/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

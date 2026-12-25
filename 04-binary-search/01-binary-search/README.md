@@ -1,6 +1,6 @@
 # Binary Search
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/binary-search/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/binary-search/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

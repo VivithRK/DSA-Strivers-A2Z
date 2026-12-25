@@ -1,6 +1,6 @@
 # Quick Sort
 
-**Difficulty:** Medium | [Practice](https://www.geeksforgeeks.org/problems/quick-sort/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://www.geeksforgeeks.org/problems/quick-sort/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

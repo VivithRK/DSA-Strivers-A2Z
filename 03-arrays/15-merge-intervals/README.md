@@ -1,6 +1,6 @@
 # Merge Overlapping Intervals
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/merge-intervals/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/merge-intervals/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

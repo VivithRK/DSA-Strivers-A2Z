@@ -1,6 +1,6 @@
 # Second Largest Element
 
-**Difficulty:** Easy | [Practice](https://www.geeksforgeeks.org/problems/second-largest3735/1) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://www.geeksforgeeks.org/problems/second-largest3735/1) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

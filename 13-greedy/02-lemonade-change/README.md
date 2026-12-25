@@ -1,6 +1,6 @@
 # Lemonade Change
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/lemonade-change/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/lemonade-change/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

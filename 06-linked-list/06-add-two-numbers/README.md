@@ -1,6 +1,6 @@
 # Add Two Numbers
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/add-two-numbers/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/add-two-numbers/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

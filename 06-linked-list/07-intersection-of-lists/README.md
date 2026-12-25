@@ -1,6 +1,6 @@
 # Intersection of Two Linked Lists
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/intersection-of-two-linked-lists/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/intersection-of-two-linked-lists/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

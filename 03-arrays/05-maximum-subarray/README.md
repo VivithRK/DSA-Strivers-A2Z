@@ -1,6 +1,6 @@
 # Maximum Subarray Sum (Kadane)
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/maximum-subarray/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/maximum-subarray/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -52,3 +52,21 @@ while lo < hi:
 - Mixing styles: `lo <= hi` goes with `hi = mid - 1`; `lo < hi` goes with `hi = mid`.
 - Overflow in C++: use `lo + (hi - lo) / 2`.
 - A lower limit too small in Split Array: it must be at least the largest element.
+
+<!-- progress -->
+## Practice by difficulty
+
+### 🟢 Easy (1)
+
+- [Binary Search](../04-binary-search/01-binary-search/README.md)
+
+### 🟡 Medium (3)
+
+- [First and Last Position](../04-binary-search/02-first-and-last-position/README.md)
+- [Search in Rotated Sorted Array](../04-binary-search/03-search-in-rotated-sorted-array/README.md)
+- [Koko Eating Bananas](../04-binary-search/04-koko-eating-bananas/README.md)
+
+### 🔴 Hard (1)
+
+- [Split Array Largest Sum](../04-binary-search/05-split-array-largest-sum/README.md)
+<!-- /progress -->

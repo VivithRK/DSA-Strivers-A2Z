@@ -1,6 +1,6 @@
 # Reverse Nodes in k-Group
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/reverse-nodes-in-k-group/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/reverse-nodes-in-k-group/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Letter Combinations of a Phone Number
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/letter-combinations-of-a-phone-number/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/letter-combinations-of-a-phone-number/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

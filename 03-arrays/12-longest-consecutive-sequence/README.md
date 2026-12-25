@@ -1,6 +1,6 @@
 # Longest Consecutive Sequence
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/longest-consecutive-sequence/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/longest-consecutive-sequence/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Insert Interval
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/insert-interval/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/insert-interval/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

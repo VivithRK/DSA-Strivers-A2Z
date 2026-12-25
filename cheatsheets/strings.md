@@ -31,3 +31,17 @@
 - Python strings are immutable: collect pieces in a list and `join` them.
 - In C++, `s = s + c` copies the string each time; `s += c` does not.
 - Cast to `unsigned char` before indexing a 256-entry table.
+
+<!-- progress -->
+## Practice by difficulty
+
+### 🟢 Easy (2)
+
+- [Valid Anagram](../05-strings/02-valid-anagram/README.md)
+- [Isomorphic Strings](../05-strings/03-isomorphic-strings/README.md)
+
+### 🟡 Medium (2)
+
+- [Reverse Words in a String](../05-strings/01-reverse-words/README.md)
+- [Longest Palindromic Substring](../05-strings/04-longest-palindromic-substring/README.md)
+<!-- /progress -->

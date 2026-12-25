@@ -1,6 +1,6 @@
 # Split Array Largest Sum
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/split-array-largest-sum/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/split-array-largest-sum/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

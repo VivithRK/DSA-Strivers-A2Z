@@ -1,6 +1,6 @@
 # Longest Common Subsequence
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/longest-common-subsequence/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/longest-common-subsequence/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Sudoku Solver
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/sudoku-solver/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/sudoku-solver/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

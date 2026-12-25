@@ -1,6 +1,6 @@
 # N-Queens
 
-**Difficulty:** Hard | [Practice](https://leetcode.com/problems/n-queens/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🔴 Hard | [Practice](https://leetcode.com/problems/n-queens/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

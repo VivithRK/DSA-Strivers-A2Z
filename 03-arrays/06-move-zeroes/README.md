@@ -1,6 +1,6 @@
 # Move Zeroes to the End
 
-**Difficulty:** Easy | [Practice](https://leetcode.com/problems/move-zeroes/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟢 Easy | [Practice](https://leetcode.com/problems/move-zeroes/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

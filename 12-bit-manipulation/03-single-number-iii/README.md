@@ -1,6 +1,6 @@
 # Single Number III
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/single-number-iii/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/single-number-iii/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

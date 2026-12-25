@@ -1,6 +1,6 @@
 # Longest Repeating Character Replacement
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/longest-repeating-character-replacement/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/longest-repeating-character-replacement/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Pow(x, n)
 
-**Difficulty:** Medium | [Practice](https://leetcode.com/problems/powx-n/) | [C++](solution.cpp) | [Python](solution.py)
+**Difficulty:** 🟡 Medium | [Practice](https://leetcode.com/problems/powx-n/) | [C++](solution.cpp) | [Python](solution.py)
 
 ## Problem
 

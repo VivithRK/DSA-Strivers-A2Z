@@ -53,9 +53,33 @@ def union(a, b):
 <!-- progress -->
 ## Practice by difficulty
 
-### 🟡 Medium (3)
+### 🟢 Easy (1)
+
+- [Flood Fill](../09-graphs/05-flood-fill/README.md)
+
+### 🟡 Medium (17)
 
 - [Number of Islands](../09-graphs/01-number-of-islands/README.md)
 - [Course Schedule (Topological Sort)](../09-graphs/02-course-schedule/README.md)
 - [Dijkstra's Shortest Path](../09-graphs/03-dijkstra/README.md)
+- [Number of Provinces](../09-graphs/04-number-of-provinces/README.md)
+- [Rotting Oranges](../09-graphs/06-rotting-oranges/README.md)
+- [Detect a Cycle in an Undirected Graph](../09-graphs/07-detect-cycle-undirected/README.md)
+- [01 Matrix (Distance to Nearest Zero)](../09-graphs/08-zero-one-matrix/README.md)
+- [Surrounded Regions](../09-graphs/09-surrounded-regions/README.md)
+- [Is Graph Bipartite?](../09-graphs/10-is-graph-bipartite/README.md)
+- [Find Eventual Safe States](../09-graphs/11-eventual-safe-states/README.md)
+- [Shortest Path in Binary Matrix](../09-graphs/13-shortest-path-binary-matrix/README.md)
+- [Path With Minimum Effort](../09-graphs/14-path-with-minimum-effort/README.md)
+- [Cheapest Flights Within K Stops](../09-graphs/15-cheapest-flights-k-stops/README.md)
+- [Bellman-Ford](../09-graphs/16-bellman-ford/README.md)
+- [Floyd-Warshall](../09-graphs/17-floyd-warshall/README.md)
+- [Minimum Spanning Tree (Kruskal)](../09-graphs/18-kruskal-mst/README.md)
+- [Accounts Merge](../09-graphs/19-accounts-merge/README.md)
+
+### 🔴 Hard (3)
+
+- [Word Ladder](../09-graphs/12-word-ladder/README.md)
+- [Critical Connections (Bridges)](../09-graphs/20-critical-connections/README.md)
+- [Strongly Connected Components (Kosaraju)](../09-graphs/21-strongly-connected-components/README.md)
 <!-- /progress -->

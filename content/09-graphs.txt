@@ -141,3 +141,857 @@ def dijkstra(adj, src):
     return dist
 --- pytest
 assert dijkstra([[(1, 4), (2, 1)], [], [(1, 2)], []], 0) == [0, 3, 1, -1]
+=== number-of-provinces | Number of Provinces | Medium | https://leetcode.com/problems/number-of-provinces/
+--- problem
+Given an adjacency matrix of cities, count the groups connected directly or indirectly.
+--- approach
+Start with every city as its own group and merge the ends of each connection using a disjoint set. Each merge that joins two different groups lowers the count by one.
+--- complexity
+Time about O(n^2) to read the matrix, space O(n).
+--- similar
+- Number of Islands (LeetCode 200)
+- Number of Operations to Make Network Connected (LeetCode 1319)
+--- cpp
+int provinces(const vector<vector<int>>& m) {
+    int n = (int)m.size(), groups = n;
+    vector<int> p(n);
+    iota(p.begin(), p.end(), 0);
+    auto find = [&](int x) {
+        while (p[x] != x) x = p[x] = p[p[x]];
+        return x;
+    };
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < i; j++)
+            if (m[i][j] && find(i) != find(j)) p[find(i)] = find(j), groups--;
+    return groups;
+}
+--- cpptest
+assert(provinces({{1, 1, 0}, {1, 1, 0}, {0, 0, 1}}) == 2);
+--- py
+def provinces(m):
+    p = list(range(len(m)))
+
+    def find(x):
+        while p[x] != x:
+            p[x] = p[p[x]]
+            x = p[x]
+        return x
+
+    for i, row in enumerate(m):
+        for j in range(i):
+            if row[j]:
+                p[find(i)] = find(j)
+    return sum(find(i) == i for i in range(len(m)))
+--- pytest
+assert provinces([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) == 2
+=== flood-fill | Flood Fill | Easy | https://leetcode.com/problems/flood-fill/
+--- problem
+Recolour the start cell and every same-coloured cell connected to it by sides.
+--- approach
+Search outward from the start, recolouring cells as they are found. The new colour doubles as the visited mark. If the start already has that colour, return at once, or the search would never end.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- Number of Islands (LeetCode 200)
+--- cpp
+void fillFrom(vector<vector<int>>& g, int r, int c, int from, int to) {
+    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != from) return;
+    g[r][c] = to;
+    fillFrom(g, r + 1, c, from, to);
+    fillFrom(g, r - 1, c, from, to);
+    fillFrom(g, r, c + 1, from, to);
+    fillFrom(g, r, c - 1, from, to);
+}
+
+vector<vector<int>> floodFill(vector<vector<int>> g, int r, int c, int color) {
+    if (g[r][c] != color) fillFrom(g, r, c, g[r][c], color);
+    return g;
+}
+--- cpptest
+assert((floodFill({{1, 1}, {0, 1}}, 0, 0, 2) == vector<vector<int>>{{2, 2}, {0, 2}}));
+assert((floodFill({{1}}, 0, 0, 1) == vector<vector<int>>{{1}}));
+--- py
+def flood_fill(g, r, c, color):
+    old = g[r][c]
+    if old == color:
+        return g
+    g[r][c], st = color, [(r, c)]
+    while st:
+        r, c = st.pop()
+        for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= x < len(g) and 0 <= y < len(g[0]) and g[x][y] == old:
+                g[x][y] = color
+                st.append((x, y))
+    return g
+--- pytest
+assert flood_fill([[1, 1], [0, 1]], 0, 0, 2) == [[2, 2], [0, 2]]
+assert flood_fill([[1]], 0, 0, 1) == [[1]]
+=== rotting-oranges | Rotting Oranges | Medium | https://leetcode.com/problems/rotting-oranges/
+--- problem
+Each minute, rotten cells (2) spoil fresh neighbours (1). Return the minutes until none are fresh, or -1 if that never happens.
+--- approach
+All rotten cells spread at once, so start a BFS with all of them in the queue. Each BFS round is one minute. Count the fresh cells beforehand; if any remain at the end, they were unreachable.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- 01 Matrix (LeetCode 542)
+- Walls and Gates (LeetCode 286)
+--- cpp
+int orangesRotting(vector<vector<int>> g) {
+    int R = (int)g.size(), C = (int)g[0].size(), fresh = 0, time = 0;
+    vector<pair<int, int>> cur;
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < C; c++) {
+            if (g[r][c] == 2) cur.push_back({r, c});
+            fresh += g[r][c] == 1;
+        }
+    while (fresh && !cur.empty()) {
+        vector<pair<int, int>> next;
+        const int d[] = {0, 1, 0, -1, 0};
+        for (auto [r, c] : cur)
+            for (int k = 0; k < 4; k++) {
+                int x = r + d[k], y = c + d[k + 1];
+                if (x < 0 || y < 0 || x >= R || y >= C || g[x][y] != 1) continue;
+                g[x][y] = 2, fresh--;
+                next.push_back({x, y});
+            }
+        cur = next;
+        time++;
+    }
+    return fresh ? -1 : time;
+}
+--- cpptest
+assert(orangesRotting({{2, 1, 1}, {1, 1, 0}, {0, 1, 1}}) == 4);
+assert(orangesRotting({{2, 0, 1}}) == -1 && orangesRotting({{0}}) == 0);
+--- py
+def oranges_rotting(g):
+    cells = {(r, c): v for r, row in enumerate(g) for c, v in enumerate(row)}
+    fresh = {p for p, v in cells.items() if v == 1}
+    cur, time = [p for p, v in cells.items() if v == 2], 0
+    while fresh and cur:
+        near = {p for r, c in cur for p in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))}
+        cur = near & fresh
+        fresh -= cur
+        time += 1
+    return -1 if fresh else time
+--- pytest
+assert oranges_rotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]) == 4
+assert oranges_rotting([[2, 0, 1]]) == -1 and oranges_rotting([[0]]) == 0
+=== detect-cycle-undirected | Detect a Cycle in an Undirected Graph | Medium | https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1
+--- problem
+Decide whether a simple undirected graph contains a cycle.
+--- approach
+Search from each unvisited node, remembering the parent of each. Meeting a visited node other than the parent means there are two routes to it, which is a cycle.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Redundant Connection (LeetCode 684)
+- Course Schedule (LeetCode 207): the directed version
+--- cpp
+bool hasCycle(const vector<vector<int>>& adj) {
+    vector<char> seen(adj.size());
+    for (int s = 0; s < (int)adj.size(); s++) {
+        if (seen[s]) continue;
+        seen[s] = 1;
+        vector<pair<int, int>> st{{s, -1}};
+        while (!st.empty()) {
+            auto [u, parent] = st.back();
+            st.pop_back();
+            for (int v : adj[u]) {
+                if (v == parent) continue;
+                if (seen[v]) return true;
+                seen[v] = 1;
+                st.push_back({v, u});
+            }
+        }
+    }
+    return false;
+}
+--- cpptest
+assert(hasCycle({{}, {2, 3}, {1, 3}, {1, 2}}) && !hasCycle({{1}, {0, 2}, {1}}));
+--- py
+def has_cycle(adj):
+    seen = set()
+    for s in range(len(adj)):
+        if s in seen:
+            continue
+        seen.add(s)
+        st = [(s, -1)]
+        while st:
+            u, parent = st.pop()
+            for v in adj[u]:
+                if v == parent:
+                    continue
+                if v in seen:
+                    return True
+                seen.add(v)
+                st.append((v, u))
+    return False
+--- pytest
+assert has_cycle([[], [2, 3], [1, 3], [1, 2]]) and not has_cycle([[1], [0, 2], [1]])
+=== zero-one-matrix | 01 Matrix (Distance to Nearest Zero) | Medium | https://leetcode.com/problems/01-matrix/
+--- problem
+For every cell of a binary grid, find the distance to the nearest 0 in side steps.
+--- approach
+Searching from each 1 repeats work. Reverse it: start one BFS from all the zeros together. The first time a cell is reached is along a shortest route from its closest zero.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- Rotting Oranges (LeetCode 994)
+- As Far from Land as Possible (LeetCode 1162)
+--- cpp
+vector<vector<int>> nearestZero(const vector<vector<int>>& g) {
+    int R = (int)g.size(), C = (int)g[0].size();
+    vector<vector<int>> dist(R, vector<int>(C, -1));
+    queue<pair<int, int>> q;
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < C; c++)
+            if (!g[r][c]) dist[r][c] = 0, q.push({r, c});
+    const int d[] = {0, 1, 0, -1, 0};
+    while (!q.empty()) {
+        auto [r, c] = q.front();
+        q.pop();
+        for (int k = 0; k < 4; k++) {
+            int x = r + d[k], y = c + d[k + 1];
+            if (x < 0 || y < 0 || x >= R || y >= C || dist[x][y] >= 0) continue;
+            dist[x][y] = dist[r][c] + 1;
+            q.push({x, y});
+        }
+    }
+    return dist;
+}
+--- cpptest
+assert((nearestZero({{0, 0, 0}, {0, 1, 0}, {1, 1, 1}}) == vector<vector<int>>{{0, 0, 0}, {0, 1, 0}, {1, 2, 1}}));
+--- py
+from collections import deque
+
+
+def nearest_zero(g):
+    dist = [[0 if v == 0 else -1 for v in row] for row in g]
+    q = deque((r, c) for r, row in enumerate(g) for c, v in enumerate(row) if v == 0)
+    while q:
+        r, c = q.popleft()
+        for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= x < len(g) and 0 <= y < len(g[0]) and dist[x][y] < 0:
+                dist[x][y] = dist[r][c] + 1
+                q.append((x, y))
+    return dist
+--- pytest
+assert nearest_zero([[0, 0, 0], [0, 1, 0], [1, 1, 1]]) == [[0, 0, 0], [0, 1, 0], [1, 2, 1]]
+=== surrounded-regions | Surrounded Regions | Medium | https://leetcode.com/problems/surrounded-regions/
+--- problem
+Change every group of `O` cells that does not touch the border into `X`.
+--- approach
+It is easier to find the groups that survive. Flood fill from every border `O` and mark those cells safe. Anything still `O` is enclosed, so change it, then restore the safe cells.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- Number of Enclaves (LeetCode 1020)
+--- cpp
+void keep(vector<string>& g, int r, int c) {
+    if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size() || g[r][c] != 'O') return;
+    g[r][c] = 'S';
+    keep(g, r + 1, c), keep(g, r - 1, c), keep(g, r, c + 1), keep(g, r, c - 1);
+}
+
+vector<string> capture(vector<string> g) {
+    int R = (int)g.size(), C = (int)g[0].size();
+    for (int r = 0; r < R; r++) keep(g, r, 0), keep(g, r, C - 1);
+    for (int c = 0; c < C; c++) keep(g, 0, c), keep(g, R - 1, c);
+    for (auto& row : g)
+        for (char& v : row) v = v == 'S' ? 'O' : 'X';
+    return g;
+}
+--- cpptest
+assert((capture({"XXXX", "XOOX", "XXOX", "XOXX"}) == vector<string>{"XXXX", "XXXX", "XXXX", "XOXX"}));
+--- py
+def capture(g):
+    R, C = len(g), len(g[0])
+    safe = set()
+    st = [(r, c) for r in range(R) for c in range(C) if r in (0, R - 1) or c in (0, C - 1)]
+    while st:
+        r, c = st.pop()
+        if 0 <= r < R and 0 <= c < C and g[r][c] == "O" and (r, c) not in safe:
+            safe.add((r, c))
+            st += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+    return ["".join("O" if (r, c) in safe else "X" for c in range(C)) for r in range(R)]
+--- pytest
+assert capture(["XXXX", "XOOX", "XXOX", "XOXX"]) == ["XXXX", "XXXX", "XXXX", "XOXX"]
+=== is-graph-bipartite | Is Graph Bipartite? | Medium | https://leetcode.com/problems/is-graph-bipartite/
+--- problem
+Decide whether the nodes can be split into two sets so that every edge joins different sets.
+--- approach
+Give a start node one colour and each neighbour the opposite colour. An edge between two nodes of the same colour makes it impossible, which happens exactly when there is a cycle of odd length. Repeat for every component.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Possible Bipartition (LeetCode 886)
+--- cpp
+bool isBipartite(const vector<vector<int>>& adj) {
+    vector<int> color(adj.size(), -1);
+    for (int s = 0; s < (int)adj.size(); s++) {
+        if (color[s] >= 0) continue;
+        color[s] = 0;
+        vector<int> st{s};
+        while (!st.empty()) {
+            int u = st.back();
+            st.pop_back();
+            for (int v : adj[u]) {
+                if (color[v] == color[u]) return false;
+                if (color[v] < 0) color[v] = 1 - color[u], st.push_back(v);
+            }
+        }
+    }
+    return true;
+}
+--- cpptest
+assert(isBipartite({{1, 3}, {0, 2}, {1, 3}, {0, 2}}) && !isBipartite({{1, 2}, {0, 2}, {0, 1}}));
+--- py
+def is_bipartite(adj):
+    color = {}
+    for s in range(len(adj)):
+        if s in color:
+            continue
+        color[s], st = 0, [s]
+        while st:
+            u = st.pop()
+            for v in adj[u]:
+                if v not in color:
+                    color[v] = 1 - color[u]
+                    st.append(v)
+                elif color[v] == color[u]:
+                    return False
+    return True
+--- pytest
+assert is_bipartite([[1, 3], [0, 2], [1, 3], [0, 2]])
+assert not is_bipartite([[1, 2], [0, 2], [0, 1]])
+=== eventual-safe-states | Find Eventual Safe States | Medium | https://leetcode.com/problems/find-eventual-safe-states/
+--- problem
+In a directed graph, list the nodes from which every path ends at a node with no outgoing edges.
+--- approach
+A node is unsafe exactly when it can reach a cycle. Use DFS with three states: unvisited, in progress, and safe. Reaching an in-progress node is a cycle, and nodes on the way to it stay in progress permanently, marking them unsafe.
+--- complexity
+Time O(V + E), space O(V).
+--- similar
+- Course Schedule (LeetCode 207)
+--- cpp
+bool safeFrom(int u, const vector<vector<int>>& adj, vector<int>& state) {
+    if (state[u]) return state[u] == 2;
+    state[u] = 1;
+    for (int v : adj[u])
+        if (!safeFrom(v, adj, state)) return false;
+    state[u] = 2;
+    return true;
+}
+
+vector<int> safeNodes(const vector<vector<int>>& adj) {
+    vector<int> state(adj.size()), out;
+    for (int u = 0; u < (int)adj.size(); u++)
+        if (safeFrom(u, adj, state)) out.push_back(u);
+    return out;
+}
+--- cpptest
+assert((safeNodes({{1, 2}, {2, 3}, {5}, {0}, {5}, {}, {}}) == vector<int>{2, 4, 5, 6}));
+--- py
+def safe_nodes(adj):
+    state = [0] * len(adj)
+
+    def safe(u):
+        if state[u]:
+            return state[u] == 2
+        state[u] = 1
+        if not all(safe(v) for v in adj[u]):
+            return False
+        state[u] = 2
+        return True
+
+    return [u for u in range(len(adj)) if safe(u)]
+--- pytest
+assert safe_nodes([[1, 2], [2, 3], [5], [0], [5], [], []]) == [2, 4, 5, 6]
+=== word-ladder | Word Ladder | Hard | https://leetcode.com/problems/word-ladder/
+--- problem
+Change one letter at a time, always producing a listed word. Return the number of words in the shortest sequence from start to end, or 0.
+--- approach
+Words are nodes, and words one letter apart are neighbours. All steps cost the same, so BFS finds the shortest route. Generate neighbours by trying every letter in every position, and remove words from the set once used.
+--- complexity
+Time O(N x L^2 x 26) for N words of length L, space O(N x L).
+--- similar
+- Word Ladder II (LeetCode 126)
+- Minimum Genetic Mutation (LeetCode 433)
+--- cpp
+int ladderLength(const string& begin, const string& end, const vector<string>& words) {
+    unordered_set<string> left(words.begin(), words.end());
+    queue<pair<string, int>> q;
+    q.push({begin, 1});
+    left.erase(begin);
+    while (!q.empty()) {
+        auto [w, steps] = q.front();
+        q.pop();
+        if (w == end) return steps;
+        for (char& c : w) {
+            char saved = c;
+            for (c = 'a'; c <= 'z'; c++)
+                if (left.erase(w)) q.push({w, steps + 1});
+            c = saved;
+        }
+    }
+    return 0;
+}
+--- cpptest
+assert(ladderLength("hit", "cog", {"hot", "dot", "dog", "lot", "log", "cog"}) == 5);
+assert(ladderLength("hit", "cog", {"hot", "dot"}) == 0);
+--- py
+from collections import deque
+
+
+def ladder_length(begin, end, words):
+    left, q = set(words) - {begin}, deque([(begin, 1)])
+    while q:
+        w, steps = q.popleft()
+        if w == end:
+            return steps
+        for i in range(len(w)):
+            for c in "abcdefghijklmnopqrstuvwxyz":
+                x = w[:i] + c + w[i + 1:]
+                if x in left:
+                    left.remove(x)
+                    q.append((x, steps + 1))
+    return 0
+--- pytest
+assert ladder_length("hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"]) == 5
+assert ladder_length("hit", "cog", ["hot", "dot"]) == 0
+=== shortest-path-binary-matrix | Shortest Path in Binary Matrix | Medium | https://leetcode.com/problems/shortest-path-in-binary-matrix/
+--- problem
+Moving in eight directions through 0 cells, find the number of cells on the shortest route from the top-left to the bottom-right, or -1.
+--- approach
+Every move costs one, so BFS suffices and Dijkstra is unnecessary. Mark cells as blocked when they are queued, so each is queued once.
+--- complexity
+Time O(cells), space O(cells).
+--- similar
+- Path With Minimum Effort (LeetCode 1631): weighted, so it needs Dijkstra
+--- cpp
+int shortestPath(vector<vector<int>> g) {
+    int n = (int)g.size();
+    if (g[0][0]) return -1;
+    queue<array<int, 3>> q;
+    q.push({0, 0, 1});
+    g[0][0] = 1;
+    while (!q.empty()) {
+        auto [r, c, d] = q.front();
+        q.pop();
+        if (r == n - 1 && c == n - 1) return d;
+        for (int x = max(0, r - 1); x <= min(n - 1, r + 1); x++)
+            for (int y = max(0, c - 1); y <= min(n - 1, c + 1); y++)
+                if (!g[x][y]) g[x][y] = 1, q.push({x, y, d + 1});
+    }
+    return -1;
+}
+--- cpptest
+assert(shortestPath({{0, 0, 0}, {1, 1, 0}, {1, 1, 0}}) == 4 && shortestPath({{1}}) == -1);
+--- py
+from collections import deque
+
+
+def shortest_path(g):
+    n = len(g)
+    if g[0][0]:
+        return -1
+    q, seen = deque([(0, 0, 1)]), {(0, 0)}
+    while q:
+        r, c, d = q.popleft()
+        if r == c == n - 1:
+            return d
+        for x in range(max(0, r - 1), min(n, r + 2)):
+            for y in range(max(0, c - 1), min(n, c + 2)):
+                if not g[x][y] and (x, y) not in seen:
+                    seen.add((x, y))
+                    q.append((x, y, d + 1))
+    return -1
+--- pytest
+assert shortest_path([[0, 0, 0], [1, 1, 0], [1, 1, 0]]) == 4 and shortest_path([[1]]) == -1
+=== path-with-minimum-effort | Path With Minimum Effort | Medium | https://leetcode.com/problems/path-with-minimum-effort/
+--- problem
+Cross a height grid from the top-left to the bottom-right so that the largest single height change on the route is as small as possible.
+--- approach
+Use Dijkstra with a different path cost: the **maximum** step rather than the sum. Extending a route never lowers that cost, which is all Dijkstra needs. The first time the goal is taken from the heap, its cost is final.
+--- complexity
+Time O(cells x log cells), space O(cells).
+--- similar
+- Swim in Rising Water (LeetCode 778)
+- Dijkstra's Shortest Path
+--- cpp
+int minEffort(const vector<vector<int>>& h) {
+    int R = (int)h.size(), C = (int)h[0].size();
+    vector<vector<int>> best(R, vector<int>(C, INT_MAX));
+    using Item = array<int, 3>;
+    priority_queue<Item, vector<Item>, greater<Item>> pq;
+    pq.push({best[0][0] = 0, 0, 0});
+    const int d[] = {0, 1, 0, -1, 0};
+    while (!pq.empty()) {
+        auto [e, r, c] = pq.top();
+        pq.pop();
+        if (r == R - 1 && c == C - 1) return e;
+        for (int k = 0; k < 4; k++) {
+            int x = r + d[k], y = c + d[k + 1];
+            if (x < 0 || y < 0 || x >= R || y >= C) continue;
+            int ne = max(e, abs(h[x][y] - h[r][c]));
+            if (ne < best[x][y]) pq.push({best[x][y] = ne, x, y});
+        }
+    }
+    return -1;
+}
+--- cpptest
+assert(minEffort({{1, 2, 2}, {3, 8, 2}, {5, 3, 5}}) == 2);
+--- py
+import heapq
+
+
+def min_effort(h):
+    R, C = len(h), len(h[0])
+    done, pq = set(), [(0, 0, 0)]
+    while pq:
+        e, r, c = heapq.heappop(pq)
+        if (r, c) == (R - 1, C - 1):
+            return e
+        if (r, c) in done:
+            continue
+        done.add((r, c))
+        for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= x < R and 0 <= y < C and (x, y) not in done:
+                heapq.heappush(pq, (max(e, abs(h[x][y] - h[r][c])), x, y))
+--- pytest
+assert min_effort([[1, 2, 2], [3, 8, 2], [5, 3, 5]]) == 2
+=== cheapest-flights-k-stops | Cheapest Flights Within K Stops | Medium | https://leetcode.com/problems/cheapest-flights-within-k-stops/
+--- problem
+Find the lowest fare between two cities using at most `k` intermediate stops, or -1.
+--- approach
+At most `k` stops means at most `k + 1` flights. Bellman-Ford fits well: after round `i`, prices are the best using up to `i` flights. Compute each round from a **copy** of the previous prices, otherwise one round could chain several flights.
+--- complexity
+Time O(k x E), space O(V).
+--- similar
+- Bellman-Ford
+- Network Delay Time (LeetCode 743)
+--- cpp
+int cheapest(int n, const vector<array<int, 3>>& flights, int src, int dst, int k) {
+    const int INF = 1e9;
+    vector<int> cost(n, INF);
+    cost[src] = 0;
+    for (int i = 0; i <= k; i++) {
+        vector<int> next = cost;
+        for (auto& [u, v, w] : flights)
+            if (cost[u] < INF) next[v] = min(next[v], cost[u] + w);
+        cost = next;
+    }
+    return cost[dst] == INF ? -1 : cost[dst];
+}
+--- cpptest
+vector<array<int, 3>> f{{0, 1, 100}, {1, 2, 100}, {0, 2, 500}};
+assert(cheapest(3, f, 0, 2, 1) == 200 && cheapest(3, f, 0, 2, 0) == 500 && cheapest(3, f, 2, 0, 1) == -1);
+--- py
+def cheapest(n, flights, src, dst, k):
+    cost = [float("inf")] * n
+    cost[src] = 0
+    for _ in range(k + 1):
+        nxt = cost[:]
+        for u, v, w in flights:
+            nxt[v] = min(nxt[v], cost[u] + w)
+        cost = nxt
+    return cost[dst] if cost[dst] < float("inf") else -1
+--- pytest
+f = [(0, 1, 100), (1, 2, 100), (0, 2, 500)]
+assert [cheapest(3, f, 0, 2, 1), cheapest(3, f, 0, 2, 0), cheapest(3, f, 2, 0, 1)] == [200, 500, -1]
+=== bellman-ford | Bellman-Ford | Medium | https://www.geeksforgeeks.org/problems/distance-from-the-source-bellman-ford-algorithm/1
+--- problem
+Find shortest distances from a source when edge weights may be negative, or report a reachable negative cycle.
+--- approach
+A shortest route without a cycle has at most V - 1 edges, so relaxing every edge V - 1 times is enough. If another pass still improves something, a negative cycle exists. The function returns an empty list in that case.
+--- complexity
+Time O(VE), space O(V).
+--- similar
+- Dijkstra's Shortest Path
+- Floyd-Warshall
+--- cpp
+vector<long long> bellmanFord(int n, const vector<array<int, 3>>& edges, int src) {
+    vector<long long> dist(n, LLONG_MAX);
+    dist[src] = 0;
+    for (int i = 0; i < n; i++) {
+        bool changed = false;
+        for (auto& [u, v, w] : edges)
+            if (dist[u] != LLONG_MAX && dist[u] + w < dist[v]) dist[v] = dist[u] + w, changed = true;
+        if (!changed) return dist;
+    }
+    return {};
+}
+--- cpptest
+assert((bellmanFord(3, {{0, 1, 5}, {1, 2, -2}, {0, 2, 4}}, 0) == vector<long long>{0, 5, 3}));
+assert(bellmanFord(2, {{0, 1, 1}, {1, 0, -2}}, 0).empty());
+--- py
+def bellman_ford(n, edges, src):
+    dist = [float("inf")] * n
+    dist[src] = 0
+    for _ in range(n):
+        changed = False
+        for u, v, w in edges:
+            if dist[u] + w < dist[v]:
+                dist[v], changed = dist[u] + w, True
+        if not changed:
+            return dist
+    return []
+--- pytest
+assert bellman_ford(3, [(0, 1, 5), (1, 2, -2), (0, 2, 4)], 0) == [0, 5, 3]
+assert bellman_ford(2, [(0, 1, 1), (1, 0, -2)], 0) == []
+=== floyd-warshall | Floyd-Warshall | Medium | https://www.geeksforgeeks.org/problems/implementing-floyd-warshall2042/1
+--- problem
+Find the shortest distance between every pair of nodes from a matrix in which a large value means "no edge".
+--- approach
+Allow intermediate nodes one at a time. When node `k` becomes available, a route from `i` to `j` either ignores it or goes `i -> k -> j`. The loop over `k` must be the **outermost**.
+--- complexity
+Time O(V^3), space O(1) extra.
+--- similar
+- Find the City With the Fewest Reachable Neighbours (LeetCode 1334)
+--- cpp
+const int INF = 1000000000;
+
+void floydWarshall(vector<vector<int>>& d) {
+    int n = (int)d.size();
+    for (int k = 0; k < n; k++)
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (d[i][k] < INF && d[k][j] < INF) d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
+}
+--- cpptest
+vector<vector<int>> d{{0, 4, INF}, {INF, 0, -1}, {2, INF, 0}};
+floydWarshall(d);
+assert((d == vector<vector<int>>{{0, 4, 3}, {1, 0, -1}, {2, 6, 0}}));
+--- py
+INF = float("inf")
+
+
+def floyd_warshall(d):
+    n = len(d)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+--- pytest
+d = [[0, 4, INF], [INF, 0, -1], [2, INF, 0]]
+floyd_warshall(d)
+assert d == [[0, 4, 3], [1, 0, -1], [2, 6, 0]]
+=== kruskal-mst | Minimum Spanning Tree (Kruskal) | Medium | https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1
+--- problem
+Find the least total weight of edges that connects every node of a connected undirected graph.
+--- approach
+Go through edges from cheapest to dearest and keep each one that joins two separate groups. The cheapest edge between a group and the rest is always safe to take. A disjoint set answers "same group?" almost instantly.
+--- complexity
+Time O(E log E), space O(V).
+--- similar
+- Min Cost to Connect All Points (LeetCode 1584)
+- Prim's algorithm: grows one tree using a heap
+--- cpp
+long long kruskal(int n, vector<array<int, 3>> edges) {  // {weight, u, v}
+    sort(edges.begin(), edges.end());
+    vector<int> p(n);
+    iota(p.begin(), p.end(), 0);
+    auto find = [&](int x) {
+        while (p[x] != x) x = p[x] = p[p[x]];
+        return x;
+    };
+    long long total = 0;
+    for (auto& [w, u, v] : edges) {
+        int a = find(u), b = find(v);
+        if (a != b) p[a] = b, total += w;
+    }
+    return total;
+}
+--- cpptest
+assert(kruskal(3, {{5, 0, 1}, {3, 1, 2}, {1, 0, 2}}) == 4);
+--- py
+def kruskal(n, edges):  # (weight, u, v)
+    p, total = list(range(n)), 0
+
+    def find(x):
+        while p[x] != x:
+            p[x] = p[p[x]]
+            x = p[x]
+        return x
+
+    for w, u, v in sorted(edges):
+        a, b = find(u), find(v)
+        if a != b:
+            p[a] = b
+            total += w
+    return total
+--- pytest
+assert kruskal(3, [(5, 0, 1), (3, 1, 2), (1, 0, 2)]) == 4
+=== accounts-merge | Accounts Merge | Medium | https://leetcode.com/problems/accounts-merge/
+--- problem
+Each account is a name followed by emails. Merge accounts sharing any email, listing emails in sorted order.
+--- approach
+Treat accounts as nodes. Remember the first account to use each email and join later users of it with a disjoint set. Then collect emails under each group's representative. Names alone prove nothing, since different people may share one.
+--- complexity
+Time O(N log N) for N emails in total, space O(N).
+--- similar
+- Number of Provinces (LeetCode 547)
+--- cpp
+vector<vector<string>> mergeAccounts(const vector<vector<string>>& acc) {
+    vector<int> p(acc.size());
+    iota(p.begin(), p.end(), 0);
+    auto find = [&](int x) {
+        while (p[x] != x) x = p[x] = p[p[x]];
+        return x;
+    };
+    map<string, int> owner;
+    for (int i = 0; i < (int)acc.size(); i++)
+        for (size_t j = 1; j < acc[i].size(); j++) {
+            auto it = owner.emplace(acc[i][j], i).first;
+            p[find(i)] = find(it->second);
+        }
+    map<int, vector<string>> groups;
+    for (auto& [email, i] : owner) groups[find(i)].push_back(email);
+    vector<vector<string>> out;
+    for (auto& [i, emails] : groups) {
+        emails.insert(emails.begin(), acc[i][0]);
+        out.push_back(emails);
+    }
+    return out;
+}
+--- cpptest
+auto r = mergeAccounts({{"Ana", "a", "b"}, {"Ana", "c"}, {"Ana", "b", "d"}});
+sort(r.begin(), r.end());
+assert((r == vector<vector<string>>{{"Ana", "a", "b", "d"}, {"Ana", "c"}}));
+--- py
+from collections import defaultdict
+
+
+def merge_accounts(acc):
+    p, owner = list(range(len(acc))), {}
+
+    def find(x):
+        while p[x] != x:
+            p[x] = p[p[x]]
+            x = p[x]
+        return x
+
+    for i, (_, *emails) in enumerate(acc):
+        for e in emails:
+            p[find(i)] = find(owner.setdefault(e, i))
+    groups = defaultdict(list)
+    for e, i in owner.items():
+        groups[find(i)].append(e)
+    return [[acc[i][0]] + sorted(es) for i, es in groups.items()]
+--- pytest
+r = merge_accounts([["Ana", "a", "b"], ["Ana", "c"], ["Ana", "b", "d"]])
+assert sorted(r) == [["Ana", "a", "b", "d"], ["Ana", "c"]]
+=== critical-connections | Critical Connections (Bridges) | Hard | https://leetcode.com/problems/critical-connections-in-a-network/
+--- problem
+Find every edge whose removal disconnects a connected undirected graph.
+--- approach
+During DFS give each node a visit time, and compute `low`: the earliest time reachable from its subtree using at most one back edge. For a tree edge `u-v`, if `low[v] > time[u]`, the subtree at `v` has no other way back, so the edge is a bridge.
+--- complexity
+Time O(V + E), space O(V + E).
+--- similar
+- Articulation Points: uses `low[v] >= time[u]`, with a special rule for the root
+--- cpp
+struct Bridges {
+    const vector<vector<int>>& adj;
+    vector<int> tin, low;
+    vector<pair<int, int>> out;
+    int timer = 0;
+
+    explicit Bridges(const vector<vector<int>>& adj) : adj(adj), tin(adj.size()), low(adj.size()) { dfs(0, -1); }
+
+    void dfs(int u, int parent) {
+        tin[u] = low[u] = ++timer;
+        for (int v : adj[u]) {
+            if (v == parent) continue;
+            if (!tin[v]) {
+                dfs(v, u);
+                if (low[v] > tin[u]) out.push_back({u, v});
+            }
+            low[u] = min(low[u], low[v]);
+        }
+    }
+};
+--- cpptest
+vector<vector<int>> g{{1, 2}, {0, 2, 3}, {0, 1}, {1}};
+assert((Bridges(g).out == vector<pair<int, int>>{{1, 3}}));
+--- py
+def bridges(adj):
+    tin, low, out = {}, {}, []
+
+    def dfs(u, parent):
+        tin[u] = low[u] = len(tin)
+        for v in adj[u]:
+            if v == parent:
+                continue
+            if v not in tin:
+                dfs(v, u)
+                if low[v] > tin[u]:
+                    out.append((u, v))
+            low[u] = min(low[u], low[v])
+
+    dfs(0, -1)
+    return out
+--- pytest
+assert bridges([[1, 2], [0, 2, 3], [0, 1], [1]]) == [(1, 3)]
+=== strongly-connected-components | Strongly Connected Components (Kosaraju) | Hard | https://www.geeksforgeeks.org/problems/strongly-connected-components-kosarajus-algo/1
+--- problem
+Count the maximal groups of a directed graph in which every node can reach every other.
+--- approach
+Reversing all edges leaves the components unchanged but reverses the links between them. First record nodes in order of DFS finishing time. Then, on the reversed graph, search from the latest finisher first; each search stays within a single component.
+--- complexity
+Time O(V + E), space O(V + E).
+--- similar
+- Tarjan's algorithm: finds them in one pass
+- Critical Connections (LeetCode 1192)
+--- cpp
+void visit(int u, const vector<vector<int>>& g, vector<char>& seen, vector<int>& order) {
+    seen[u] = 1;
+    for (int v : g[u])
+        if (!seen[v]) visit(v, g, seen, order);
+    order.push_back(u);
+}
+
+int countSCC(const vector<vector<int>>& adj) {
+    int n = (int)adj.size(), count = 0;
+    vector<vector<int>> rev(n);
+    for (int u = 0; u < n; u++)
+        for (int v : adj[u]) rev[v].push_back(u);
+    vector<char> seen(n);
+    vector<int> order, ignored;
+    for (int u = 0; u < n; u++)
+        if (!seen[u]) visit(u, adj, seen, order);
+    seen.assign(n, 0);
+    for (int i = n - 1; i >= 0; i--)
+        if (!seen[order[i]]) visit(order[i], rev, seen, ignored), count++;
+    return count;
+}
+--- cpptest
+assert(countSCC({{2, 3}, {0}, {1}, {4}, {}}) == 3);
+--- py
+def count_scc(adj):
+    n = len(adj)
+    rev = [[] for _ in range(n)]
+    for u in range(n):
+        for v in adj[u]:
+            rev[v].append(u)
+
+    def visit(u, g, seen, order):
+        seen.add(u)
+        for v in g[u]:
+            if v not in seen:
+                visit(v, g, seen, order)
+        order.append(u)
+
+    seen, order = set(), []
+    for u in range(n):
+        if u not in seen:
+            visit(u, adj, seen, order)
+    seen, count = set(), 0
+    for u in reversed(order):
+        if u not in seen:
+            visit(u, rev, seen, [])
+            count += 1
+    return count
+--- pytest
+assert count_scc([[2, 3], [0], [1], [4], []]) == 3

@@ -96,3 +96,718 @@ def lcs(a, b):
 --- pytest
 assert lcs("abcde", "ace") == 3
 assert lcs("abc", "xyz") == 0
+=== climbing-stairs | Climbing Stairs | Easy | https://leetcode.com/problems/climbing-stairs/
+--- problem
+Count the ways to climb `n` steps taking one or two at a time.
+--- approach
+The last move came from one or two steps below, so `ways(n) = ways(n-1) + ways(n-2)`. This is the Fibonacci recurrence, and only two values need to be kept.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Min Cost Climbing Stairs (LeetCode 746)
+- Fibonacci Number (LeetCode 509)
+--- cpp
+int climb(int n) {
+    int a = 1, b = 1;
+    while (--n > 0) b = a + b, a = b - a;
+    return b;
+}
+--- cpptest
+assert(climb(1) == 1 && climb(2) == 2 && climb(5) == 8);
+--- py
+def climb(n):
+    a = b = 1
+    for _ in range(n - 1):
+        a, b = b, a + b
+    return b
+--- pytest
+assert [climb(n) for n in (1, 2, 5)] == [1, 2, 8]
+=== frog-jump | Frog Jump | Easy | https://www.geeksforgeeks.org/problems/geek-jump/1
+--- problem
+A frog may jump one or two stones ahead, paying the height difference. Find the least cost to reach the last stone.
+--- approach
+Stone `i` is reached from `i - 1` or `i - 2`. Add each jump's cost to the best cost of its starting stone and take the smaller. Only the last two costs are needed.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Climbing Stairs (LeetCode 70)
+- Frog Jump with K Distances
+--- cpp
+int frogJump(const vector<int>& h) {
+    int prev2 = 0, prev = 0;
+    for (int i = 1; i < (int)h.size(); i++) {
+        int cur = prev + abs(h[i] - h[i - 1]);
+        if (i > 1) cur = min(cur, prev2 + abs(h[i] - h[i - 2]));
+        prev2 = prev;
+        prev = cur;
+    }
+    return prev;
+}
+--- cpptest
+assert(frogJump({20, 30, 40, 20}) == 20 && frogJump({7}) == 0);
+--- py
+def frog_jump(h):
+    prev2 = prev = 0
+    for i in range(1, len(h)):
+        cur = prev + abs(h[i] - h[i - 1])
+        if i > 1:
+            cur = min(cur, prev2 + abs(h[i] - h[i - 2]))
+        prev2, prev = prev, cur
+    return prev
+--- pytest
+assert frog_jump([20, 30, 40, 20]) == 20 and frog_jump([7]) == 0
+=== house-robber-ii | House Robber II | Medium | https://leetcode.com/problems/house-robber-ii/
+--- problem
+As House Robber, but the houses form a circle, so the first and last are adjacent.
+--- approach
+The first and last cannot both be chosen, so at least one is skipped. Solve the straight-line problem twice, without the last house and without the first, and take the better. A single house is a special case.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- House Robber (LeetCode 198)
+- House Robber III (LeetCode 337)
+--- cpp
+int robLine(const vector<int>& a, size_t lo, size_t hi) {
+    int prev2 = 0, prev = 0;
+    for (size_t i = lo; i < hi; i++) {
+        int cur = max(prev, prev2 + a[i]);
+        prev2 = prev;
+        prev = cur;
+    }
+    return prev;
+}
+
+int robCircle(const vector<int>& a) {
+    if (a.size() == 1) return a[0];
+    return max(robLine(a, 0, a.size() - 1), robLine(a, 1, a.size()));
+}
+--- cpptest
+assert(robCircle({2, 3, 2}) == 3 && robCircle({1, 2, 3, 1}) == 4 && robCircle({5}) == 5);
+--- py
+def rob_circle(a):
+    def line(b):
+        prev2 = prev = 0
+        for x in b:
+            prev2, prev = prev, max(prev, prev2 + x)
+        return prev
+
+    return a[0] if len(a) == 1 else max(line(a[:-1]), line(a[1:]))
+--- pytest
+assert [rob_circle(a) for a in ([2, 3, 2], [1, 2, 3, 1], [5])] == [3, 4, 5]
+=== unique-paths | Unique Paths | Medium | https://leetcode.com/problems/unique-paths/
+--- problem
+Count routes from the top-left to the bottom-right of an m x n grid, moving only right or down.
+--- approach
+A cell is entered from above or from the left, so its count is the sum of those two. One row is enough: before the update `row[c]` holds the value from above, and `row[c-1]` is already the value from the left.
+--- complexity
+Time O(mn), space O(n).
+--- similar
+- Unique Paths II (LeetCode 63): cells with obstacles count 0
+- Minimum Path Sum (LeetCode 64)
+--- cpp
+int uniquePaths(int m, int n) {
+    vector<int> row(n, 1);
+    while (--m)
+        for (int c = 1; c < n; c++) row[c] += row[c - 1];
+    return row[n - 1];
+}
+--- cpptest
+assert(uniquePaths(3, 7) == 28 && uniquePaths(1, 1) == 1);
+--- py
+def unique_paths(m, n):
+    row = [1] * n
+    for _ in range(m - 1):
+        for c in range(1, n):
+            row[c] += row[c - 1]
+    return row[-1]
+--- pytest
+assert unique_paths(3, 7) == 28 and unique_paths(1, 1) == 1
+=== minimum-path-sum | Minimum Path Sum | Medium | https://leetcode.com/problems/minimum-path-sum/
+--- problem
+Find the smallest total of cell values on a route from the top-left to the bottom-right, moving right or down.
+--- approach
+The cheapest route into a cell is its own value plus the cheaper of the routes from above and from the left. Treat positions outside the grid as infinitely expensive, apart from the entry point.
+--- complexity
+Time O(mn), space O(n).
+--- similar
+- Triangle (LeetCode 120)
+- Minimum Falling Path Sum (LeetCode 931)
+--- cpp
+int minPathSum(const vector<vector<int>>& g) {
+    vector<int> dp(g[0].size() + 1, 1000000000);
+    dp[1] = 0;
+    for (auto& row : g)
+        for (size_t c = 1; c < dp.size(); c++) dp[c] = min(dp[c], dp[c - 1]) + row[c - 1];
+    return dp.back();
+}
+--- cpptest
+assert(minPathSum({{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}) == 7);
+--- py
+def min_path_sum(g):
+    dp = [float("inf"), 0] + [float("inf")] * (len(g[0]) - 1)
+    for row in g:
+        for c, x in enumerate(row, 1):
+            dp[c] = min(dp[c], dp[c - 1]) + x
+    return dp[-1]
+--- pytest
+assert min_path_sum([[1, 3, 1], [1, 5, 1], [4, 2, 1]]) == 7
+=== triangle | Triangle | Medium | https://leetcode.com/problems/triangle/
+--- problem
+Find the smallest top-to-bottom sum in a triangle, moving to one of the two adjacent values below.
+--- approach
+Work upwards from the bottom row. Each value adds the smaller of the two results beneath it. Going up avoids edge cases, since every value has two values below, and the answer finishes at the top.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Minimum Path Sum (LeetCode 64)
+--- cpp
+int minimumTotal(const vector<vector<int>>& t) {
+    vector<int> dp = t.back();
+    for (int r = (int)t.size() - 2; r >= 0; r--)
+        for (int c = 0; c <= r; c++) dp[c] = t[r][c] + min(dp[c], dp[c + 1]);
+    return dp[0];
+}
+--- cpptest
+assert(minimumTotal({{2}, {3, 4}, {6, 5, 7}, {4, 1, 8, 3}}) == 11);
+--- py
+def minimum_total(t):
+    dp = t[-1][:]
+    for row in reversed(t[:-1]):
+        dp = [x + min(dp[c], dp[c + 1]) for c, x in enumerate(row)]
+    return dp[0]
+--- pytest
+assert minimum_total([[2], [3, 4], [6, 5, 7], [4, 1, 8, 3]]) == 11
+=== partition-equal-subset-sum | Partition Equal Subset Sum | Medium | https://leetcode.com/problems/partition-equal-subset-sum/
+--- problem
+Decide whether positive integers can be split into two groups of equal sum.
+--- approach
+An odd total is impossible. Otherwise look for a subset summing to half. Let `ok[s]` say whether `s` can be made; each value makes `s` possible if `s - x` was. Go through sums from **high to low** so each value is used at most once.
+--- complexity
+Time O(n x S), space O(S), where S is half the total.
+--- similar
+- Target Sum (LeetCode 494)
+- Last Stone Weight II (LeetCode 1049)
+--- cpp
+bool canPartition(const vector<int>& a) {
+    int total = accumulate(a.begin(), a.end(), 0);
+    if (total % 2) return false;
+    vector<char> ok(total / 2 + 1);
+    ok[0] = 1;
+    for (int x : a)
+        for (int s = total / 2; s >= x; s--) ok[s] |= ok[s - x];
+    return ok.back();
+}
+--- cpptest
+assert(canPartition({1, 5, 11, 5}) && !canPartition({1, 2, 5}) && !canPartition({1, 2, 3, 5}));
+--- py
+def can_partition(a):
+    total = sum(a)
+    if total % 2:
+        return False
+    sums = {0}
+    for x in a:
+        sums |= {s + x for s in sums if s + x <= total // 2}
+    return total // 2 in sums
+--- pytest
+assert can_partition([1, 5, 11, 5])
+assert not can_partition([1, 2, 5]) and not can_partition([1, 2, 3, 5])
+=== target-sum | Target Sum | Medium | https://leetcode.com/problems/target-sum/
+--- problem
+Put `+` or `-` before each non-negative number. Count the ways to reach `target`.
+--- approach
+Let `P` be the sum of the numbers given a plus. The rest sum to `total - P`, so `P = (total + target) / 2`. The task becomes counting subsets that sum to `P`, which is impossible if that is not a whole number or is negative.
+--- complexity
+Time O(n x P), space O(P).
+--- similar
+- Partition Equal Subset Sum (LeetCode 416)
+- Coin Change II (LeetCode 518)
+--- cpp
+int targetSum(const vector<int>& a, int target) {
+    int total = accumulate(a.begin(), a.end(), 0);
+    if (abs(target) > total || (total + target) % 2) return 0;
+    vector<int> ways((total + target) / 2 + 1);
+    ways[0] = 1;
+    for (int x : a)
+        for (int s = (int)ways.size() - 1; s >= x; s--) ways[s] += ways[s - x];
+    return ways.back();
+}
+--- cpptest
+assert(targetSum({1, 1, 1, 1, 1}, 3) == 5 && targetSum({0, 1}, 1) == 2 && targetSum({1}, 2) == 0);
+--- py
+def target_sum(a, target):
+    total = sum(a)
+    if abs(target) > total or (total + target) % 2:
+        return 0
+    ways = [1] + [0] * ((total + target) // 2)
+    for x in a:
+        for s in range(len(ways) - 1, x - 1, -1):
+            ways[s] += ways[s - x]
+    return ways[-1]
+--- pytest
+assert target_sum([1] * 5, 3) == 5 and target_sum([0, 1], 1) == 2 and target_sum([1], 2) == 0
+=== zero-one-knapsack | 0/1 Knapsack | Medium | https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1
+--- problem
+Choose items, each at most once, to maximise value within a weight capacity.
+--- approach
+Let `dp[w]` be the best value within weight `w`. An item is skipped, leaving `dp[w]`, or taken, giving `dp[w - weight] + value`. Going from high capacity to low guarantees that `dp[w - weight]` does not already include this item.
+--- complexity
+Time O(n x W), space O(W).
+--- similar
+- Unbounded Knapsack: capacity from low to high
+- Partition Equal Subset Sum (LeetCode 416)
+--- cpp
+int knapsack(int W, const vector<int>& wt, const vector<int>& val) {
+    vector<int> dp(W + 1);
+    for (size_t i = 0; i < wt.size(); i++)
+        for (int w = W; w >= wt[i]; w--) dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);
+    return dp[W];
+}
+--- cpptest
+assert(knapsack(5, {1, 2, 4, 5}, {5, 4, 8, 6}) == 13);
+--- py
+def knapsack(W, wt, val):
+    dp = [0] * (W + 1)
+    for weight, value in zip(wt, val):
+        for w in range(W, weight - 1, -1):
+            dp[w] = max(dp[w], dp[w - weight] + value)
+    return dp[W]
+--- pytest
+assert knapsack(5, [1, 2, 4, 5], [5, 4, 8, 6]) == 13
+=== coin-change-ii | Coin Change II | Medium | https://leetcode.com/problems/coin-change-ii/
+--- problem
+Count the combinations of coins that make an amount, with unlimited coins of each type.
+--- approach
+Process one coin type at a time in the **outer** loop, so each combination is counted in just one order. Within it, increasing amounts allow the same coin again. With the loops exchanged, it would count ordered sequences.
+--- complexity
+Time O(amount x coins), space O(amount).
+--- similar
+- Combination Sum IV (LeetCode 377): counts ordered sequences
+- Coin Change (LeetCode 322)
+--- cpp
+int change(int amount, const vector<int>& coins) {
+    vector<unsigned long long> ways(amount + 1);
+    ways[0] = 1;
+    for (int c : coins)
+        for (int s = c; s <= amount; s++) ways[s] += ways[s - c];
+    return (int)ways[amount];
+}
+--- cpptest
+assert(change(5, {1, 2, 5}) == 4 && change(3, {2}) == 0);
+--- py
+def change(amount, coins):
+    ways = [1] + [0] * amount
+    for c in coins:
+        for s in range(c, amount + 1):
+            ways[s] += ways[s - c]
+    return ways[amount]
+--- pytest
+assert change(5, [1, 2, 5]) == 4 and change(3, [2]) == 0
+=== longest-palindromic-subsequence | Longest Palindromic Subsequence | Medium | https://leetcode.com/problems/longest-palindromic-subsequence/
+--- problem
+Find the length of the longest palindrome obtainable by deleting characters.
+--- approach
+For the range `i..j`, matching end characters contribute 2 plus the best inside. Otherwise drop one end and take the better result. Going through `i` from right to left ensures shorter ranges are ready.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Minimum Insertions to Make a Palindrome (LeetCode 1312): length minus this answer
+- Longest Common Subsequence (LeetCode 1143)
+--- cpp
+int longestPalSubseq(const string& s) {
+    int n = (int)s.size();
+    vector<int> dp(n);
+    for (int i = n - 1; i >= 0; i--) {
+        int inside = 0;  // value for (i + 1, j - 1)
+        dp[i] = 1;
+        for (int j = i + 1; j < n; j++) {
+            int old = dp[j];
+            dp[j] = s[i] == s[j] ? inside + 2 : max(dp[j], dp[j - 1]);
+            inside = old;
+        }
+    }
+    return n ? dp[n - 1] : 0;
+}
+--- cpptest
+assert(longestPalSubseq("bbbab") == 4 && longestPalSubseq("cbbd") == 2);
+--- py
+def longest_pal_subseq(s):
+    n = len(s)
+    dp = [[0] * n for _ in range(n)]
+    for i in range(n - 1, -1, -1):
+        dp[i][i] = 1
+        for j in range(i + 1, n):
+            if s[i] == s[j]:
+                dp[i][j] = dp[i + 1][j - 1] + 2
+            else:
+                dp[i][j] = max(dp[i + 1][j], dp[i][j - 1])
+    return dp[0][-1] if n else 0
+--- pytest
+assert longest_pal_subseq("bbbab") == 4 and longest_pal_subseq("cbbd") == 2
+=== edit-distance | Edit Distance | Medium | https://leetcode.com/problems/edit-distance/
+--- problem
+Find the fewest single-character insertions, deletions and replacements that turn one string into another.
+--- approach
+Compare prefixes. If the last characters match, nothing is spent on them. Otherwise spend one operation on the best of: replace (both prefixes shrink), delete (the first shrinks), or insert (the second shrinks). Turning a prefix into an empty string costs its length.
+--- complexity
+Time O(nm), space O(m).
+--- similar
+- Longest Common Subsequence (LeetCode 1143)
+- Delete Operation for Two Strings (LeetCode 583)
+--- cpp
+int editDistance(const string& a, const string& b) {
+    vector<int> dp(b.size() + 1);
+    iota(dp.begin(), dp.end(), 0);
+    for (size_t i = 1; i <= a.size(); i++) {
+        int diag = dp[0];
+        dp[0] = (int)i;
+        for (size_t j = 1; j <= b.size(); j++) {
+            int up = dp[j];
+            dp[j] = a[i - 1] == b[j - 1] ? diag : 1 + min({diag, up, dp[j - 1]});
+            diag = up;
+        }
+    }
+    return dp.back();
+}
+--- cpptest
+assert(editDistance("horse", "ros") == 3 && editDistance("", "ab") == 2);
+--- py
+def edit_distance(a, b):
+    dp = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        new = [i]
+        for j, y in enumerate(b, 1):
+            new.append(dp[j - 1] if x == y else 1 + min(dp[j - 1], dp[j], new[-1]))
+        dp = new
+    return dp[-1]
+--- pytest
+assert edit_distance("horse", "ros") == 3 and edit_distance("", "ab") == 2
+=== distinct-subsequences | Distinct Subsequences | Hard | https://leetcode.com/problems/distinct-subsequences/
+--- problem
+Count the ways to delete characters from `s` so that `t` remains.
+--- approach
+Let `dp[j]` be the number of ways to form the first `j` characters of `t`. A character of `s` equal to `t[j-1]` can finish that prefix, adding `dp[j-1]`. Update `j` from high to low so a character of `s` is used only once.
+--- complexity
+Time O(nm), space O(m).
+--- similar
+- Longest Common Subsequence (LeetCode 1143)
+--- cpp
+unsigned long long numDistinct(const string& s, const string& t) {
+    vector<unsigned long long> dp(t.size() + 1);
+    dp[0] = 1;
+    for (char c : s)
+        for (size_t j = t.size(); j > 0; j--)
+            if (t[j - 1] == c) dp[j] += dp[j - 1];
+    return dp.back();
+}
+--- cpptest
+assert(numDistinct("rabbbit", "rabbit") == 3 && numDistinct("a", "b") == 0);
+--- py
+def num_distinct(s, t):
+    dp = [1] + [0] * len(t)
+    for c in s:
+        for j in range(len(t), 0, -1):
+            if t[j - 1] == c:
+                dp[j] += dp[j - 1]
+    return dp[-1]
+--- pytest
+assert num_distinct("rabbbit", "rabbit") == 3 and num_distinct("a", "b") == 0
+=== wildcard-matching | Wildcard Matching | Hard | https://leetcode.com/problems/wildcard-matching/
+--- problem
+Decide whether a pattern matches a whole string, where `?` is any one character and `*` is any sequence, including none.
+--- approach
+Let `dp[j]` say whether the pattern so far matches the first `j` characters. For `*`, either it matches nothing (the value above) or absorbs one more character (the value on the left). For other symbols, the character must fit and the diagonal value must be true.
+--- complexity
+Time O(nm), space O(n).
+--- similar
+- Regular Expression Matching (LeetCode 10)
+--- cpp
+bool wildcard(const string& s, const string& p) {
+    vector<char> dp(s.size() + 1);
+    dp[0] = 1;
+    for (char c : p) {
+        vector<char> next(s.size() + 1);
+        next[0] = c == '*' && dp[0];
+        for (size_t j = 1; j <= s.size(); j++)
+            next[j] = c == '*' ? dp[j] || next[j - 1] : dp[j - 1] && (c == '?' || c == s[j - 1]);
+        dp = next;
+    }
+    return dp.back();
+}
+--- cpptest
+assert(wildcard("adceb", "*a*b") && !wildcard("cb", "?a") && wildcard("", "*"));
+--- py
+def wildcard(s, p):
+    dp = [True] + [False] * len(s)
+    for c in p:
+        new = [c == "*" and dp[0]]
+        for j, x in enumerate(s, 1):
+            new.append(dp[j] or new[-1] if c == "*" else dp[j - 1] and c in ("?", x))
+        dp = new
+    return dp[-1]
+--- pytest
+assert wildcard("adceb", "*a*b") and not wildcard("cb", "?a") and wildcard("", "*")
+=== stock-ii | Best Time to Buy and Sell Stock II | Medium | https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/
+--- problem
+Trade as often as you like, holding at most one share. Find the best profit.
+--- approach
+Holding from day `a` to day `b` earns the sum of the daily changes in between. So collect every positive daily change and ignore the rest.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Stock with Cooldown (LeetCode 309)
+- Stock with Transaction Fee (LeetCode 714)
+--- cpp
+int maxProfit2(const vector<int>& p) {
+    int total = 0;
+    for (size_t i = 1; i < p.size(); i++) total += max(0, p[i] - p[i - 1]);
+    return total;
+}
+--- cpptest
+assert(maxProfit2({7, 1, 5, 3, 6, 4}) == 7 && maxProfit2({3, 2}) == 0);
+--- py
+def max_profit2(p):
+    return sum(max(0, b - a) for a, b in zip(p, p[1:]))
+--- pytest
+assert max_profit2([7, 1, 5, 3, 6, 4]) == 7 and max_profit2([3, 2]) == 0
+=== stock-iv | Best Time to Buy and Sell Stock IV | Hard | https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/
+--- problem
+Find the best profit from at most `k` buy-and-sell trades, holding one share at a time.
+--- approach
+For each trade `t`, keep the best balance while holding its share and after selling it. Buying trade `t` starts from the balance after trade `t - 1`. Every price updates all trades. Setting `k = 2` solves Stock III.
+--- complexity
+Time O(nk), space O(k).
+--- similar
+- Best Time to Buy and Sell Stock III (LeetCode 123)
+--- cpp
+int maxProfitK(int k, const vector<int>& prices) {
+    vector<int> hold(k + 1, -1000000000), sold(k + 1);
+    for (int p : prices)
+        for (int t = 1; t <= k; t++) {
+            hold[t] = max(hold[t], sold[t - 1] - p);
+            sold[t] = max(sold[t], hold[t] + p);
+        }
+    return sold[k];
+}
+--- cpptest
+assert(maxProfitK(2, {3, 2, 6, 5, 0, 3}) == 7 && maxProfitK(1, {3, 2, 6, 5, 0, 3}) == 4);
+--- py
+def max_profit_k(k, prices):
+    hold, sold = [float("-inf")] * (k + 1), [0] * (k + 1)
+    for p in prices:
+        for t in range(1, k + 1):
+            hold[t] = max(hold[t], sold[t - 1] - p)
+            sold[t] = max(sold[t], hold[t] + p)
+    return sold[k]
+--- pytest
+assert max_profit_k(2, [3, 2, 6, 5, 0, 3]) == 7 and max_profit_k(1, [3, 2, 6, 5, 0, 3]) == 4
+=== stock-cooldown | Best Time to Buy and Sell Stock with Cooldown | Medium | https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/
+--- problem
+Trade as often as you like, but you must wait one day after selling before buying again.
+--- approach
+Track three balances: `hold` (owning a share), `sold` (sold today) and `rest` (free to buy). Buying is only possible from `rest`, and `sold` turns into `rest` the following day, which enforces the wait.
+--- complexity
+Time O(n), space O(1).
+--- similar
+- Stock with Transaction Fee (LeetCode 714)
+--- cpp
+int maxProfitCooldown(const vector<int>& prices) {
+    int hold = -1000000000, sold = 0, rest = 0;
+    for (int p : prices) {
+        int prevSold = sold;
+        sold = hold + p;
+        hold = max(hold, rest - p);
+        rest = max(rest, prevSold);
+    }
+    return max(sold, rest);
+}
+--- cpptest
+assert(maxProfitCooldown({1, 2, 3, 0, 2}) == 3 && maxProfitCooldown({1}) == 0);
+--- py
+def max_profit_cooldown(prices):
+    hold, sold, rest = float("-inf"), 0, 0
+    for p in prices:
+        hold, sold, rest = max(hold, rest - p), hold + p, max(rest, sold)
+    return max(sold, rest)
+--- pytest
+assert max_profit_cooldown([1, 2, 3, 0, 2]) == 3 and max_profit_cooldown([1]) == 0
+=== longest-increasing-subsequence | Longest Increasing Subsequence | Medium | https://leetcode.com/problems/longest-increasing-subsequence/
+--- problem
+Find the length of the longest strictly increasing subsequence.
+--- approach
+Let `tails[i]` be the smallest possible last value of an increasing subsequence of length `i + 1`. This list is always sorted. Each value replaces the first tail not smaller than it, found by binary search, or extends the list. The list's length is the answer, although its contents need not be a real subsequence.
+--- complexity
+Time O(n log n), space O(n).
+--- similar
+- Russian Doll Envelopes (LeetCode 354)
+- Number of LIS (LeetCode 673)
+- Largest Divisible Subset (LeetCode 368)
+--- cpp
+int lengthOfLIS(const vector<int>& a) {
+    vector<int> tails;
+    for (int x : a) {
+        auto it = lower_bound(tails.begin(), tails.end(), x);
+        if (it == tails.end()) tails.push_back(x);
+        else *it = x;
+    }
+    return (int)tails.size();
+}
+--- cpptest
+assert(lengthOfLIS({10, 9, 2, 5, 3, 7, 101, 18}) == 4 && lengthOfLIS({7, 7}) == 1);
+--- py
+from bisect import bisect_left
+
+
+def length_of_lis(a):
+    tails = []
+    for x in a:
+        i = bisect_left(tails, x)
+        tails[i:i + 1] = [x]
+    return len(tails)
+--- pytest
+assert length_of_lis([10, 9, 2, 5, 3, 7, 101, 18]) == 4 and length_of_lis([7, 7]) == 1
+=== matrix-chain-multiplication | Matrix Chain Multiplication | Hard | https://www.geeksforgeeks.org/problems/matrix-chain-multiplication0303/1
+--- problem
+Matrix `i` has size `d[i-1] x d[i]`. Find the fewest scalar multiplications needed to multiply them all in order.
+--- approach
+Some multiplication happens last, splitting the chain at `k`. Its cost is the best for each side plus `d[i] * d[k] * d[j]` for the final product. Try every `k`, computing shorter chains first. This "choose the last operation" idea underlies all partition DP.
+--- complexity
+Time O(n^3), space O(n^2).
+--- similar
+- Burst Balloons (LeetCode 312)
+- Minimum Cost to Cut a Stick (LeetCode 1547)
+--- cpp
+int matrixChain(const vector<int>& d) {
+    int n = (int)d.size();
+    vector<vector<int>> dp(n, vector<int>(n));
+    for (int len = 2; len < n; len++)
+        for (int i = 0; i + len < n; i++) {
+            int j = i + len;
+            dp[i][j] = INT_MAX;
+            for (int k = i + 1; k < j; k++)
+                dp[i][j] = min(dp[i][j], dp[i][k] + dp[k][j] + d[i] * d[k] * d[j]);
+        }
+    return dp[0][n - 1];
+}
+--- cpptest
+assert(matrixChain({2, 1, 3, 4}) == 20 && matrixChain({3, 4}) == 0);
+--- py
+def matrix_chain(d):
+    n = len(d)
+    dp = [[0] * n for _ in range(n)]
+    for size in range(2, n):
+        for i in range(n - size):
+            j = i + size
+            dp[i][j] = min(dp[i][k] + dp[k][j] + d[i] * d[k] * d[j] for k in range(i + 1, j))
+    return dp[0][-1]
+--- pytest
+assert matrix_chain([2, 1, 3, 4]) == 20 and matrix_chain([3, 4]) == 0
+=== burst-balloons | Burst Balloons | Hard | https://leetcode.com/problems/burst-balloons/
+--- problem
+Bursting a balloon earns its value times its current neighbours' values, with 1 beyond the ends. Maximise the total.
+--- approach
+Choosing the first balloon to burst entangles both sides. Choose the **last** one in a range instead: its neighbours are then the range's fixed borders, and the two sides are independent. Add a 1 at each end and solve short ranges first.
+--- complexity
+Time O(n^3), space O(n^2).
+--- similar
+- Matrix Chain Multiplication
+--- cpp
+int maxCoins(vector<int> a) {
+    a.insert(a.begin(), 1);
+    a.push_back(1);
+    int n = (int)a.size();
+    vector<vector<int>> dp(n, vector<int>(n));
+    for (int len = 2; len < n; len++)
+        for (int i = 0; i + len < n; i++)
+            for (int k = i + 1, j = i + len; k < j; k++)
+                dp[i][j] = max(dp[i][j], dp[i][k] + dp[k][j] + a[i] * a[k] * a[j]);
+    return dp[0][n - 1];
+}
+--- cpptest
+assert(maxCoins({3, 1, 5, 8}) == 167);
+--- py
+def max_coins(a):
+    a = [1] + a + [1]
+    n = len(a)
+    dp = [[0] * n for _ in range(n)]
+    for size in range(2, n):
+        for i in range(n - size):
+            j = i + size
+            dp[i][j] = max(dp[i][k] + dp[k][j] + a[i] * a[k] * a[j] for k in range(i + 1, j))
+    return dp[0][-1]
+--- pytest
+assert max_coins([3, 1, 5, 8]) == 167
+=== palindrome-partitioning-ii | Palindrome Partitioning II | Hard | https://leetcode.com/problems/palindrome-partitioning-ii/
+--- problem
+Find the fewest cuts that divide a string into palindromes.
+--- approach
+Let `cut[i]` be the fewest pieces for the first `i` characters. Expand around every centre; each palindrome `l..r` found offers `cut[r+1] = cut[l] + 1`. Processing centres left to right means `cut[l]` is final when it is used. The answer is pieces minus one.
+--- complexity
+Time O(n^2), space O(n).
+--- similar
+- Palindrome Partitioning (LeetCode 131)
+- Longest Palindromic Substring (LeetCode 5)
+--- cpp
+int minCut(const string& s) {
+    int n = (int)s.size();
+    vector<int> cut(n + 1);
+    iota(cut.begin(), cut.end(), 0);
+    for (int c = 0; c < n; c++)
+        for (int odd : {1, 0})
+            for (int l = c - 1 + odd, r = c; l >= 0 && r < n && s[l] == s[r]; l--, r++)
+                cut[r + 1] = min(cut[r + 1], cut[l] + 1);
+    return cut[n] - 1;
+}
+--- cpptest
+assert(minCut("aab") == 1 && minCut("a") == 0 && minCut("abccbc") == 2);
+--- py
+def min_cut(s):
+    n = len(s)
+    cut = list(range(n + 1))
+    for c in range(n):
+        for l in (c, c - 1):
+            r = c
+            while l >= 0 and r < n and s[l] == s[r]:
+                cut[r + 1] = min(cut[r + 1], cut[l] + 1)
+                l, r = l - 1, r + 1
+    return cut[n] - 1
+--- pytest
+assert [min_cut(s) for s in ("aab", "a", "abccbc")] == [1, 0, 2]
+=== maximal-square | Maximal Square | Medium | https://leetcode.com/problems/maximal-square/
+--- problem
+Find the area of the largest all-1 square in a binary grid.
+--- approach
+Let `dp` be the side of the largest square whose bottom-right corner is this cell. It is limited by the squares ending above, to the left and diagonally, so it is one more than the smallest of the three. Adding up all these values instead counts every square.
+--- complexity
+Time O(rows x cols), space O(cols).
+--- similar
+- Count Square Submatrices (LeetCode 1277)
+- Maximal Rectangle (LeetCode 85)
+--- cpp
+int maximalSquare(const vector<string>& g) {
+    vector<int> dp(g[0].size() + 1);
+    int best = 0;
+    for (auto& row : g) {
+        int diag = 0;
+        for (size_t c = 1; c < dp.size(); c++) {
+            int up = dp[c];
+            dp[c] = row[c - 1] == '1' ? 1 + min({up, dp[c - 1], diag}) : 0;
+            best = max(best, dp[c]);
+            diag = up;
+        }
+    }
+    return best * best;
+}
+--- cpptest
+assert(maximalSquare({"10100", "10111", "11111", "10010"}) == 4 && maximalSquare({"0"}) == 0);
+--- py
+def maximal_square(g):
+    dp, best = [0] * (len(g[0]) + 1), 0
+    for row in g:
+        new = [0]
+        for c, x in enumerate(row, 1):
+            new.append(1 + min(dp[c], dp[c - 1], new[-1]) if x == "1" else 0)
+        dp = new
+        best = max(best, max(dp))
+    return best * best
+--- pytest
+assert maximal_square(["10100", "10111", "11111", "10010"]) == 4 and maximal_square(["0"]) == 0
